@@ -194,6 +194,7 @@
     "zplane.development": "Zplane",
     "zplane gmbh": "Zplane",
     "acon digital as": "Acon Digital",
+    "acon as": "Acon Digital",
     "josephlyncheski": "Joseph Lyncheski",
     "- minimal audio": "Minimal Audio",
     "gforcesoftware": "GForce"
@@ -4762,34 +4763,40 @@
         },
         "Voxengo MSED": {
           "updateUrl": "https://www.voxengo.com/downloads",
+          "versionRegex": "Voxengo\\s+MSED\\s+(?:free\\s+)?Version\\s*v?(\\d+\\.\\d+(?:\\.\\d+)?)",
           "category": "Effect",
           "subcategory": "Imaging",
           "downloadUrl": "https://www.voxengo.com/downloads"
         },
         "Voxengo SPAN": {
           "updateUrl": "https://www.voxengo.com/downloads",
+          "versionRegex": "Voxengo\\s+SPAN\\s+(?:free\\s+)?Version\\s*v?(\\d+\\.\\d+(?:\\.\\d+)?)",
           "category": "Effect",
           "subcategory": "Utility",
           "downloadUrl": "https://www.voxengo.com/downloads"
         },
         "Voxengo Stereo Touch": {
           "updateUrl": "https://www.voxengo.com/downloads",
+          "versionRegex": "Voxengo\\s+Stereo Touch\\s+(?:free\\s+)?Version\\s*v?(\\d+\\.\\d+(?:\\.\\d+)?)",
           "category": "Effect",
           "subcategory": "Imaging",
           "downloadUrl": "https://www.voxengo.com/downloads"
         },
         "Voxengo Sound Delay": {
           "updateUrl": "https://www.voxengo.com/downloads",
+          "versionRegex": "Voxengo\\s+Sound Delay\\s+(?:free\\s+)?Version\\s*v?(\\d+\\.\\d+(?:\\.\\d+)?)",
           "downloadUrl": "https://www.voxengo.com/downloads"
         },
         "Voxengo Tube Amp": {
           "updateUrl": "https://www.voxengo.com/downloads",
+          "versionRegex": "Voxengo\\s+Tube Amp\\s+(?:free\\s+)?Version\\s*v?(\\d+\\.\\d+(?:\\.\\d+)?)",
           "category": "Effect",
           "subcategory": "Distortion",
           "downloadUrl": "https://www.voxengo.com/downloads"
         },
         "Voxengo OldSkoolVerb": {
           "updateUrl": "https://www.voxengo.com/downloads",
+          "versionRegex": "Voxengo\\s+OldSkoolVerb\\s+(?:free\\s+)?Version\\s*v?(\\d+\\.\\d+(?:\\.\\d+)?)",
           "downloadUrl": "https://www.voxengo.com/downloads"
         },
         "MSED": {
@@ -4800,6 +4807,9 @@
           "downloadUrl": "https://www.voxengo.com/downloads"
         },
         "SPAN": {
+          "updateUrl": "https://www.voxengo.com/downloads",
+          "versionRegex": "Voxengo\\s+SPAN\\s+(?:free\\s+)?Version\\s*v?(\\d+\\.\\d+(?:\\.\\d+)?)",
+          "downloadUrl": "https://www.voxengo.com/downloads",
           "category": "Effect",
           "subcategory": "Utility"
         },
@@ -5615,6 +5625,16 @@
         "com.wails.acon-"
       ],
       "productMatchers": {
+        "Acon Digital Verberate Immersive 2": {
+          "category": "Effect",
+          "subcategory": "Reverb"
+        },
+        "VerberateImmersive2": {
+          "category": "Effect",
+          "subcategory": "Reverb",
+          "updateUrl": "https://acondigital.com/products/verberate-immersive",
+          "downloadUrl": "https://acondigital.com/products/verberate-immersive"
+        },
         "Verberate": {
           "category": "Effect",
           "subcategory": "Reverb"
@@ -5633,7 +5653,9 @@
         },
         "DeFilter": {
           "category": "Effect",
-          "subcategory": "Utility"
+          "subcategory": "Utility",
+          "updateUrl": "https://acondigital.com/products/defilter",
+          "downloadUrl": "https://acondigital.com/products/defilter"
         },
         "Restoration Suite": {
           "category": "Effect",
@@ -7089,6 +7111,26 @@
         "SessionDock": {
           "updateUrl": "https://www.waproduction.com/plugins/view/sessiondock",
           "downloadUrl": "https://www.waproduction.com/plugins/view/sessiondock"
+        }
+      }
+    },
+    "DH Plugins": {
+      "homepage": "https://dhplugins.com",
+      "identifierPrefix": [
+        "com.dhplugins."
+      ],
+      "productMatchers": {
+        "HALO-2-FX": {
+          "category": "Effect",
+          "subcategory": "Multi-Effect",
+          "updateUrl": "https://dhplugins.com/product/halo-2-fx/",
+          "downloadUrl": "https://dhplugins.com/product/halo-2-fx/"
+        },
+        "HALO-2": {
+          "category": "Instrument",
+          "subcategory": "Synth",
+          "updateUrl": "https://dhplugins.com/halo-2/",
+          "downloadUrl": "https://dhplugins.com/halo-2/"
         }
       }
     },
@@ -9975,25 +10017,6 @@
       "updateUrl": "https://www.minimal.audio/",
       "downloadUrl": "https://www.minimal.audio/"
     },
-    "Acon AS": {
-      "identifierPrefix": [],
-      "productMatchers": {
-        "Acon Digital Verberate Immersive 2": {
-          "category": "Effect",
-          "subcategory": "Reverb"
-        },
-        "VerberateImmersive2": {
-          "category": "Effect",
-          "subcategory": "Reverb",
-          "updateUrl": "https://acondigital.com/products/verberate-immersive",
-          "downloadUrl": "https://acondigital.com/products/verberate-immersive"
-        },
-        "DeFilter": {
-          "updateUrl": "https://acondigital.com/products/defilter",
-          "downloadUrl": "https://acondigital.com/products/defilter"
-        }
-      }
-    },
     "Cradle": {
       "companionApp": {
         "name": "Cradle Hub",
@@ -10447,7 +10470,8 @@
       "AdobeCleanUpUtility",
       "Logi Options+ Driver Installer",
       "AcousticaARA",
-      "Synthesizer V Studio 2 ARA Plugin"
+      "Synthesizer V Studio 2 ARA Plugin",
+        "Remove Soundtoys"
     ],
     "namePatterns": [
       "^uninstall\\b",

@@ -12,11 +12,9 @@
     "Structure": { "category": "Instrument", "subcategory": "Sampler" },
     "Vacuum": { "category": "Instrument", "subcategory": "Synth" }
   },
-  "Acon AS": {
-    "Acon Digital Verberate Immersive 2": { "category": "Effect", "subcategory": "Reverb" },
-    "VerberateImmersive2": { "category": "Effect", "subcategory": "Reverb" }
-  },
   "Acon Digital": {
+    "Acon Digital Verberate Immersive 2": { "category": "Effect", "subcategory": "Reverb" },
+    "VerberateImmersive2": { "category": "Effect", "subcategory": "Reverb" },
     "Acoustica": { "category": "Effect", "subcategory": "Utility" },
     "AcousticaARA": { "category": "Effect", "subcategory": "Utility" },
     "Convolve": { "category": "Effect", "subcategory": "Reverb" },
