@@ -6596,8 +6596,10 @@
         "ImPerfect": {
           "category": "Instrument",
           "subcategory": "Synth",
-          "updateUrl": "https://www.waproduction.com/plugins/view/uplifting-trance-for-imperfect",
-          "downloadUrl": "https://www.waproduction.com/plugins/view/uplifting-trance-for-imperfect"
+          "updateUrl": "https://www.waproduction.com/plugins/view/imperfect",
+          "downloadUrl": "https://www.waproduction.com/plugins/view/imperfect",
+          "versionRegex": "(?:\\bv\\s?(\\d+\\.\\d+\\.\\d+)(?:_b\\d+)?\\s*-\\s*Update|New Features in version\\s*(\\d+\\.\\d+\\.\\d+))",
+          "versionPick": "max"
         },
         "BeatQuake": {
           "category": "MIDI",
@@ -6608,8 +6610,8 @@
         "ColorBox": {
           "category": "MIDI",
           "subcategory": "MIDI FX",
-          "updateUrl": "https://www.waproduction.com/plugins/view/colorbox/products/colorbox",
-          "downloadUrl": "https://www.waproduction.com/plugins/view/colorbox/products/colorbox"
+          "updateUrl": "https://www.waproduction.com/plugins/view/chromabox",
+          "downloadUrl": "https://www.waproduction.com/plugins/view/chromabox"
         },
         "DodgePro": {
           "category": "Effect",
@@ -6648,8 +6650,8 @@
         "MakeMeScream": {
           "category": "Effect",
           "subcategory": "Distortion",
-          "updateUrl": "https://www.waproduction.com/plugins/view/makemescream",
-          "downloadUrl": "https://www.waproduction.com/plugins/view/makemescream"
+          "updateUrl": "https://www.waproduction.com/plugins/view/make-me-scream-2",
+          "downloadUrl": "https://www.waproduction.com/plugins/view/make-me-scream-2"
         },
         "NanoBeast": {
           "category": "Effect",
@@ -6666,8 +6668,8 @@
         "PunchyWorm": {
           "category": "Effect",
           "subcategory": "Dynamics",
-          "updateUrl": "https://www.waproduction.com/plugins/view/punchyworm",
-          "downloadUrl": "https://www.waproduction.com/plugins/view/punchyworm"
+          "updateUrl": "https://www.waproduction.com/plugins/view/punchy-worm",
+          "downloadUrl": "https://www.waproduction.com/plugins/view/punchy-worm"
         },
         "Pumper": {
           "category": "Effect",
@@ -6702,10 +6704,12 @@
           "subcategory": "Distortion"
         },
         "Instachord 2": {
-          "updateUrl": "https://www.waproduction.com/plugins/view/hardstyle-2-for-instachord-2",
+          "updateUrl": "https://www.waproduction.com/plugins/view/instachord-2",
           "category": "MIDI",
           "subcategory": null,
-          "downloadUrl": "https://www.waproduction.com/plugins/view/hardstyle-2-for-instachord-2"
+          "downloadUrl": "https://www.waproduction.com/plugins/view/instachord-2",
+          "versionRegex": "(?:\\bv\\s?(\\d+\\.\\d+\\.\\d+)(?:_b\\d+)?\\s*-\\s*Update|New Features in version\\s*(\\d+\\.\\d+\\.\\d+))",
+          "versionPick": "max"
         },
         "ChopBeast": {
           "updateUrl": "https://www.waproduction.com/plugins/view/chopbeast-2",
@@ -6859,7 +6863,9 @@
           "updateUrl": "https://www.waproduction.com/plugins/view/the-king",
           "category": "Effect",
           "subcategory": "Dynamics",
-          "downloadUrl": "https://www.waproduction.com/plugins/view/the-king"
+          "downloadUrl": "https://www.waproduction.com/plugins/view/the-king",
+          "versionRegex": "(?:\\bv\\s?(\\d+\\.\\d+\\.\\d+)(?:_b\\d+)?\\s*-\\s*Update|New Features in version\\s*(\\d+\\.\\d+\\.\\d+))",
+          "versionPick": "max"
         },
         "VINAIXTT": {
           "updateUrl": "https://www.waproduction.com/plugins/view/xtt-by-vinai",
@@ -6965,7 +6971,9 @@
           "category": "Effect",
           "subcategory": "Multi-Effect",
           "updateUrl": "https://www.waproduction.com/plugins/view/put-me-on-drums",
-          "downloadUrl": "https://www.waproduction.com/plugins/view/put-me-on-drums"
+          "downloadUrl": "https://www.waproduction.com/plugins/view/put-me-on-drums",
+          "versionRegex": "(?:\\bv\\s?(\\d+\\.\\d+\\.\\d+)(?:_b\\d+)?\\s*-\\s*Update|New Features in version\\s*(\\d+\\.\\d+\\.\\d+))",
+          "versionPick": "max"
         },
         "SphereQuad": {
           "category": "Effect",
@@ -7011,14 +7019,16 @@
           "versionRegex": "ures\\s+in\\s+version\\s*v?(\\d+\\.\\d+(?:\\.\\d+)?(?:[._\\-][a-z]?\\d+|[a-z]\\d+)?)"
         },
         "SphereDelay": {
-          "updateUrl": "https://www.waproduction.com/plugins/view/spheredelay",
-          "downloadUrl": "https://www.waproduction.com/plugins/view/spheredelay"
+          "updateUrl": "https://www.waproduction.com/plugins/view/spheredelay-2",
+          "downloadUrl": "https://www.waproduction.com/plugins/view/spheredelay-2"
         },
         "MIDIQ": {
           "updateUrl": "https://www.waproduction.com/plugins/view/midiq",
           "category": "MIDI",
           "subcategory": null,
-          "downloadUrl": "https://www.waproduction.com/plugins/view/midiq"
+          "downloadUrl": "https://www.waproduction.com/plugins/view/midiq",
+          "versionRegex": "(?:\\bv\\s?(\\d+\\.\\d+\\.\\d+)(?:_b\\d+)?\\s*-\\s*Update|New Features in version\\s*(\\d+\\.\\d+\\.\\d+))",
+          "versionPick": "max"
         },
         "Trackspacer": {
           "category": "Effect",
@@ -7079,8 +7089,8 @@
         "NeonGlow": {
           "category": "Effect",
           "subcategory": "Distortion",
-          "updateUrl": "https://www.waproduction.com/plugins/view/neonglow",
-          "downloadUrl": "https://www.waproduction.com/plugins/view/neonglow"
+          "updateUrl": "https://www.waproduction.com/plugins/view/neon-glow",
+          "downloadUrl": "https://www.waproduction.com/plugins/view/neon-glow"
         },
         "Noizzer": {
           "category": "Effect",
@@ -7107,8 +7117,8 @@
         "VocalShaper": {
           "category": "Effect",
           "subcategory": "Multi-Effect",
-          "updateUrl": "https://www.waproduction.com/plugins/view/vocalshaper",
-          "downloadUrl": "https://www.waproduction.com/plugins/view/vocalshaper"
+          "updateUrl": "https://www.waproduction.com/plugins/view/vocal-shaper",
+          "downloadUrl": "https://www.waproduction.com/plugins/view/vocal-shaper"
         },
         "Obsidian": {
           "category": "Effect",
@@ -7118,7 +7128,9 @@
         },
         "BassShaper": {
           "updateUrl": "https://www.waproduction.com/plugins/view/bassshaper",
-          "downloadUrl": "https://www.waproduction.com/plugins/view/bassshaper"
+          "downloadUrl": "https://www.waproduction.com/plugins/view/bassshaper",
+          "versionRegex": "(?:\\bv\\s?(\\d+\\.\\d+\\.\\d+)(?:_b\\d+)?\\s*-\\s*Update|New Features in version\\s*(\\d+\\.\\d+\\.\\d+))",
+          "versionPick": "max"
         },
         "Hyperion": {
           "updateUrl": "https://www.waproduction.com/plugins/view/hyperion",

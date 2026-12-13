@@ -74,7 +74,11 @@ function versionFromMatch(m) {
   // more than one capture group, so single-group behaviour is unchanged.
   const parts = m.slice(1).filter((g) => g != null && g !== '');
   if (parts.length > 1) return parts.map((g) => g.trim()).join('.');
-  return (m[1] || m[0]).trim();
+  // One non-empty group: return it even when it isn't group 1, so an
+  // alternation like `v(1.2.3) - Update|New Features in version (1.2.3)`
+  // yields the version rather than the whole matched phrase.
+  if (parts.length === 1) return parts[0].trim();
+  return m[0].trim();
 }
 
 function numericParts(v) {
