@@ -1878,7 +1878,7 @@ ipcMain.handle('prefs:set', async (_event, patch) => {
 // companion app — the lookup only runs at scan time in main.
 ipcMain.handle('registry:getCompanionMap', async () => {
   try {
-    const { loadRegistry, invalidateRegistryCache } = require('./lib/registryLookup.cjs');
+    const { loadRegistry, invalidateRegistryCache, resolveCompanionApp } = require('./lib/registryLookup.cjs');
     invalidateRegistryCache();
     const reg = loadRegistry();
     // companions: developer name → { companionApp, homepage, supportUrl, downloadsUrl }
@@ -1886,7 +1886,7 @@ ipcMain.handle('registry:getCompanionMap', async () => {
     const merge = (name, dev) => {
       if (!dev) return;
       companions[name] = {
-        companionApp: dev.companionApp || null,
+        companionApp: resolveCompanionApp(dev) || null,
         homepage: dev.homepage || null,
         supportUrl: dev.supportUrl || null,
         downloadsUrl: dev.downloadsUrl || null,

@@ -393,10 +393,22 @@
         "com.izotope."
       ],
       "companionApp": {
-        "name": "iZotope Product Portal",
-        "bundleId": "com.izotope.productportal",
-        "path": "/Applications/iZotope Product Portal.app"
+        "name": "Native Access",
+        "bundleId": "com.native-instruments.NativeAccess2",
+        "path": "/Applications/Native Access.app"
       },
+      "companionApps": [
+        {
+          "name": "Native Access",
+          "bundleId": "com.native-instruments.NativeAccess2",
+          "path": "/Applications/Native Access.app"
+        },
+        {
+          "name": "iZotope Product Portal",
+          "bundleId": "com.izotope.productportal",
+          "path": "/Applications/iZotope Product Portal.app"
+        }
+      ],
       "productMatchers": {
         "Ozone": {
           "category": "Effect",
@@ -2393,6 +2405,7 @@
         },
         "MiniFreak V": {
           "updateUrl": "https://www.arturia.com/support/downloads-manuals/product/minifreak-v",
+          "versionRegex": "(?:version|release|released|build|rev|updated)\\s*[:#]?\\s*v?(\\d+\\.\\d+(?:\\.\\d+)?(?:[._\\-][a-z]?\\d+|[a-z]\\d+)?)",
           "downloadUrl": "https://www.arturia.com/support/downloads-manuals/product/minifreak-v"
         },
         "Software Center": {
@@ -5261,7 +5274,7 @@
       ],
       "companionApp": {
         "name": "Auto-Tune Central",
-        "bundleId": "com.antarestech.autotunecentral",
+        "bundleId": "com.Antares.AutoTuneCentral",
         "displayName": "Auto-Tune Central"
       },
       "productMatchers": {
@@ -5505,6 +5518,11 @@
       }
     },
     "Sonarworks": {
+      "companionApp": {
+        "name": "SoundID Download Manager",
+        "bundleId": "com.sonarworks.SoundIDDownloadManager",
+        "path": "/Applications/SoundID Download Manager.app"
+      },
       "homepage": "https://www.sonarworks.com",
       "identifierPrefix": [
         "com.sonarworks."
@@ -9962,6 +9980,11 @@
       }
     },
     "Cradle": {
+      "companionApp": {
+        "name": "Cradle Hub",
+        "bundleId": "app.cradle.CradleHub",
+        "path": "/Applications/Cradle Hub.app"
+      },
       "identifierPrefix": [],
       "productMatchers": {
         "Orion": {

@@ -329,7 +329,7 @@ function lookupRegistry({ identifier, pluginName, developerName }) {
     homepage: devEntry && devEntry.homepage,
     downloadsUrl: devEntry && devEntry.downloadsUrl,
     supportUrl: devEntry && devEntry.supportUrl,
-    companionApp: devEntry && devEntry.companionApp,
+    companionApp: resolveCompanionApp(devEntry),
     category: productEntry && productEntry.category,
     subcategory: productEntry && productEntry.subcategory,
     updateUrl: useDevSource ? devEntry.updateUrl : (productEntry && productEntry.updateUrl),
@@ -400,6 +400,72 @@ function isNotCheckableName(name) {
   return notCheckableRe.test(n);
 }
 
+
+// ---------------------------------------------------------------------------
+// Companion apps: ordered candidates, first one that can actually run wins.
+//
+// A vendor's update app can change hands (iZotope Product Portal → Native
+// Access after the NI acquisition, and iZotope has since been sold again),
+// and an old update app can stop being usable on a given Mac (the Portal is
+// x86_64-only, so it needs Rosetta — and Rosetta goes away in macOS 28).
+// So a developer entry may carry `companionApps: [ … ]` in order of
+// preference. We pick the first one that is installed AND has a slice this
+// Mac can execute. If none qualifies we fall back to the first candidate so
+// the UI still names *something* the user can go and install.
+//
+// `companionApp` (singular) is kept on every entry as the primary choice so
+// older Plugr builds, which only read that field, still get a sane answer.
+// ---------------------------------------------------------------------------
+const _companionRunnable = new Map();
+
+function rosettaInstalled() {
+  try { return fs.existsSync('/Library/Apple/usr/libexec/oah/libRosettaRuntime'); }
+  catch { return false; }
+}
+
+function companionAppPath(app) {
+  if (!app) return null;
+  if (app.path && fs.existsSync(app.path)) return app.path;
+  if (app.name) {
+    const guess = path.join('/Applications', `${app.name}.app`);
+    if (fs.existsSync(guess)) return guess;
+  }
+  return null;
+}
+
+function companionRunnable(app) {
+  const appPath = companionAppPath(app);
+  if (!appPath) return false;
+  if (_companionRunnable.has(appPath)) return _companionRunnable.get(appPath);
+  let ok = true; // unknown arch → assume runnable rather than hide it
+  try {
+    const macosDir = path.join(appPath, 'Contents', 'MacOS');
+    const exe = fs.readdirSync(macosDir).map((f) => path.join(macosDir, f))
+      .find((f) => { try { return fs.statSync(f).isFile(); } catch { return false; } });
+    if (exe) {
+      const { execFileSync } = require('node:child_process');
+      const archs = String(execFileSync('lipo', ['-archs', exe], { timeout: 3000 })).trim().split(/\s+/);
+      if (process.arch === 'arm64') {
+        ok = archs.some((a) => a.startsWith('arm64')) || (archs.includes('x86_64') && rosettaInstalled());
+      } else {
+        ok = archs.includes('x86_64');
+      }
+    }
+  } catch { /* leave ok = true */ }
+  _companionRunnable.set(appPath, ok);
+  return ok;
+}
+
+function resolveCompanionApp(devEntry) {
+  if (!devEntry) return null;
+  const list = Array.isArray(devEntry.companionApps) && devEntry.companionApps.length
+    ? devEntry.companionApps
+    : (devEntry.companionApp ? [devEntry.companionApp] : []);
+  if (list.length <= 1) return list[0] || null;
+  for (const app of list) if (companionRunnable(app)) return app;
+  return list[0];
+}
+
 module.exports = {
   isNotCheckableName,
   loadRegistry,
@@ -409,4 +475,5 @@ module.exports = {
   lookupRegistry,
   applyDeveloperAlias,
   invalidateRegistryCache,
+  resolveCompanionApp,
 };
