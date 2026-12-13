@@ -6499,7 +6499,8 @@
         },
         "Life DAW Recorder": {
           "category": "Effect",
-          "subcategory": "Utility"
+          "subcategory": "Utility",
+          "updateUrl": "https://www.xlnaudio.com/release_notes?filter=life"
         },
         "Life": {
           "updateUrl": "https://www.xlnaudio.com/release_notes?filter=life",
@@ -9864,8 +9865,7 @@
           "downloadUrl": "https://splice.com/tools/beatmaker"
         },
         "INSTRUMENT": {
-          "updateUrl": "https://support.splice.com/en/articles/12295094-splice-instrument-change-log",
-          "versionRegex": "Version (\\d+\\.\\d+\\.\\d+)"
+          "updateUrl": "https://support.splice.com/en/articles/12295094-splice-instrument-change-log"
         },
         "Bridge": {
           "updateUrl": "https://support.splice.com/en/collections/7183390-splice-bridge",
