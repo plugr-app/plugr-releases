@@ -40,7 +40,7 @@ function avatarInitials(name) {
   return words.map((w) => w[0]).join('').toUpperCase().slice(0, 2);
 }
 
-export default function CompanionAppsView({ items, updates, onOpenCompanionApp, onCheckUpdates }) {
+export default function CompanionAppsView({ items, updates, onOpenCompanionApp, onCheckUpdates, onRescan }) {
   const [sortBy, setSortBy] = useState('updates');
   const apps = useMemo(() => {
     const byKey = new Map();
@@ -59,10 +59,12 @@ export default function CompanionAppsView({ items, updates, onOpenCompanionApp, 
           pluginCount: 0,
           updateCount: 0,
           developers: new Set(),
+          ids: [],
         });
       }
       const entry = byKey.get(key);
       entry.pluginCount += 1;
+      entry.ids.push(it.id);
       if (it.developer) entry.developers.add(it.developer);
       // Track whether each item is a plugin or an app, so the card can
       // pluralize correctly. Microsoft AutoUpdate / App Store / Adobe
@@ -163,6 +165,7 @@ export default function CompanionAppsView({ items, updates, onOpenCompanionApp, 
                 key={app.key}
                 app={app}
                 onOpen={() => onOpenCompanionApp && onOpenCompanionApp(app.appRef)}
+                onRescan={onRescan ? () => onRescan(app.ids) : null}
               />
             ))}
           </div>
@@ -201,7 +204,7 @@ function useAppIcon(filePath) {
   return dataUrl;
 }
 
-function CompanionCard({ app, onOpen }) {
+function CompanionCard({ app, onOpen, onRescan }) {
   const [hover, setHover] = useState(false);
   // Pass the full descriptor so main.cjs can fall back to Spotlight
   // (mdfind by bundleId or name) when the registry path is wrong.
@@ -272,6 +275,19 @@ function CompanionCard({ app, onOpen }) {
       >
         Open
       </button>
+      {onRescan && (
+        // After the user has run this update app, Plugr's last scan is
+        // stale — the card would keep showing the old update count until a
+        // full-library scan. This re-reads just this app's plugins.
+        <button
+          type="button"
+          onClick={onRescan}
+          title={`Already updated in ${app.name}? Re-read the installed versions of its ${app.pluginCount} ${app.unitLabel || 'plugins'} and re-check them.`}
+          style={rescanLinkStyle}
+        >
+          Rescan these
+        </button>
+      )}
     </div>
   );
 }
@@ -279,6 +295,11 @@ function CompanionCard({ app, onOpen }) {
 // ───────────────────────────────────────────────────────────────
 // Styles
 // ───────────────────────────────────────────────────────────────
+const rescanLinkStyle = {
+  marginTop: 6, background: 'none', border: 'none', padding: 0,
+  fontSize: 11, color: 'var(--muted, inherit)', opacity: 0.7,
+  cursor: 'pointer', textDecoration: 'underline', textUnderlineOffset: 2,
+};
 const pageStyle = {
   flex: 1, minWidth: 0, overflow: 'auto',
   padding: '32px 32px 80px',

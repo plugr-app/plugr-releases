@@ -54,6 +54,8 @@ const CLEANUP_OPTIONS = [
   { value: 'all', label: 'Show all' },
   { value: 'duplicate', label: 'Duplicates' },
   { value: 'superseded', label: 'Old versions' },
+  { value: 'format-leftover', label: 'VST2 with a VST3 copy',
+    hint: 'VST2 copies of plugins you also have as VST3. Every major DAW loads the VST3 — the VST2 is usually dead weight. Check a plugin\'s projects in its detail panel before removing it: a project saved with the VST2 will look for the VST2.' },
 ];
 
 // macOS compatibility, reframed from "will it load" to "how will it load".
@@ -119,7 +121,7 @@ export default function Sidebar({
   activeTag, onSelectTag, tagCounts,
   updateFilter, onUpdateFilterChange, filterHints = true,
   updateStatusCounts,
-  cleanupFilter, onCleanupFilterChange,
+  cleanupFilter, onCleanupFilterChange, formatLeftoverIds,
   favoritesOnly, onFavoritesOnlyChange,
   favoritesCount,
   // Hidden bucket — analogous to favorites but inverted: ON = show only
@@ -328,8 +330,14 @@ export default function Sidebar({
       if (s === 'duplicate') { duplicateCount++; duplicateBytes += it.sizeBytes || 0; }
       else if (s === 'superseded') { supersededCount++; supersededBytes += it.sizeBytes || 0; }
     }
-    return { duplicateCount, supersededCount, duplicateBytes, supersededBytes };
-  }, [items]);
+    let leftoverCount = 0, leftoverBytes = 0;
+    if (formatLeftoverIds && formatLeftoverIds.size) {
+      for (const it of items) {
+        if (formatLeftoverIds.has(it.id)) { leftoverCount++; leftoverBytes += it.sizeBytes || 0; }
+      }
+    }
+    return { duplicateCount, supersededCount, duplicateBytes, supersededBytes, leftoverCount, leftoverBytes };
+  }, [items, formatLeftoverIds]);
 
   // Build a list of active filter chips for the top of the sidebar.
   // Each entry knows how to clear itself, so users can see at a glance
@@ -362,7 +370,7 @@ export default function Sidebar({
     activeChips.push({ key: 'upd', label: labels[updateFilter] || updateFilter, onClear: () => onUpdateFilterChange('all') });
   }
   if (cleanupFilter && cleanupFilter !== 'all') {
-    const labels = { duplicate: 'Duplicates only', superseded: 'Old versions only' };
+    const labels = { duplicate: 'Duplicates only', superseded: 'Old versions only', 'format-leftover': 'VST2 with a VST3 copy' };
     activeChips.push({ key: 'cln', label: labels[cleanupFilter] || cleanupFilter, onClear: () => onCleanupFilterChange('all') });
   }
   if (compatFilter && compatFilter !== 'all') {
@@ -650,19 +658,26 @@ export default function Sidebar({
             ? cleanupLive.duplicateCount
             : opt.value === 'superseded'
               ? cleanupLive.supersededCount
-              : items.length;
+              : opt.value === 'format-leftover'
+                ? cleanupLive.leftoverCount
+                : items.length;
           const sizeHint = opt.value === 'duplicate'
             ? cleanupLive.duplicateBytes
             : opt.value === 'superseded'
               ? cleanupLive.supersededBytes
-              : null;
+              : opt.value === 'format-leftover'
+                ? cleanupLive.leftoverBytes
+                : null;
+          // Like the update buckets: hide an empty optional row unless it
+          // is the one currently selected.
+          if (opt.value === 'format-leftover' && count === 0 && cleanupFilter !== opt.value) return null;
           return (
             <button
               key={opt.value}
               className={`row pickable ${cleanupFilter === opt.value ? 'active' : ''}`}
               onClick={() => onCleanupFilterChange(opt.value)}
               type="button"
-              title={sizeHint ? `Approx. ${formatBytes(sizeHint)} reclaimable` : undefined}
+              title={[opt.hint, sizeHint ? `Approx. ${formatBytes(sizeHint)} reclaimable` : null].filter(Boolean).join('\n\n') || undefined}
             >
               <span className="row-label">
                 {opt.label}

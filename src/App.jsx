@@ -1260,6 +1260,27 @@ export default function App() {
     });
   }, [displayedItems, perItemProjectSummary]);
 
+  // "Format leftovers": VST2 copies of plugins whose developer also has
+  // the VST3 of the same plugin installed. Every DAW Plugr supports loads
+  // VST3, so these are usually dead weight — on Josh's mini, 870 bundles /
+  // ~28 GB. Grouped with familyKeyFor (developer + name stripped of
+  // punctuation), the same key that drives cross-format source sharing.
+  // Project usage is NOT a gate here: the detail panel shows which
+  // projects still reference a VST2, and the user decides.
+  const formatLeftoverIds = useMemo(() => {
+    const withVst3 = new Set();
+    for (const it of displayedItems) {
+      if (it.format === 'VST3') { const k = familyKeyFor(it); if (k) withVst3.add(k); }
+    }
+    const out = new Set();
+    for (const it of displayedItems) {
+      if (it.format !== 'VST2') continue;
+      const k = familyKeyFor(it);
+      if (k && withVst3.has(k)) out.add(it.id);
+    }
+    return out;
+  }, [displayedItems]);
+
 
   // Pull the slim registry companion-app map from main on mount so the
   // renderer can apply companion / homepage info to items based on their
@@ -3238,6 +3259,7 @@ export default function App() {
       const dup = it.duplicate;
       if (cleanupFilter === 'duplicate' && (!dup || dup.status !== 'duplicate')) return false;
       if (cleanupFilter === 'superseded' && (!dup || dup.status !== 'superseded')) return false;
+      if (cleanupFilter === 'format-leftover' && !formatLeftoverIds.has(it.id)) return false;
     }
     if (!skip.compat && compatFilter !== 'all') {
       // 'rosetta' (Intel-only, still translatable today) is its own status —
@@ -3272,7 +3294,7 @@ export default function App() {
       }
     }
     return true;
-  }, [showHidden, showNonCheckable, favoritesOnly, activeFormats, activeCategory, activeDeveloper, activeTag, updateFilter, cleanupFilter, compatFilter, search, effectiveUpdates, projectFilter, projectMatch]);
+  }, [showHidden, showNonCheckable, favoritesOnly, activeFormats, activeCategory, activeDeveloper, activeTag, updateFilter, cleanupFilter, compatFilter, search, effectiveUpdates, projectFilter, projectMatch, formatLeftoverIds]);
 
   const filteredItems = useMemo(() => {
     let items = displayedItems.filter((it) => matchesFilters(it));
@@ -4515,6 +4537,7 @@ export default function App() {
               updates={effectiveUpdates}
               onOpenCompanionApp={openCompanionApp}
               onCheckUpdates={runUpdateCheck}
+              onRescan={rescanAndCheck}
             />
           </Frozen>
         </div>
@@ -4633,6 +4656,7 @@ export default function App() {
           filterHints={filterHints}
           cleanupFilter={cleanupFilter}
           onCleanupFilterChange={setCleanupFilter}
+          formatLeftoverIds={formatLeftoverIds}
           favoritesOnly={favoritesOnly}
           onFavoritesOnlyChange={setFavoritesOnly}
           favoritesCount={favoritesCount}

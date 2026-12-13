@@ -459,9 +459,13 @@ function buildAppMenu() {
   const isMac = process.platform === 'darwin';
   const template = [
     ...(isMac ? [{
-      label: app.name,
+      // Spelled out rather than app.name: package.json "name" is the
+      // lowercase npm name, so app.name renders "plugr" in the menu bar
+      // and in About/Hide/Quit. Changing app.name itself would move
+      // userData, so the labels are fixed here instead.
+      label: 'Plugr',
       submenu: [
-        { role: 'about' },
+        { role: 'about', label: 'About Plugr' },
         { label: 'Check for Plugr Updates…', accelerator: 'CmdOrCtrl+U', click: () => sendToRenderer('menu:checkUpdates') },
         { type: 'separator' },
         { label: 'My Deal Alerts…', click: () => sendToRenderer('menu:openAlerts') },
@@ -471,11 +475,11 @@ function buildAppMenu() {
         { type: 'separator' },
         { role: 'services' },
         { type: 'separator' },
-        { role: 'hide' },
+        { role: 'hide', label: 'Hide Plugr' },
         { role: 'hideOthers' },
         { role: 'unhide' },
         { type: 'separator' },
-        { role: 'quit' },
+        { role: 'quit', label: 'Quit Plugr' },
       ],
     }] : []),
     {
@@ -640,6 +644,8 @@ function installPlugrFileProtocol() {
 }
 
 app.whenReady().then(async () => {
+  // About window title — app.name is the lowercase npm name (see buildAppMenu).
+  try { app.setAboutPanelOptions({ applicationName: 'Plugr', applicationVersion: app.getVersion() }); } catch { /* non-mac */ }
   // Resolve the data dir BEFORE anything else touches the cache:
   // if the user previously enabled iCloud sync, we need to read
   // library-cache.json from iCloud Drive, not from Application Support.
