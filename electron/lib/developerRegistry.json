@@ -1914,6 +1914,9 @@
     },
     "u-he": {
       "homepage": "https://u-he.com",
+      "placeholderVersions": [
+        "V1.0"
+      ],
       "identifierPrefix": [
         "com.u-he.",
         "com.uhe."
@@ -1982,7 +1985,7 @@
           "category": "Effect",
           "subcategory": "Dynamics",
           "updateUrl": "https://xferrecords.com/freeware",
-          "versionRegex": "(?:version|release|released|build|rev|updated)\\s*[:#]?\\s*v?(\\d+\\.\\d+(?:\\.\\d+)?(?:[._\\-][a-z]?\\d+|[a-z]\\d+)?)"
+          "versionRegex": "OTT_(\\d)(\\d)(\\d)"
         },
         "LFOTool": {
           "category": "Effect",
@@ -2000,21 +2003,18 @@
         },
         "8BitShaper": {
           "updateUrl": "https://xferrecords.com/freeware",
-          "versionRegex": "8BitShaper[\\s\\S]{0,120}?(\\d+\\.\\d+(?:\\.\\d+)?(?:[._\\-][a-z]?\\d+|[a-z]\\d+)?)",
           "category": "Effect",
           "subcategory": "Distortion"
         },
         "DimensionExpander": {
           "updateUrl": "https://xferrecords.com/freeware",
-          "versionRegex": "DimensionExpander[\\s\\S]{0,120}?(\\d+\\.\\d+(?:\\.\\d+)?(?:[._\\-][a-z]?\\d+|[a-z]\\d+)?)"
+          "versionRegex": "DimensionExpander_(\\d)(\\d)(\\d)"
         },
         "DJMFilter": {
-          "updateUrl": "https://xferrecords.com/freeware",
-          "versionRegex": "(?:version|release|released|build|rev|updated)\\s*[:#]?\\s*v?(\\d+\\.\\d+(?:\\.\\d+)?(?:[._\\-][a-z]?\\d+|[a-z]\\d+)?)"
+          "updateUrl": "https://xferrecords.com/freeware"
         },
         "DeltaModulator": {
           "updateUrl": "https://xferrecords.com/freeware",
-          "versionRegex": "DeltaModulator[\\s\\S]{0,120}?(\\d+\\.\\d+(?:\\.\\d+)?(?:[._\\-][a-z]?\\d+|[a-z]\\d+)?)",
           "category": "Effect",
           "subcategory": "Distortion"
         },

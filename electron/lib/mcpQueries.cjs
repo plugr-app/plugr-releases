@@ -258,8 +258,9 @@ function findCleanup(idx, { kind = 'all', limit = 300 } = {}) {
   if (kind === 'all' || kind === 'duplicates') out.duplicates = pack(vis.filter((i) => i.duplicate && i.duplicate.status === 'duplicate'));
   if (kind === 'all' || kind === 'old-versions') out.oldVersions = pack(vis.filter((i) => i.duplicate && i.duplicate.status === 'superseded'));
   if (kind === 'all' || kind === 'format-leftovers') {
-    const v3 = new Set(vis.filter((i) => i.format === 'VST3').map(familyKey).filter(Boolean));
-    out.vst2WithVst3Copy = pack(vis.filter((i) => i.format === 'VST2' && v3.has(familyKey(i))));
+    const fk = (i) => familyKey({ ...i, name: String(i.name || '').replace(/\b(?:VST3|VST2|VST|AAX|AudioUnit|AU|CLAP)\b/gi, ' ') });
+    const v3 = new Set(vis.filter((i) => i.format === 'VST3').map(fk).filter(Boolean));
+    out.vst2WithVst3Copy = pack(vis.filter((i) => i.format === 'VST2' && v3.has(fk(i))));
   }
   if (kind === 'all' || kind === 'intel-only') {
     out.stopsWorkingOnMacOS28 = pack(vis.filter((i) => i.osCompat && i.osCompat.status === 'rosetta'));

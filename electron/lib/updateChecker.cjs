@@ -74,6 +74,13 @@ function extractVersion(text, regexSource) {
   let m = stripped.match(re);
   if (!m) m = (text || '').match(re);
   if (!m) return null;
+  // Several capture groups = the pieces of one version, joined with dots.
+  // Lets a source read versions a vendor writes without separators, e.g.
+  // Xfer's download names "OTT_137" / "DimensionExpander_124", via
+  // `DimensionExpander_(\d)(\d)(\d)` → "1.2.4". No existing source has
+  // more than one capture group, so single-group behaviour is unchanged.
+  const parts = m.slice(1).filter((g) => g != null && g !== '');
+  if (parts.length > 1) return parts.map((g) => g.trim()).join('.');
   return (m[1] || m[0]).trim();
 }
 

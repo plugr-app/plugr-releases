@@ -146,7 +146,12 @@ async function extractLegacyAuComponents(bundlePath, bundleInfo) {
 function saneVersion(v) {
   if (typeof v === 'number' && Number.isFinite(v)) return String(v);
   if (typeof v !== 'string') return null;
-  const t = v.trim();
+  // Soundtoys appends a label to the version field itself:
+  // "5.5.4.18982 Authorization: Crystallizer". Cut a trailing "Word: …"
+  // so the UI shows the version and comparisons see only the number.
+  // Parenthesised build info ("5.3.4 (R59)", "2.6.40 (b170148 …)") is
+  // left alone — it has no colon label.
+  const t = v.trim().replace(/\s+[A-Za-z][A-Za-z ]*:.*$/, '');
   return /^v?\d/i.test(t) ? t : null;
 }
 

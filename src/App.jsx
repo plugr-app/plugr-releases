@@ -1276,14 +1276,17 @@ export default function App() {
   // Project usage is NOT a gate here: the detail panel shows which
   // projects still reference a VST2, and the user decides.
   const formatLeftoverIds = useMemo(() => {
+    // Some vendors put the format in the plugin NAME ("BC Gain 3 VST(Mono)"
+    // vs "BC Gain 3 VST3(Mono)"), so strip format words before keying.
+    const keyOf = (it) => familyKeyFor({ ...it, name: String(it.name || '').replace(/\b(?:VST3|VST2|VST|AAX|AudioUnit|AU|CLAP)\b/gi, ' ') });
     const withVst3 = new Set();
     for (const it of displayedItems) {
-      if (it.format === 'VST3') { const k = familyKeyFor(it); if (k) withVst3.add(k); }
+      if (it.format === 'VST3') { const k = keyOf(it); if (k) withVst3.add(k); }
     }
     const out = new Set();
     for (const it of displayedItems) {
       if (it.format !== 'VST2') continue;
-      const k = familyKeyFor(it);
+      const k = keyOf(it);
       if (k && withVst3.has(k)) out.add(it.id);
     }
     return out;
