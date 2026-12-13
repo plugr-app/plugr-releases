@@ -1110,6 +1110,9 @@ ipcMain.handle('overrides:set', async (_event, { id, patch }) => {
       // Per-plugin companion app — an object when set; null/absent = cleared.
       if (!overrides[id].companionApp) delete overrides[id].companionApp;
       if (!overrides[id].noCompanion) delete overrides[id].noCompanion;
+      // "Installed the vendor's latest; it still reports the old number" — an
+      // object {latest, installed} when set; null/absent = cleared.
+      if (!overrides[id].installedLatestAs) delete overrides[id].installedLatestAs;
       if (Object.keys(overrides[id]).length === 0) delete overrides[id];
     }
     await patchCache({ userOverrides: overrides });

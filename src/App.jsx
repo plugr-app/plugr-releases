@@ -411,6 +411,9 @@ function applyOverrides(items, overrides) {
     if (o.ignoreMajorUpgrades) {
       next.ignoreMajorUpgrades = true;
     }
+    if (o.installedLatestAs && o.installedLatestAs.latest) {
+      next.installedLatestAs = o.installedLatestAs;
+    }
     // "Not the same plugin" — the user declared this item's detected
     // duplicate/superseded family WRONG (product-line reboots like
     // iZotope's Trash v1.x being flagged OLD against legacy Trash 2
@@ -687,6 +690,24 @@ export default function App() {
       };
     }
 
+    // ── "Installed the latest, it still reports the old number" ─────
+    // Some vendors ship a current build whose bundle still carries the
+    // previous version (Polyverse I Wish "v1.2.12" installs as 1.2.11;
+    // AAS 4.4.5 reinstalls an AAX labelled 4.4.2). The user confirms it
+    // once; we store the EXACT pair. It only applies while both strings
+    // still match — a newer vendor release (latest moves) or a real
+    // update landing (installed moves) brings the normal verdict back,
+    // so this can't hide a later fix shipped under a new number.
+    for (const [id, o] of Object.entries(overrides)) {
+      const ack = o && o.installedLatestAs;
+      if (!ack) continue;
+      const u = out[id];
+      const it = byId.get(id);
+      if (!u || !it || u.status !== 'outdated') continue;
+      if (u.latestVersion !== ack.latest || it.version !== ack.installed) continue;
+      out[id] = { ...u, status: 'current', reportsAs: true, userConfirmedReportsAs: true };
+    }
+
     // ── Mark-as-current: override update status ───────────────────
     // Explicit: handler can store updateStatusOverride in the override
     // to persist "Up to date" across restarts without a new check.
@@ -695,7 +716,7 @@ export default function App() {
     // treat its update status as current — this works regardless of
     // the field name the prior implementation chose.
     const _rawById = new Map((library && library.items || []).map((it) => [it.id, it]));
-    const _benignFields = new Set(['favorite','hidden','developer','category','subcategory','extraCategories','notes','tags','mirrorFromId','dismissedMirrorSuggest','updateStatusOverride','acknowledgedLatestVersion','notDuplicate','companionApp','noCompanion']);
+    const _benignFields = new Set(['favorite','hidden','developer','category','subcategory','extraCategories','notes','tags','mirrorFromId','dismissedMirrorSuggest','updateStatusOverride','acknowledgedLatestVersion','notDuplicate','companionApp','noCompanion','installedLatestAs']);
     for (const [id, o] of Object.entries(overrides)) {
       if (!o) continue;
       const u = out[id];

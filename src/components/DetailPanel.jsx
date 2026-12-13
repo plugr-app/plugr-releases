@@ -349,6 +349,13 @@ export default function DetailPanel({
             {updateDismissed && (
               <> · <button type="button" className="linkish" title="Re-enable update detection for this app" onClick={() => onSetOverride({ dismissedUpdateVersion: null })}>Undo dismiss</button></>
             )}
+            {update.reportsAs && (
+              <> · <span style={{ opacity: 0.65 }} title="The vendor's current build still reports the previous version number">{`${update.latestVersion} reports itself as ${item.version}`}</span>
+                {update.userConfirmedReportsAs && (
+                  <>{' · '}<button type="button" className="linkish" onClick={() => onSetOverride({ installedLatestAs: null })}>Undo</button></>
+                )}
+              </>
+            )}
           </span>
         )}
         {update && update.message && update.status !== 'outdated' && (
@@ -413,6 +420,8 @@ export default function DetailPanel({
          *  "Edit source…", now removed). */}
         {update && update.status === 'outdated' && !updateDismissed && !isIgnored && !formatLagAcknowledged && (
           <span className="detail-status-text muted">
+            <button type="button" className="linkish" title={`Use this after installing the vendor's latest when the plugin still says ${item.version}. It counts as up to date only while both numbers stay the same — a newer release brings the update back.`} onClick={() => onSetOverride({ installedLatestAs: { latest: update.latestVersion, installed: item.version } })}>Already installed it?</button>
+            {' · '}
             <button type="button" className="linkish" title="Ignore this update — removes it from Updates available until a newer version is detected" onClick={() => onSetOverride({ ignoredUpdateVersion: update.latestVersion })}>Ignore this update</button>
             {majorUpgradeAvailable && (
               <>
