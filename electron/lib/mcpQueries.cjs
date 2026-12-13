@@ -46,7 +46,7 @@ const companionName = (it) => {
 };
 
 /** Merge overrides + user sources into items, the parts the connector needs. */
-function buildIndex(cache, projectStore) {
+function buildIndex(cache, projectStore, { companionFor } = {}) {
   const lib = (cache && cache.library && cache.library.items) || [];
   const updates = (cache && cache.updates) || {};
   const ov = (cache && cache.userOverrides) || {};
@@ -59,6 +59,13 @@ function buildIndex(cache, projectStore) {
     }
     if (o.developer) it.developer = o.developer;
     if (o.category) { it.category = o.category; it.subcategory = o.subcategory || null; }
+    // Re-resolve the update app against the CURRENT registry: the cached
+    // one is from scan time (e.g. iZotope Portal → Native Access moved).
+    if (companionFor && !o.companionApp && !(cache.userDeveloperCompanions || {})[it.developer]) {
+      const c = companionFor(it.developer);
+      if (c) it.registry = { ...(it.registry || {}), companionApp: c };
+    }
+    if (o.companionApp) it.registry = { ...(it.registry || {}), companionApp: o.companionApp };
     const add = adds[it.identifier || it.id];
     if (add) { it.registry = { ...(it.registry || {}), ...add }; it.sourceAddedByUser = true; }
     const u = updates[it.id] || null;

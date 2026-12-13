@@ -646,6 +646,15 @@ function installPlugrFileProtocol() {
 app.whenReady().then(async () => {
   // About window title — app.name is the lowercase npm name (see buildAppMenu).
   try { app.setAboutPanelOptions({ applicationName: 'Plugr', applicationVersion: app.getVersion() }); } catch { /* non-mac */ }
+  // Claude connector: read-only localhost bridge (see lib/mcpBridge.cjs).
+  try {
+    require('./lib/mcpBridge.cjs').start({
+      anchorDir: anchorDir(),
+      loadCache: () => loadCache(userDataDir()),
+      loadProjects: () => loadProjectStore(userDataDir()),
+      version: app.getVersion(),
+    });
+  } catch (e) { console.warn('[claude-connector] failed to start', e); }
   // Resolve the data dir BEFORE anything else touches the cache:
   // if the user previously enabled iCloud sync, we need to read
   // library-cache.json from iCloud Drive, not from Application Support.
@@ -705,7 +714,10 @@ app.on('window-all-closed', () => {
 // createWindow() lets the close go through. Set on command+Q, the
 // app menu Quit item, and the tray's "Quit Plugr" entry (which sets
 // the flag directly before calling app.quit()).
-app.on('before-quit', () => { isQuitting = true; });
+app.on('before-quit', () => {
+  isQuitting = true;
+  try { require('./lib/mcpBridge.cjs').stop(anchorDir()); } catch { /* ignore */ }
+});
 
 // Squirrel.Mac (electron-updater's macOS engine) does NOT emit
 // 'before-quit' before closing windows for an update install — it

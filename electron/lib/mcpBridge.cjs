@@ -1,0 +1,88 @@
+// Localhost bridge between the running Plugr app and the Claude connector
+// (electron/mcp/server.cjs, which Claude Desktop launches over stdio).
+//
+// Why a bridge instead of letting the connector read library-cache.json:
+// the cache sits in a folder other processes shouldn't poke at, can live
+// in iCloud when sync is on, and is only consistent through main's write
+// chain. So main serves read-only answers on 127.0.0.1 with a random
+// bearer token, and writes {port, token} to a 0600 file the connector
+// reads. Nothing listens on a network interface; nothing here writes.
+'use strict';
+const http = require('node:http');
+const crypto = require('node:crypto');
+const fs = require('node:fs');
+const path = require('node:path');
+const { buildIndex, TOOLS } = require('./mcpQueries.cjs');
+const { getDeveloperEntry, resolveCompanionApp } = require('./registryLookup.cjs');
+const companionFor = (dev) => { try { return resolveCompanionApp(getDeveloperEntry(dev)); } catch { return null; } };
+
+const BRIDGE_FILE = 'claude-connector.json';
+let server = null;
+let memo = { at: 0, idx: null };
+
+function companionInstalled(app) {
+  try {
+    if (app && app.path && fs.existsSync(app.path)) return true;
+    if (app && app.name && fs.existsSync(path.join('/Applications', `${app.name}.app`))) return true;
+  } catch { /* fall through */ }
+  return false;
+}
+
+/**
+ * @param {object} opts
+ * @param {string} opts.anchorDir   fixed per-user dir the connector can find (Application Support/plugr)
+ * @param {() => Promise<object>} opts.loadCache
+ * @param {() => Promise<object>} opts.loadProjects
+ * @param {string} opts.version
+ */
+function start({ anchorDir, loadCache, loadProjects, version }) {
+  if (server) return;
+  const token = crypto.randomBytes(24).toString('hex');
+  server = http.createServer(async (req, res) => {
+    const send = (code, body) => {
+      res.writeHead(code, { 'content-type': 'application/json', 'cache-control': 'no-store' });
+      res.end(JSON.stringify(body));
+    };
+    try {
+      if (req.headers.authorization !== `Bearer ${token}`) return send(401, { error: 'unauthorized' });
+      const url = new URL(req.url, 'http://127.0.0.1');
+      if (url.pathname === '/ping') return send(200, { ok: true, app: 'Plugr', version });
+      if (url.pathname !== '/tool') return send(404, { error: 'not found' });
+      const name = url.searchParams.get('name');
+      const fn = TOOLS[name];
+      if (!fn) return send(404, { error: `unknown tool ${name}` });
+      let args = {};
+      try { args = JSON.parse(url.searchParams.get('args') || '{}'); } catch { return send(400, { error: 'bad args' }); }
+      // Rebuild at most every few seconds — a burst of tool calls in one
+      // Claude turn shouldn't re-parse a 10 MB cache each time.
+      if (!memo.idx || Date.now() - memo.at > 5000) {
+        const [cache, projects] = await Promise.all([loadCache(), loadProjects().catch(() => null)]);
+        memo = { at: Date.now(), idx: buildIndex(cache || {}, projects || {}, { companionFor }) };
+      }
+      let diskFreeBytes;
+      try { const s = await fs.promises.statfs('/'); diskFreeBytes = s.bavail * s.bsize; } catch { /* older node */ }
+      const result = fn(memo.idx, { ...args, diskFreeBytes, isInstalled: companionInstalled });
+      return send(200, result);
+    } catch (err) {
+      return send(500, { error: String(err && err.message || err) });
+    }
+  });
+  server.listen(0, '127.0.0.1', () => {
+    const { port } = server.address();
+    try {
+      fs.mkdirSync(anchorDir, { recursive: true });
+      const file = path.join(anchorDir, BRIDGE_FILE);
+      fs.writeFileSync(file, JSON.stringify({ port, token, pid: process.pid, version }), { mode: 0o600 });
+      fs.chmodSync(file, 0o600);
+    } catch (e) { console.warn('[claude-connector] could not write bridge file', e); }
+  });
+  server.on('error', (e) => console.warn('[claude-connector] bridge error', e));
+}
+
+function stop(anchorDir) {
+  try { if (server) server.close(); } catch { /* ignore */ }
+  server = null;
+  try { fs.unlinkSync(path.join(anchorDir, BRIDGE_FILE)); } catch { /* ignore */ }
+}
+
+module.exports = { start, stop, BRIDGE_FILE };
