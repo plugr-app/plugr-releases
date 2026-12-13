@@ -377,6 +377,14 @@ function lookupRegistry({ identifier, pluginName, developerName }) {
       ...((devEntry && devEntry.placeholderVersions) || []),
       ...((productEntry && productEntry.placeholderVersions) || []),
     ],
+    // `versionPick: "max"` takes the HIGHEST version the pattern matches
+    // anywhere on the page instead of the first one. For changelogs that
+    // are not newest-first: Cradle's Nuclino release notes list 1.0 → 1.1.1
+    // and then append 1.3.6 at the bottom, so first-match read 1.1.1.0 while
+    // Cradle Hub was installing 1.3.8. Follows the level the source came from.
+    versionPick: useDevSource
+      ? ((devEntry && devEntry.versionPick) || null)
+      : ((productEntry && productEntry.versionPick) || (devEntry && devEntry.versionPick) || null),
     matchedProduct: productEntry && productEntry.matchedKey,
   };
 }

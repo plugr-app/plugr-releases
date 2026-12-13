@@ -10022,6 +10022,7 @@
       "downloadUrl": "https://www.minimal.audio/"
     },
     "Cradle": {
+      "versionPick": "max",
       "companionApp": {
         "name": "Cradle Hub",
         "bundleId": "app.cradle.CradleHub",

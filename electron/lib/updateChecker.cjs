@@ -66,14 +66,7 @@ async function fetchText(url) {
  * the raw HTML — covers patterns that were specifically designed against
  * unstripped HTML in the bundled registry.
  */
-function extractVersion(text, regexSource) {
-  if (!regexSource) return null;
-  let re;
-  try { re = new RegExp(regexSource, 'i'); } catch { return null; }
-  const stripped = stripHtml(text || '');
-  let m = stripped.match(re);
-  if (!m) m = (text || '').match(re);
-  if (!m) return null;
+function versionFromMatch(m) {
   // Several capture groups = the pieces of one version, joined with dots.
   // Lets a source read versions a vendor writes without separators, e.g.
   // Xfer's download names "OTT_137" / "DimensionExpander_124", via
@@ -82,6 +75,44 @@ function extractVersion(text, regexSource) {
   const parts = m.slice(1).filter((g) => g != null && g !== '');
   if (parts.length > 1) return parts.map((g) => g.trim()).join('.');
   return (m[1] || m[0]).trim();
+}
+
+function numericParts(v) {
+  return String(v).split(/[^0-9]+/).filter(Boolean).map((n) => parseInt(n, 10));
+}
+
+function versionGreater(a, b) {
+  const pa = numericParts(a); const pb = numericParts(b);
+  for (let i = 0; i < Math.max(pa.length, pb.length); i++) {
+    const x = pa[i] || 0; const y = pb[i] || 0;
+    if (x !== y) return x > y;
+  }
+  return false;
+}
+
+// pick: 'first' (default) or 'max' — see `versionPick` in registryLookup.
+function extractVersion(text, regexSource, pick) {
+  if (!regexSource) return null;
+  let re;
+  try { re = new RegExp(regexSource, 'i'); } catch { return null; }
+  const stripped = stripHtml(text || '');
+  if (pick === 'max') {
+    let reG;
+    try { reG = new RegExp(regexSource, 'gi'); } catch { return null; }
+    for (const body of [stripped, text || '']) {
+      let best = null;
+      for (const m of body.matchAll(reG)) {
+        const v = versionFromMatch(m);
+        if (v && (best == null || versionGreater(v, best))) best = v;
+      }
+      if (best) return best;
+    }
+    return null;
+  }
+  let m = stripped.match(re);
+  if (!m) m = (text || '').match(re);
+  if (!m) return null;
+  return versionFromMatch(m);
 }
 
 /**
@@ -310,7 +341,7 @@ async function checkUpdatesForItems(items, opts = {}) {
       } else {
         html = await fetchOnce(reg.updateUrl);
       }
-      let latest = extractVersion(html, reg.versionRegex);
+      let latest = extractVersion(html, reg.versionRegex, reg.versionPick);
       // One-shot escalation: the pattern failed AND what came back looks
       // like a bot check or an empty JS shell rather than a real page.
       // This is what lets a vendor that silently starts using Cloudflare
@@ -319,7 +350,7 @@ async function checkUpdatesForItems(items, opts = {}) {
         try {
           html = await renderOnce(reg.updateUrl);
           viaRender = true;
-          latest = extractVersion(html, reg.versionRegex);
+          latest = extractVersion(html, reg.versionRegex, reg.versionPick);
         } catch { /* render failed; fall through to parse-failed below */ }
       }
       if (!latest) {
@@ -362,7 +393,7 @@ async function checkUpdatesForItems(items, opts = {}) {
       if (!reg.render && renderAvailable()) {
         try {
           const rendered = await renderOnce(reg.updateUrl);
-          const latest = extractVersion(rendered, reg.versionRegex);
+          const latest = extractVersion(rendered, reg.versionRegex, reg.versionPick);
           if (latest) {
             const cmp = isNonInformativeVersion(reg, item.version)
               ? 'unknown'
@@ -408,7 +439,7 @@ async function checkUpdatesForItems(items, opts = {}) {
  *   { ok:false, reason:'fetch-failed', error }    — page couldn't be loaded
  *                                                    (down / moved / blocking)
  */
-async function testSource(url, regexSource) {
+async function testSource(url, regexSource, pick) {
   if (!url) return { ok: false, reason: 'fetch-failed', error: 'No URL provided' };
   let text;
   let viaRender = false;
@@ -424,12 +455,12 @@ async function testSource(url, regexSource) {
       return { ok: false, reason: 'fetch-failed', error: String((err && err.message) || err) };
     }
   }
-  let version = extractVersion(text, regexSource);
+  let version = extractVersion(text, regexSource, pick);
   if (!version && !viaRender && renderAvailable() && looksBlockedOrEmpty(text)) {
     try {
       text = await renderText(url);
       viaRender = true;
-      version = extractVersion(text, regexSource);
+      version = extractVersion(text, regexSource, pick);
     } catch { /* keep the no-match result below */ }
   }
   if (version) return viaRender ? { ok: true, version, via: 'render' } : { ok: true, version };
