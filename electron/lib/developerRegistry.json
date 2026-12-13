@@ -5627,13 +5627,17 @@
       "productMatchers": {
         "Acon Digital Verberate Immersive 2": {
           "category": "Effect",
-          "subcategory": "Reverb"
+          "subcategory": "Reverb",
+          "updateUrl": "https://acondigital.com/products/verberate-immersive",
+          "versionRegex": "VerberateImmersive2_macOS_(\\d+)_(\\d+)_(\\d+)\\.pkg",
+          "downloadUrl": "https://acondigital.com/products/verberate-immersive"
         },
         "VerberateImmersive2": {
           "category": "Effect",
           "subcategory": "Reverb",
           "updateUrl": "https://acondigital.com/products/verberate-immersive",
-          "downloadUrl": "https://acondigital.com/products/verberate-immersive"
+          "downloadUrl": "https://acondigital.com/products/verberate-immersive",
+          "versionRegex": "VerberateImmersive2_macOS_(\\d+)_(\\d+)_(\\d+)\\.pkg"
         },
         "Verberate": {
           "category": "Effect",
@@ -5655,7 +5659,9 @@
           "category": "Effect",
           "subcategory": "Utility",
           "updateUrl": "https://acondigital.com/products/defilter",
-          "downloadUrl": "https://acondigital.com/products/defilter"
+          "downloadUrl": "https://acondigital.com/products/defilter",
+          "versionRegex": "DeFilter_macOS_(\\d+)_(\\d+)_(\\d+)\\.pkg",
+          "versionPick": "max"
         },
         "Restoration Suite": {
           "category": "Effect",
@@ -5663,7 +5669,11 @@
         },
         "Acoustica": {
           "category": "Effect",
-          "subcategory": "Utility"
+          "subcategory": "Utility",
+          "updateUrl": "https://acondigital.com/products/acoustica",
+          "versionRegex": "Acoustica_macOS_(\\d+)_(\\d+)_(\\d+)\\.pkg",
+          "downloadUrl": "https://acondigital.com/products/acoustica",
+          "versionPick": "max"
         },
         "AcousticaARA": {
           "category": "Effect",
@@ -5789,7 +5799,10 @@
         },
         "Acon Digital Verberate 2": {
           "category": "Effect",
-          "subcategory": "Reverb"
+          "subcategory": "Reverb",
+          "updateUrl": "https://acondigital.com/products/verberate",
+          "versionRegex": "Verberate2_macOS_(\\d+)_(\\d+)_(\\d+)\\.pkg",
+          "downloadUrl": "https://acondigital.com/products/verberate"
         },
         "Acon Digital Vitalize": {
           "category": "Effect",
@@ -5823,7 +5836,8 @@
           "category": "Effect",
           "subcategory": "Reverb",
           "updateUrl": "https://acondigital.com/products/verberate",
-          "downloadUrl": "https://acondigital.com/products/verberate"
+          "downloadUrl": "https://acondigital.com/products/verberate",
+          "versionRegex": "Verberate2_macOS_(\\d+)_(\\d+)_(\\d+)\\.pkg"
         },
         "Vitalize": {
           "category": "Effect",
@@ -6368,6 +6382,8 @@
         },
         "Newfangled EQuivocate": {
           "updateUrl": "https://www.newfangledaudio.com/equivocate-release-notes",
+          "versionRegex": "(\\d+\\.\\d+\\.\\d+)\\s*\\(\\d{1,2}/\\d{1,2}/\\d{4}\\)",
+          "render": true,
           "category": "Effect",
           "subcategory": "EQ",
           "downloadUrl": "https://www.newfangledaudio.com/equivocate-release-notes"
