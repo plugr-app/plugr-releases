@@ -34,3 +34,17 @@ Written during the first Claude-driven update run on Josh's mini, from what Clau
 4. **Pre-flight disk check.** Updates temporarily need tens of GB (staged downloads + Time Machine local snapshots keep the old bundles). Mini went 37 → 12 GB free.
 5. **Rescan after each companion** and diff, so the user sees "Softube: 100 → 0".
 6. **Companion apps are ground truth for "latest".** Where Plugr's scraped version disagrees with what the companion offers (Kontakt 8.12 vs 8.15.2, Massive X 2.0.1 vs 1.7.2), log it as a registry bug.
+
+## Josh's ask (2026-12-13): stop the password grind
+
+During the update run Josh typed his Mac admin password ~8 times and signed in to ~10 vendor sites/apps. Two separate problems, two separate fixes:
+
+**1. Vendor logins → a local credential vault in Plugr.**
+- Stored in the **macOS Keychain** (optionally the iCloud Keychain so it follows the user to their other Macs). Never sent to Plugr's servers, never readable by Claude or the connector. The connector can only ask Plugr "update X"; Plugr does the sign-in itself.
+- Plugr signs in on the user's behalf only where that is something the vendor offers to its own users: a vendor web account (Plugr's own embedded browser, autofilling from the Keychain, user-visible), or a companion app that keeps its own session (most do — Native Access, Arturia SC, Softube Central stayed signed in all day).
+- Hard limits: no CAPTCHA/Cloudflare solving (itch.io, Xfer both showed one), no 2FA bypass — those fall back to "Plugr opens the page, you click once".
+- Good first targets from today: vendors that email download links to the purchase address (Polyverse), vendors whose account page lists installers with versions (AAS, Tonalic, W.A.), and vendors with public installers (D16, Cytomic, Sonnox, Acon, Eventide/Newfangled, Modalics, DecentSampler) — the last group needs no login at all.
+
+**2. The admin password → a privileged helper, approved once.**
+- Every pkg install needs root. Ship a small signed helper (SMAppService daemon) that the user approves once in System Settings; after that Plugr can run `installer` for **vendor-signed, notarized packages only** (verify `pkgutil --check-signature` team ID against the registry's expected team before handing it to the helper) without asking again.
+- Batch installs anyway: installd is serial, and one queue is easier to watch and to verify afterwards (today one installer re-added a deselected VST2 — always check the filesystem after).
