@@ -933,6 +933,78 @@ function isPlausibleFind(foundVersion, installedVersion) {
   return f >= i - 1;
 }
 
+
+// ---------- Phase 3: URLs the plugin itself knows ----------
+// Many plug-ins check for their own updates, so the vendor's version
+// endpoint or changelog URL is sitting in the binary as a plain string.
+// Found by hand during the Dec 2026 update run (Modalics' getVersion,
+// Newfangled's pluginVersion.php, Kushview's download page). This pulls
+// those strings out and tries them like any other candidate — same
+// plausibility gate, plus: a JSON reply is read by its "version" key.
+const BINARY_URL_NOISE = /(apple\.com|w3\.org|juce\.com|steinberg|github\.com|githubusercontent|xmlns|purl\.org|ns\.adobe|adobe\.com\/xap|creativecommons|sil\.org|inkscape|sodipodi|ilok\.com|paceap|digicert|verisign|sectigo|usertrust|globalsign|openssl|fonts\.(googleapis|gstatic)|linotype|myfonts|typoland|ebu\.ch|lv2plug|qt-project|trolltech|xml\.org|facebook\.com|instagram\.com|youtube\.com|twitter\.com|x\.com\/|discord\.gg|linkedin|tiktok|soundcloud|localhost|127\.0\.0\.1)/i;
+const BINARY_URL_HINT = /(update|version|latest|release|changelog|change-log|whats-?new|download)/i;
+
+function bundleExecutable(bundlePath) {
+  const fs = require('fs');
+  const path = require('path');
+  try {
+    const dir = path.join(bundlePath, 'Contents', 'MacOS');
+    const names = fs.readdirSync(dir).filter((n) => !n.startsWith('.'));
+    if (!names.length) return null;
+    const base = path.basename(bundlePath).replace(/\.[^.]+$/, '');
+    return path.join(dir, names.find((n) => n === base) || names[0]);
+  } catch { return null; }
+}
+
+function binaryUrlCandidates(item, max = 6) {
+  if (!item || !item.path) return [];
+  const exe = bundleExecutable(item.path);
+  if (!exe) return [];
+  let buf;
+  try {
+    const fs = require('fs');
+    const st = fs.statSync(exe);
+    if (!st.isFile() || st.size > 200 * 1024 * 1024) return [];
+    buf = fs.readFileSync(exe);
+  } catch { return []; }
+  const text = buf.toString('latin1');
+  const seen = new Set();
+  const out = [];
+  const re = /https:\/\/[A-Za-z0-9.-]+\.[A-Za-z]{2,}(?:\/[A-Za-z0-9._~:/?#@!$&()*+,;=%-]*)?/g;
+  let m;
+  while ((m = re.exec(text)) && out.length < 40) {
+    let u = m[0].replace(/[.,;:)]+$/, '');
+    if (seen.has(u)) continue;
+    seen.add(u);
+    if (BINARY_URL_NOISE.test(u)) continue;
+    if (!BINARY_URL_HINT.test(u)) continue;
+    if (/[=&?]$/.test(u)) continue;                 // needs parameters we can't guess
+    if (/\.(dmg|pkg|zip|exe|msi|pdf|png|jpe?g|svg|gif|wav|mp3)(\?|$)/i.test(u)) continue;
+    out.push(u);
+  }
+  // Most specific first: a path beats a bare host.
+  out.sort((a, b) => b.length - a.length);
+  return out.slice(0, max);
+}
+
+// Stricter than isPlausibleFind: an address pulled from a binary can
+// point at anything (a WordPress homepage served "version":"7.5.9" for
+// Kushview's Element 1.46.6), so the found major must be the installed
+// major or the next one.
+function binaryPlausible(found, installed) {
+  const majorOf = (v) => { const m = String(v || '').match(/^\s*v?(\d+)/); return m ? parseInt(m[1], 10) : null; };
+  const f = majorOf(found); const i = majorOf(installed);
+  if (f == null || i == null) return false;
+  return f === i || f === i + 1;
+}
+
+function versionFromJson(body) {
+  const t = String(body || '').trim();
+  if (!(t.startsWith('{') || t.startsWith('['))) return null;   // JSON replies only
+  const m = t.match(/"(?:version|latestVersion|latest_version|currentVersion)"\s*:\s*"v?(\d+\.\d+(?:\.\d+){0,2})"/i);
+  return m ? m[1] : null;
+}
+
 async function discoverUpdateSource(item) {
   const tried = [];
   const candidates = collectCandidateUrls(item);
@@ -981,6 +1053,38 @@ async function discoverUpdateSource(item) {
           };
         }
       }
+    }
+  }
+
+  // Phase 3: URLs embedded in the plug-in binary (see binaryUrlCandidates)
+  for (const url of binaryUrlCandidates(item)) {
+    if (tried.includes(url)) continue;
+    tried.push(url);
+    let body;
+    try { body = await fetchText(url); } catch { continue; }
+    const jsonVersion = versionFromJson(body);
+    if (jsonVersion && binaryPlausible(jsonVersion, item.version)) {
+      return {
+        url,
+        versionRegex: '"(?:version|latestVersion|latest_version|currentVersion)"\\s*:\\s*"v?(\\d+\\.\\d+(?:\\.\\d+){0,2})"',
+        latestVersion: jsonVersion,
+        trust: 100,
+        tried,
+        via: 'binary',
+        message: `Found v${jsonVersion} at the update address built into ${item.name}.`,
+      };
+    }
+    const found = findVersionInText(stripHtml(body), item.name);
+    if (found && found.trust >= 70 && binaryPlausible(found.version, item.version)) {
+      return {
+        url,
+        versionRegex: found.regex,
+        latestVersion: found.version,
+        trust: found.trust,
+        tried,
+        via: 'binary',
+        message: `Found "${item.name} v${found.version}" at an address built into the plug-in.`,
+      };
     }
   }
 
@@ -1060,6 +1164,8 @@ function findVersionInTextLoose(text, name) {
 }
 
 module.exports = {
+  binaryUrlCandidates,
+  versionFromJson,
   discoverUpdateSource,
   deriveRegexFromVersion,
   // Exported for unit testing + shared use across modules
