@@ -7014,11 +7014,15 @@
         },
         "CHORDSPro": {
           "category": "MIDI",
-          "subcategory": null
+          "subcategory": null,
+          "updateUrl": "https://www.waproduction.com/plugins/view/chords-pro",
+          "downloadUrl": "https://www.waproduction.com/plugins/view/chords-pro"
         },
         "CHORDSPro+NOTES": {
           "category": "MIDI",
-          "subcategory": null
+          "subcategory": null,
+          "updateUrl": "https://www.waproduction.com/plugins/view/chords-pro-notes",
+          "downloadUrl": "https://www.waproduction.com/plugins/view/chords-pro-notes"
         },
         "ChromaBox": {
           "category": "Effect",
