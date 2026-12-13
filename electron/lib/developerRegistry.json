@@ -10153,19 +10153,60 @@
       }
     },
     "Modalics": {
-      "identifierPrefix": [],
+      "identifierPrefix": [
+        "com.modalics."
+      ],
       "productMatchers": {
         "Beat Scholar MIDI": {
           "category": "MIDI",
-          "subcategory": null
+          "subcategory": null,
+          "updateUrl": "https://copy-protection-server-sjcwmgwssa-uc.a.run.app/getVersion?product=Beat%20Scholar",
+          "versionRegex": "\"version\"\\s*:\\s*\"(\\d+\\.\\d+(?:\\.\\d+)?)\"",
+          "downloadUrl": "https://downloads.modalics.com/BeatScholar/Beat%20Scholar.pkg"
         },
         "BitFuzzer": {
           "category": "Effect",
-          "subcategory": "Distortion"
+          "subcategory": "Distortion",
+          "updateUrl": "https://copy-protection-server-sjcwmgwssa-uc.a.run.app/getVersion?product=BitFuzzer",
+          "versionRegex": "\"version\"\\s*:\\s*\"(\\d+\\.\\d+(?:\\.\\d+)?)\"",
+          "downloadUrl": "https://downloads.modalics.com/BitFuzzer/BitFuzzer.pkg"
         },
         "EON-Arp MIDI": {
           "category": "MIDI",
-          "subcategory": null
+          "subcategory": null,
+          "updateUrl": "https://copy-protection-server-sjcwmgwssa-uc.a.run.app/getVersion?product=EON-Arp",
+          "versionRegex": "\"version\"\\s*:\\s*\"(\\d+\\.\\d+(?:\\.\\d+)?)\"",
+          "downloadUrl": "https://downloads.modalics.com/EON-Arp/EON-Arp.pkg"
+        },
+        "Beat Scholar": {
+          "updateUrl": "https://copy-protection-server-sjcwmgwssa-uc.a.run.app/getVersion?product=Beat%20Scholar",
+          "versionRegex": "\"version\"\\s*:\\s*\"(\\d+\\.\\d+(?:\\.\\d+)?)\"",
+          "downloadUrl": "https://downloads.modalics.com/BeatScholar/Beat%20Scholar.pkg"
+        },
+        "EON-Arp": {
+          "updateUrl": "https://copy-protection-server-sjcwmgwssa-uc.a.run.app/getVersion?product=EON-Arp",
+          "versionRegex": "\"version\"\\s*:\\s*\"(\\d+\\.\\d+(?:\\.\\d+)?)\"",
+          "downloadUrl": "https://downloads.modalics.com/EON-Arp/EON-Arp.pkg"
+        },
+        "MINDst Drums": {
+          "updateUrl": "https://copy-protection-server-sjcwmgwssa-uc.a.run.app/getVersion?product=MINDst%20Drums",
+          "versionRegex": "\"version\"\\s*:\\s*\"(\\d+\\.\\d+(?:\\.\\d+)?)\"",
+          "downloadUrl": "https://downloads.modalics.com/MINDst-Drums/MINDst%20Drums.pkg"
+        },
+        "Time Oddity Chorus": {
+          "updateUrl": "https://copy-protection-server-sjcwmgwssa-uc.a.run.app/getVersion?product=Time%20Oddity%20Chorus",
+          "versionRegex": "\"version\"\\s*:\\s*\"(\\d+\\.\\d+(?:\\.\\d+)?)\"",
+          "downloadUrl": "https://www.modalics.com/products"
+        },
+        "Plugin Buddy": {
+          "updateUrl": "https://copy-protection-server-sjcwmgwssa-uc.a.run.app/getVersion?product=Plugin%20Buddy",
+          "versionRegex": "\"version\"\\s*:\\s*\"(\\d+\\.\\d+(?:\\.\\d+)?)\"",
+          "downloadUrl": "https://downloads.modalics.com/PluginBuddy/Plugin%20Buddy.pkg"
+        },
+        "MIDIator": {
+          "updateUrl": "https://copy-protection-server-sjcwmgwssa-uc.a.run.app/getVersion?product=MIDIator",
+          "versionRegex": "\"version\"\\s*:\\s*\"(\\d+\\.\\d+(?:\\.\\d+)?)\"",
+          "downloadUrl": "https://downloads.modalics.com/MIDIator/MIDIator.pkg"
         }
       },
       "updateUrl": "https://www.modalics.com/products",
