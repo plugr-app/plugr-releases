@@ -10360,7 +10360,8 @@
     "com.apple.logic": "Apple",
     "com.cockos.reaper": "Cockos",
     "cx.c3.theunarchiver": "MacPaw",
-    "roomeqwizard.": "Room EQ Wizard"
+    "roomeqwizard.": "Room EQ Wizard",
+    "com.meldaproduction.unitedpluginsmanager": "UnitedPlugins"
   },
   "_appPublishers_comment": "Companion apps for non-audio software vendors. These get matched against /Applications scans so that, e.g., a scanned Photoshop.app shows an 'Open Creative Cloud' button. Bundle IDs here are publicly documented and have been stable for many years.",
   "appPublishers": {
