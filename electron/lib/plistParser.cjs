@@ -151,7 +151,12 @@ function saneVersion(v) {
   // so the UI shows the version and comparisons see only the number.
   // Parenthesised build info ("5.3.4 (R59)", "2.6.40 (b170148 …)") is
   // left alone — it has no colon label.
-  const t = v.trim().replace(/\s+[A-Za-z][A-Za-z ]*:.*$/, '');
+  const t = v.trim()
+    .replace(/\s+[A-Za-z][A-Za-z ]*:.*$/, '')
+    // Stray trailing punctuation from a vendor typo — MiniMeters' CLAP
+    // bundles ship "1.0.29`" — which made the CLAP copies look like a
+    // different version from the VST3/AU of the same build.
+    .replace(/[^\w)\]]+$/, '');
   return /^v?\d/i.test(t) ? t : null;
 }
 
