@@ -166,6 +166,33 @@ function isNonInformativeVersion(reg, installed) {
   );
 }
 
+// A vendor-documented mismatch between the version it publishes and the
+// version its plug-in reports: Cradle's notes for God Particle 1.2.5.0 say
+// "the version number shown in the plug-in GUI remains the same as the
+// previous version, and therefore only Cradle Hub displays the latest".
+// Registry `versionReportsAs: { "1.2.5.0": "1.2.4" }` (product-level) maps
+// the published version to what the up-to-date bundle reports. Exact
+// strings only, so a later release that fixes the label (or a new version)
+// compares normally again.
+function reportsAsMatch(reg, installed, latest) {
+  const map = reg && reg.versionReportsAs;
+  if (!map || !latest || !installed) return false;
+  const want = map[String(latest).trim()];
+  return want != null && compareVersions(installed, String(want)) === 'current';
+}
+
+function verdictFor(reg, installed, latest) {
+  if (isNonInformativeVersion(reg, installed)) return 'unknown';
+  if (reportsAsMatch(reg, installed, latest)) return 'current';
+  return compareVersions(installed, latest);
+}
+
+function reportsAsNote(reg, installed, latest) {
+  return reportsAsMatch(reg, installed, latest)
+    ? { reportsAs: true, message: `The vendor's ${latest} reports itself as ${installed}` }
+    : {};
+}
+
 function compareVersions(installed, latest) {
   if (!installed || !latest) return 'unknown';
   // Pre-split both strings into numeric tuples — we use this for the
@@ -277,14 +304,13 @@ async function checkUpdatesForItems(items, opts = {}) {
         const sp = await checkSparkleFeed(sparkleUrl);
         if (sp && sp.latest && sp.latest.version) {
           const latest = sp.latest.version;
-          const cmp = isNonInformativeVersion(reg, item.version)
-            ? 'unknown'
-            : compareVersions(item.version, latest);
+          const cmp = verdictFor(reg, item.version, latest);
           emitProgress(item);
           return {
             id: item.id,
             status: cmp,
             message: cmp === 'unknown' ? NONINFORMATIVE_MESSAGE : undefined,
+            ...reportsAsNote(reg, item.version, latest),
             latestVersion: latest,
             installedVersion: item.version,
             homepage: reg.homepage,
@@ -370,14 +396,13 @@ async function checkUpdatesForItems(items, opts = {}) {
           via: viaRender ? 'render' : undefined,
         };
       }
-      const cmp = isNonInformativeVersion(reg, item.version)
-        ? 'unknown'
-        : compareVersions(item.version, latest);
+      const cmp = verdictFor(reg, item.version, latest);
       emitProgress(item);
       return {
         id: item.id,
         status: cmp,
         message: cmp === 'unknown' ? NONINFORMATIVE_MESSAGE : undefined,
+        ...reportsAsNote(reg, item.version, latest),
         latestVersion: latest,
         installedVersion: item.version,
         // Marks a result that only exists because the page was rendered in
@@ -399,14 +424,13 @@ async function checkUpdatesForItems(items, opts = {}) {
           const rendered = await renderOnce(reg.updateUrl);
           const latest = extractVersion(rendered, reg.versionRegex, reg.versionPick);
           if (latest) {
-            const cmp = isNonInformativeVersion(reg, item.version)
-              ? 'unknown'
-              : compareVersions(item.version, latest);
+            const cmp = verdictFor(reg, item.version, latest);
             emitProgress(item);
             return {
               id: item.id,
               status: cmp,
             message: cmp === 'unknown' ? NONINFORMATIVE_MESSAGE : undefined,
+            ...reportsAsNote(reg, item.version, latest),
               latestVersion: latest,
               installedVersion: item.version,
               via: 'render',

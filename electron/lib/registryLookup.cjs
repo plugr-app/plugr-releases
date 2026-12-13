@@ -385,6 +385,9 @@ function lookupRegistry({ identifier, pluginName, developerName }) {
     versionPick: useDevSource
       ? ((devEntry && devEntry.versionPick) || null)
       : ((productEntry && productEntry.versionPick) || (devEntry && devEntry.versionPick) || null),
+    // Vendor-documented "published X installs as Y" (see updateChecker
+    // reportsAsMatch). Product-level only: it describes one product's build.
+    versionReportsAs: (productEntry && productEntry.versionReportsAs) || null,
     matchedProduct: productEntry && productEntry.matchedKey,
   };
 }
