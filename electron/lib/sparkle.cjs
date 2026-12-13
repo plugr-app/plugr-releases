@@ -102,8 +102,16 @@ function parseAppcast(xml) {
     const version = shortVersion || encVersion || buildVersion;
     if (!version) continue;
 
+    // Sparkle channels: an item tagged <sparkle:channel>beta</…> is only
+    // offered to users who opted into that channel. OBS's feed leads with
+    // 33.1.0-beta1 tagged "beta" while 33.0.3 is the stable release, so
+    // treating every item as eligible reported a beta as the update.
+    const channelEl = block.match(/<sparkle:channel[^>]*>([\s\S]*?)<\/sparkle:channel>/i);
+    const channel = channelEl ? decodeXmlEntities(channelEl[1]).trim().toLowerCase() : null;
+
     items.push({
       version,
+      channel,
       shortVersion: shortVersion || null,
       buildVersion: buildVersion || null,
       title: titleEl ? decodeXmlEntities(titleEl[1]).trim() : null,
@@ -123,15 +131,18 @@ function parseAppcast(xml) {
  */
 function latestVersionFromAppcast(items) {
   if (!items || items.length === 0) return null;
+  // Default channel only (no tag, or an explicit "stable"/"release").
+  const isDefault = (it) => !it.channel || it.channel === 'stable' || it.channel === 'release';
+  const eligible = items.some(isDefault) ? items.filter(isDefault) : items;
   let best = null;
   let bestNum = -Infinity;
-  for (const it of items) {
+  for (const it of eligible) {
     const coerced = semver.coerce(it.version);
     if (!coerced) continue;
     const num = (coerced.major * 1e9) + (coerced.minor * 1e5) + coerced.patch;
     if (num > bestNum) { best = it; bestNum = num; }
   }
-  return best || items[0];
+  return best || eligible[0];
 }
 
 /** Fetch + parse + pick latest. Returns `{ latest, all }` or null. */

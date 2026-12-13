@@ -276,11 +276,18 @@ function resolveCompanionForDeveloper(rawDev) {
  *   - Cached items from older builds where the registry didn't yet have
  *     entries for the relevant vendor.
  */
+// Setapp installs its own builds with a "-setapp" bundle-id suffix and
+// updates them itself, whoever the developer is.
+const SETAPP_COMPANION = { name: 'Setapp', bundleId: 'com.setapp.DesktopClient', path: '/Applications/Setapp.app' };
+
 function applyRegistryCompanions(items) {
   return items.map((it) => {
     const reg = it.registry || {};
     // A per-plugin override that set OR explicitly cleared the companion wins.
     if (it.companionSuppressed) return it;
+    if (/-setapp$/i.test(String(it.identifier || ''))) {
+      return { ...it, registry: { ...reg, companionApp: SETAPP_COMPANION } };
+    }
     if (reg.companionApp) return it;
     const entry = resolveCompanionForDeveloper(it.developer);
     if (!entry || !entry.companionApp) return it;

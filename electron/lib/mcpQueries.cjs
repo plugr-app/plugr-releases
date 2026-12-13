@@ -65,6 +65,9 @@ function buildIndex(cache, projectStore, { companionFor } = {}) {
       const c = companionFor(it.developer);
       if (c) it.registry = { ...(it.registry || {}), companionApp: c };
     }
+    if (/-setapp$/i.test(String(it.identifier || ''))) {
+      it.registry = { ...(it.registry || {}), companionApp: { name: 'Setapp', bundleId: 'com.setapp.DesktopClient', path: '/Applications/Setapp.app' } };
+    }
     if (o.companionApp) it.registry = { ...(it.registry || {}), companionApp: o.companionApp };
     const add = adds[it.identifier || it.id];
     if (add) { it.registry = { ...(it.registry || {}), ...add }; it.sourceAddedByUser = true; }
