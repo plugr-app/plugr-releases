@@ -10285,6 +10285,11 @@
       }
     },
     "GForce": {
+      "companionApp": {
+        "name": "GForce Installer",
+        "bundleId": "com.gforce.GForceInstaller",
+        "path": "/Applications/GForce Installer.app"
+      },
       "identifierPrefix": [],
       "productMatchers": {},
       "updateUrl": "https://www.gforcesoftware.com/support/updates-and-releases/",

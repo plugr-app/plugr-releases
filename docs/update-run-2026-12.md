@@ -126,3 +126,23 @@ Soundtoys 5.5.5 · Cytomic The Glue 1.9.3 / The Drop 1.10.5 / The Scream 1.3.3 �
   **Feature idea — post-install verification:** after Plugr (or the connector) runs the vendor's current installer, re-read the bundle; if the version didn't move, record "the vendor's latest installs as X" and stop flagging it, instead of nagging forever. That covers 1 and 2 automatically; 3 stays a registry job.
 - **A deselected installer choice didn't hold once.** Cytomic The Scream reinstalled its VST2 even though choice_2 ("VST") was deselected and the installer log says the changes file was applied; The Glue and The Drop, with identical Distribution files, respected it. Lesson for any automated install: verify the filesystem afterwards, don't trust the choices file.
 - The running app is the release build, so today's registry/code fixes (Soundtoys "Authorization:" suffix, u-he V1.0, Xfer, Voxengo keys, CHORDS Pro) only show after the next release.
+
+## Run log — part 4 (account items + "Check manually" by hand)
+
+### Installed
+AAS Player 2.0.2 (from the AAS account's custom installer — `.aaspkg` is a zip whose `Setup.pkg` runs `installer` on its bundled pkgs; the GUI "AAS Installer Tool" silently quit, the CLI path worked) · EQuivocate 1.15.6 (public installer behind eventideaudio.com/downloads/equivocate-installer-for-mac) · Acon Mastering Suite 1.5.7 (Limit/Dither 1.0.58→1.0.75, Dynamics/Multiband 1.0.57→1.0.74, Verberate 2 → 2.5.10) · Verberate Immersive 2 → 2.5.10 · DeFilter → 1.2.41 · Modalics Beat Scholar 1.5.0 → 1.6.2 · GForce: everything the new GForce Installer flagged (Axxess 1.1.1, impOSCar3 1.1, M-Tron Pro IV 1.1, Minimonsta2 1.3, MkII 1.3, DMX 1.2, OB-1 …). Sonarworks license service was not loaded (enabled in launchd but never bootstrapped) — `launchctl bootstrap system` fixed it; SoundID Download Manager still reports "Connection failed".
+
+### Plugr can now see these (registry)
+- **Modalics: their plugins' own version API** — `copy-protection-server-…run.app/getVersion?product=<Name>` → `{"version":"1.6.2"}`, found as strings in the plugin binary, no auth. All 7 products.
+- **EQuivocate**: Wix splits the version into spans; `render: true` reads "1.15.5 (11/8/2026)".
+- **Acon**: product pages embed installer filenames (`Verberate2_macOS_2_5_10.pkg`); multi-group regexes, `versionPick: max` where a page lists two lines.
+- **Cradle**: `versionPick: max` (Nuclino notes append new versions at the bottom).
+- **GForce has an update manager now ("GForce Installer", com.gforce.GForceInstaller)** → registered as the companion. Its product API needs a login token, so versions stay companion-managed.
+- **Technique worth keeping: `strings` on a plugin binary finds the vendor's own update-check endpoint** (Modalics getVersion, Newfangled pluginVersion.php, Cableguys update?product=…, Kushview EDD get_version). Two of four were usable without auth.
+
+### Not fixable from here
+- **Cradle Hub serves the old build**: lists God Particle 1.2.5 / Prince 1.1.4 / Spirit 1.0.4 / Orion 1.2.2 as installed; files are 1.2.4/1.1.3/1.0.3/1.2.1 with 2022–2025 signatures. Uninstall + reinstall through the Hub put back the byte-identical July 2024 binary.
+- Xfer (Serum 2 AAX still 2.0.24) and itch.io sit behind Cloudflare checkboxes — the user has to sign in.
+- W. A. Production (33 link-only) — pages carry no versions; trial installers are the full ones but need a session. Josh works there.
+- AIR (bundled with Pro Tools), McDSP, Minimal Audio (Cloudflare API), Sessionwire (app stuck loading), Tailorednoise (page older than installed), Kick 2 (403), REW (on a 5.40 beta) — left as links.
+- Venomode: account on a dead email (Josh); he may remove their plugins.
