@@ -1760,6 +1760,15 @@ ipcMain.handle('registry:saveAddition', async (_event, { key, addition }) => {
       const sanitized = { ...addition };
       if (sanitized.updateUrl) sanitized.updateUrl = cleanUrl(sanitized.updateUrl);
       if (sanitized.downloadUrl) sanitized.downloadUrl = cleanUrl(sanitized.downloadUrl);
+      // Remember which build the source was saved against. Vendors reuse
+      // bundle identifiers for different products (Antares'
+      // com.Antares.AutoTuneCore moved from AutoTune Pro 11 to the new
+      // AutoTune 1.x), and an identifier-keyed source then compares a
+      // 1.2.1 against Pro's 11.6.0 forever. The renderer drops a source
+      // whose item's major version has fallen below the saved one.
+      const lib = existing.library && Array.isArray(existing.library.items) ? existing.library.items : [];
+      const owner = lib.find((it) => (it.identifier || it.id) === key);
+      if (owner && owner.version && !sanitized.savedForVersion) sanitized.savedForVersion = String(owner.version);
       additions[key] = { ...(additions[key] || {}), ...sanitized };
     }
     await patchCache({ userRegistryAdditions: additions });

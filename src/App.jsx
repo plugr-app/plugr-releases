@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState, useCallback, useRef } from 'react';
-import { naturalCompare, isMajorUpgrade, isUpdateMuted } from './util/format.js';
+import { naturalCompare, isMajorUpgrade, isUpdateMuted, majorOf } from './util/format.js';
 import { isUncategorized } from './util/taxonomy.js';
 import Toolbar, { VolumeControl } from './components/Toolbar.jsx';
 import Sidebar from './components/Sidebar.jsx';
@@ -495,6 +495,14 @@ function applyRegistryAdditions(items, additions) {
       }
     }
     if (!add) return it;
+    // Identifier reuse guard (see registry:saveAddition): a source saved
+    // against a 11.x build does not describe a 1.x product that later
+    // took over the same bundle identifier. Fall back to the registry.
+    if (!viaFamily && add.savedForVersion && it.version) {
+      const was = majorOf(add.savedForVersion);
+      const now = majorOf(it.version);
+      if (was != null && now != null && now < was) return it;
+    }
     return {
       ...it,
       registry: { ...(it.registry || {}), ...add },
