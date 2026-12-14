@@ -3202,7 +3202,10 @@
           "category": "Effect",
           "subcategory": "EQ",
           "updateUrl": "https://www.plugin-alliance.com/products/phils-cascade",
-          "versionRegex": "angelog\\s+Version\\s*v?(\\d+\\.\\d+(?:\\.\\d+)?(?:[._\\-][a-z]?\\d+|[a-z]\\d+)?)"
+          "versionRegex": "angelog\\s+Version\\s*v?(\\d+\\.\\d+(?:\\.\\d+)?(?:[._\\-][a-z]?\\d+|[a-z]\\d+)?)",
+          "placeholderVersions": [
+            "1.0"
+          ]
         },
         "ENGL E646": {
           "category": "Effect",
