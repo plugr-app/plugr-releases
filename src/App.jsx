@@ -3513,6 +3513,43 @@ export default function App() {
     setLastSelectedId(id);
   }, [filteredItems, lastSelectedId]);
 
+  // "New updates" notification. After every update check, compare the
+  // same-major updates now available against the ones already announced
+  // (kept in this Mac's localStorage, so no cache-schema change) and post
+  // one macOS notification for the new ones. The very first check only
+  // records what's there: announcing a whole backlog at once is noise.
+  const wasCheckingRef = useRef(false);
+  useEffect(() => {
+    const finished = wasCheckingRef.current && !checking;
+    wasCheckingRef.current = checking;
+    if (!finished) return;
+    const KEY = 'plugr.announcedUpdates.v1';
+    let seen = null;
+    try { seen = JSON.parse(window.localStorage.getItem(KEY) || 'null'); } catch { seen = null; }
+    const now = {};
+    const fresh = new Map(); // product name -> latest version
+    for (const it of displayedItems) {
+      if (isHidden(it)) continue;
+      const u = effectiveUpdates[it.id];
+      if (updateBucketOf(it, u) !== 'outdated') continue;
+      const k = `${it.id}@${u.latestVersion}`;
+      now[k] = 1;
+      if (seen && !seen[k] && !fresh.has(it.name)) fresh.set(it.name, u.latestVersion);
+    }
+    try { window.localStorage.setItem(KEY, JSON.stringify(now)); } catch { /* best-effort */ }
+    if (!seen || fresh.size === 0 || typeof Notification === 'undefined') return;
+    const names = [...fresh.keys()];
+    const body = names.slice(0, 3).join(', ') + (names.length > 3 ? ` and ${names.length - 3} more` : '');
+    try {
+      const n = new Notification(`${names.length} new update${names.length === 1 ? '' : 's'} available`, { body, silent: false });
+      n.onclick = () => {
+        try { window.focus(); } catch { /* ignore */ }
+        setAppView('library');
+        setUpdateFilter('outdated');
+      };
+    } catch { /* notifications unavailable */ }
+  }, [checking, displayedItems, effectiveUpdates, isHidden]);
+
   // Library keyboard: ↑/↓ move the selection (and the detail panel with
   // it), Esc closes the detail panel. Skipped while typing, with a
   // modifier held, or while any dialog is open (dialogs own Esc).
