@@ -1164,6 +1164,26 @@ function fixGenericAppNames(items) {
       }
     }
   }
+  // An app whose plist name shares nothing with the name it carries in
+  // Finder is wearing an internal codename: Claude Duet.app identifies as
+  // "Aibo", OpenVPN's "Uninstall OpenVPN Connect.app" as "Uninstaller".
+  // The filename is what the user knows it by. Only when the filename is
+  // a real multi-word name, so a compressed one ("AdobeGCClient") never
+  // replaces a readable plist name.
+  const words = (s) => new Set((String(s).toLowerCase().match(/[a-z0-9]+/g) || []).filter((w) => w.length > 1));
+  const compact = (s) => String(s).toLowerCase().replace(/[^a-z0-9]/g, '');
+  for (const it of items) {
+    if (it.format !== 'App' || !it.name || it.nameFromFilename) continue;
+    const stem = String(it.bundleName || '').replace(/\.app$/i, '').trim();
+    if (!stem || !/\s/.test(stem)) continue;
+    const a = compact(it.name), b = compact(stem);
+    if (!a || !b || a.includes(b) || b.includes(a)) continue;
+    const wn = words(it.name), ws = words(stem);
+    if ([...wn].some((w) => ws.has(w))) continue;
+    it.plistName = it.name;
+    it.name = stem;
+    it.nameFromFilename = true;
+  }
 }
 
 /**
