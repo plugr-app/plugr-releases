@@ -1043,6 +1043,9 @@ export default function DetailPanel({
 //     That guarantees the draft state starts from the new item's note,
 //     not the previous selection's in-progress text.
 function NotesSection({ notes, onSave }) {
+  // Empty notes fold to a one-line link so an unused box doesn't take a
+  // quarter of the panel on every plugin.
+  const [open, setOpen] = useState(!!(notes && notes.trim()));
   const [draft, setDraft] = useState(notes || '');
   const [savedHint, setSavedHint] = useState(false);
   const timerRef = useRef(null);
@@ -1090,6 +1093,13 @@ function NotesSection({ notes, onSave }) {
     flush(draft);
   }
 
+  if (!open) {
+    return (
+      <div className="detail-section" style={{ paddingTop: 4, paddingBottom: 4 }}>
+        <button type="button" className="linkish" onClick={() => setOpen(true)}>+ Add a note</button>
+      </div>
+    );
+  }
   return (
     <div className="detail-section">
       <div className="section-title" style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
@@ -1108,6 +1118,7 @@ function NotesSection({ notes, onSave }) {
         onChange={handleChange}
         onBlur={handleBlur}
         placeholder="Personal note — workflow, presets you like, what to swap it for, anything."
+        autoFocus={!(notes && notes.trim())}
         rows={3}
         style={{
           width: '100%',
@@ -1135,6 +1146,7 @@ function NotesSection({ notes, onSave }) {
 // ("vocals" vs "vocal"). Tag display is lowercase to match how
 // they're stored on disk.
 function TagsSection({ tags, knownTags, onChange }) {
+  const [open, setOpen] = useState(tags.length > 0);
   const [draft, setDraft] = useState('');
   const inputRef = useRef(null);
   const datalistId = 'plugin-tag-suggestions';
@@ -1177,6 +1189,13 @@ function TagsSection({ tags, knownTags, onChange }) {
     if (draft.trim()) commit(draft);
   }
 
+  if (!open && tags.length === 0) {
+    return (
+      <div className="detail-section" style={{ paddingTop: 4, paddingBottom: 4 }}>
+        <button type="button" className="linkish" onClick={() => { setOpen(true); setTimeout(() => inputRef.current && inputRef.current.focus(), 0); }}>+ Add tags</button>
+      </div>
+    );
+  }
   return (
     <div className="detail-section">
       <div className="section-title">Tags</div>

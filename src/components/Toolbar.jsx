@@ -10,7 +10,7 @@ const SORTS = [
 ];
 
 export default function Toolbar({
-  scanning, checking, onScan, onCheckUpdates, onCategorize,
+  scanning, checking, onScan, onCheckUpdates, onCategorize, uncategorizedCount,
   search, onSearchChange, searchRef,
   sortBy, onSortChange,
   view, onViewChange,
@@ -92,7 +92,7 @@ export default function Toolbar({
         </button>
 
         {onCategorize && (
-          <button className="btn" onClick={onCategorize} title="Categorize your undefined plugins with help from your own AI (stays on your Mac)">
+          <button className="btn" onClick={onCategorize} title={`${uncategorizedCount || 'Some'} plugins have no category. Categorize them with help from your own AI (stays on your Mac)`}>
             Categorize…
           </button>
         )}

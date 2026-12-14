@@ -3404,6 +3404,10 @@ export default function App() {
   );
   // One library count for every place that shows one (toolbar, project
   // banner, sidebar "All"): hidden items are left out everywhere.
+  const uncategorizedCount = useMemo(
+    () => displayedItems.reduce((n, it) => n + (!isHidden(it) && isUncategorized(it) ? 1 : 0), 0),
+    [displayedItems, isHidden],
+  );
   const visibleLibraryCount = useMemo(
     () => displayedItems.filter((it) => !isHidden(it)).length,
     [displayedItems, isHidden],
@@ -4714,7 +4718,8 @@ export default function App() {
         checking={checking}
         onScan={runScan}
         onCheckUpdates={runUpdateCheck}
-        onCategorize={() => setCategorizeOpen(true)}
+        onCategorize={uncategorizedCount > 0 ? () => setCategorizeOpen(true) : null}
+        uncategorizedCount={uncategorizedCount}
         search={search}
         onSearchChange={setSearch}
         searchRef={searchRef}
