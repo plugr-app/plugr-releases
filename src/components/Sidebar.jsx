@@ -107,6 +107,7 @@ const COMPAT_OPTIONS = [
 ];
 
 export default function Sidebar({
+  topSlot = null,
   summary,
   items,
   // Per-section filtered projections so each sidebar section reflects every
@@ -403,6 +404,7 @@ export default function Sidebar({
 
   return (
     <aside className="sidebar">
+      {topSlot}
       {activeChips.length > 0 && (
         <div className="active-filters">
           <div className="active-filters-row">

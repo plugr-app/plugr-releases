@@ -7,6 +7,7 @@ import LibraryView from './components/LibraryView.jsx';
 import UnmatchedReferencesList from './components/UnmatchedReferencesList.jsx';
 import DetailPanel from './components/DetailPanel.jsx';
 import BulkEditPanel from './components/BulkEditPanel.jsx';
+import GettingStarted, { useGettingStarted } from './components/GettingStarted.jsx';
 import ConfirmDialog from './components/ConfirmDialog.jsx';
 // Import the developer registry directly so Vite hot-reloads it when
 // edited. Going through IPC required restarting the Electron main
@@ -1179,6 +1180,7 @@ export default function App() {
 
   // Modal state
   const [showHelp, setShowHelp] = useState(false);
+  const [tutorialShort, setTutorialShort] = useState(true);
   const [helpInitialTab, setHelpInitialTab] = useState('preferences');
   const [discoverItem, setDiscoverItem] = useState(null);
   // AI-assisted bulk categorization modal (CLAUDE.md §16 Tier 2).
@@ -1889,6 +1891,7 @@ export default function App() {
           if (searchRef.current) searchRef.current.focus();
           break;
         case 'menu:showTutorial':
+          setTutorialShort(false);
           setShowTutorial(true);
           break;
         case 'menu:openAlerts':
@@ -4413,6 +4416,18 @@ export default function App() {
     [displayedItems, isHidden],
   );
 
+  const gettingStarted = useGettingStarted({
+    check: !!updatesCheckedAt,
+    details: selectedIds.size === 1,
+    filter: updateFilter !== 'all',
+    favorite: favoritesCount > 0,
+    projects: appView === 'projects',
+    managers: appView === 'apps',
+    deals: appView === 'deals',
+    tools: appView === 'tools',
+    prefs: showHelp,
+  });
+
   // Total hidden items in the library, regardless of any other active
   // filter. Drives the "Hidden" sidebar row's count badge.
   const hiddenCount = useMemo(
@@ -4921,6 +4936,21 @@ export default function App() {
       />
       <div className="body">
         <Sidebar
+          topSlot={
+            <GettingStarted
+              state={gettingStarted.state}
+              onDismiss={gettingStarted.dismiss}
+              actions={{
+                check: () => runUpdateCheck(),
+                filter: () => setUpdateFilter('outdated'),
+                projects: () => changeAppView('projects'),
+                managers: () => changeAppView('apps'),
+                deals: () => changeAppView('deals'),
+                tools: () => changeAppView('tools'),
+                prefs: () => { setHelpInitialTab('preferences'); setShowHelp(true); },
+              }}
+            />
+          }
           summary={library.summary}
           activeFormats={activeFormats}
           onToggleFormat={(fmt) => {
@@ -5252,7 +5282,8 @@ export default function App() {
 
       {showTutorial && (
         <Tutorial
-          onClose={() => setShowTutorial(false)}
+          short={tutorialShort}
+          onClose={() => { setShowTutorial(false); setTutorialShort(false); }}
           onDismissForever={dismissTutorialForever}
         />
       )}
@@ -5269,7 +5300,7 @@ export default function App() {
           initialTab={helpInitialTab}
           onClose={() => setShowHelp(false)}
           openExternal={(u) => api.openExternal(u)}
-          onShowTutorial={() => { setShowHelp(false); setShowTutorial(true); }}
+          onShowTutorial={() => { setShowHelp(false); setTutorialShort(false); setShowTutorial(true); }}
           customFolders={customFolders}
           onAddCustomFolder={addCustomFolder}
           onRemoveCustomFolder={removeCustomFolder}

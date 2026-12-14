@@ -266,10 +266,16 @@ export default function DealsView({
     const candidates = matched.enriched
       .filter((d) => d.match.kind !== 'owned-plugin')
       .filter(filterFn)
-      .slice()
-      .sort(sortFn);
+      .slice();
+    if (sortId === 'featured') {
+      // Featured = relevance to this library first, discount second.
+      const score = (d) => relevanceScore(d, findAlertForDeal);
+      candidates.sort((a, b) => (score(b) - score(a)) || byBestDealFirst(a, b));
+    } else {
+      candidates.sort(sortFn);
+    }
     return candidates.slice(0, TOP_PICKS_COUNT);
-  }, [matched, filterFn, sortFn]);
+  }, [matched, filterFn, sortFn, sortId, findAlertForDeal]);
 
   const topPickIds = useMemo(() => new Set(topPicks.map((d) => d.id)), [topPicks]);
 
@@ -374,7 +380,7 @@ export default function DealsView({
           <Section
             kind="hero"
             title="Today’s top deals"
-            subtitle="The best of what’s on sale right now, across every source."
+            subtitle="Picked for your library: plugins you watch and developers you own first, then the biggest discounts."
             deals={topPicks}
             api={api}
             savedDeals={savedDeals}
@@ -463,6 +469,23 @@ export default function DealsView({
 // Earlier attempts used a single composite score, which incorrectly
 // penalized deals with no endsAt (most APD deals don't have one) so
 // that a 98%-off-with-no-enddate would lose to 65%-off-ending-in-8d.
+// How much a deal matters to THIS user. Percent off alone ranked a free
+// Spanish-language course and a loop bundle "reduced" from $2,400 to $25
+// above everything else. Watched plugins and developers already in the
+// library come first; courses and inflated "99% off" sample bundles sink.
+function relevanceScore(d, findAlertForDeal) {
+  let s = 0;
+  if (findAlertForDeal && findAlertForDeal(d)) s += 100;
+  if (d.match && d.match.kind === 'owned-developer') s += 50;
+  const title = `${d.title || ''} ${d.description || ''}`;
+  if (/\b(course|curso|tutorial|masterclass|lesson|e-?book)\b/i.test(title)) s -= 60;
+  if (/\b(loops?|sample packs?|samples|sounds bundle|drum kits?|construction kits?|one[- ]shots?)\b/i.test(d.title || '')) s -= 20; // "EastWest Sounds" is a vendor, so match "sounds bundle", not "sounds"
+  const pct = parsePctOff(d.priceBadge);
+  if (pct >= 95 && (d.priceBadge || '').toUpperCase() !== 'FREE') s -= 20; // "was $2,400" list prices
+  s += Math.min(30, pct * 0.3);
+  return s;
+}
+
 function byBestDealFirst(a, b) {
   const aFree = (a.priceBadge || '').toUpperCase() === 'FREE';
   const bFree = (b.priceBadge || '').toUpperCase() === 'FREE';

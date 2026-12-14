@@ -789,6 +789,7 @@ function TipsTab({ onShowTutorial }) {
         <li>Add multiple categories to one plugin (multi-effects, hybrid synths, etc.) via <em>Category → + add another</em>.</li>
         <li>Use the <em>toggles at the top of the sidebar</em> to see and clear active filters at a glance.</li>
         <li><kbd>⌘F</kbd> focuses the search field.</li>
+        <li><kbd>↑</kbd> <kbd>↓</kbd> <kbd>←</kbd> <kbd>→</kbd> move through the library; the detail panel follows. <kbd>Esc</kbd> closes it.</li>
         <li><kbd>⌘R</kbd> rescans the library.</li>
         <li><kbd>⌘,</kbd> opens this help dialog.</li>
       </ul>

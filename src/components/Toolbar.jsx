@@ -53,7 +53,14 @@ export default function Toolbar({
           updatesCheckedAt ? `Updates checked ${formatRelativeTime(updatesCheckedAt)}` : null,
         ].filter(Boolean).join('\n')}
       >
-        {subBits.length > 0 ? subBits.join(' · ') : 'Library empty'}
+        {subBits.length > 0
+          ? subBits.map((b, i) => (
+              // Each figure stays on one line, so a narrow window breaks
+              // between figures ("73 updates ·" / "69% auto-checked")
+              // instead of mid-phrase ("11" / "MB").
+              <span key={i}>{i > 0 ? ' · ' : ''}<span className="toolbar-meta-bit">{b}</span></span>
+            ))
+          : 'Library empty'}
       </div>
 
       <div className="toolbar-search">

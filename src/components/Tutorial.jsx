@@ -127,7 +127,7 @@ function MiniCompanion() {
 // tab bar. Renders compact cards stacked so the user sees the
 // breadth of Plugr at a glance.
 function MiniFourTabs({ activeLabel = null, onSelect = null }) {
-  const tabs = ['Plugins & Apps', 'Projects', 'Companion Apps', 'Deals', 'Tools'];
+  const tabs = ['Plugins & Apps', 'Projects', 'Update Managers', 'Deals', 'Tools'];
   const clickable = !!onSelect;
   return (
     <div className="tut-fourtabs-bar" role={clickable ? 'tablist' : undefined}>
@@ -180,7 +180,7 @@ const STEPS = [
     subtitle: 'Your studio, finally in one place.',
     body: (
       <>
-        <p className="tutorial-lede">Plugins, projects, companion apps, deals, and producer tools — all in one app, built for music makers on macOS.</p>
+        <p className="tutorial-lede">Plugins, projects, update managers, deals, and producer tools — all in one app, built for music makers on macOS.</p>
         <p className="muted">Plugr only ever <em>reads</em> from your machine. Anything destructive always asks first.</p>
       </>
     ),
@@ -290,7 +290,7 @@ const STEPS = [
     body: (
       <>
         <p>Every plugin company has its own update manager these days. Native Access, Waves Central, Plugin Alliance, iZotope, Arturia, IK Multimedia — they pile up in your Applications folder and you can never remember which one to open when something needs an update.</p>
-        <p>The <strong>Companion Apps</strong> tab puts them all on one screen, with a count of how many plugins each one manages so you can see which ones actually matter to your setup. When Plugr spots an update for a plugin managed by one of these apps, it puts a little badge on that tile so you know exactly where to go.</p>
+        <p>The <strong>Update Managers</strong> tab puts them all on one screen, with a count of how many plugins each one manages so you can see which ones actually matter to your setup. When Plugr spots an update for a plugin managed by one of these apps, it puts a little badge on that tile so you know exactly where to go.</p>
         <p>One click opens the update manager. No more digging.</p>
       </>
     ),
@@ -341,22 +341,42 @@ const STEPS = [
   },
 ];
 
+// First-run tour: three slides, then the "Get to know Plugr" checklist in
+// the sidebar takes over and teaches the rest by doing. The full tour is
+// still one click away under Help → Tips & shortcuts → Show tutorial.
+const SHORT_STEPS = [
+  STEPS[0],
+  STEPS.find((st) => st.title === 'Check for updates'),
+  {
+    title: 'Learn the rest as you go',
+    icon: '✓',
+    body: (
+      <>
+        <p>There's a lot more here: your DAW projects and which plugins they use, every update manager on your Mac, deals on plugins you own or watch, cleanup for old versions, and producer tools.</p>
+        <p>Rather than walk you through all of it now, the <strong>Get to know Plugr</strong> list at the top of the sidebar ticks itself off as you try each part. Click any item to jump straight to it.</p>
+        <p className="muted">Want the full tour later? Help → Tips &amp; shortcuts → Show tutorial.</p>
+      </>
+    ),
+  },
+].filter(Boolean);
+
 const TAB_FOR_STEP = {
   0: null, 1: 'Plugins & Apps', 2: 'Plugins & Apps', 3: 'Plugins & Apps',
   4: 'Plugins & Apps', 5: 'Plugins & Apps', 6: 'Projects',
-  7: 'Companion Apps', 8: 'Deals', 9: 'Tools',
+  7: 'Update Managers', 8: 'Deals', 9: 'Tools',
 };
 const TAB_FIRST_STEP = {
-  'Plugins & Apps': 1, 'Projects': 6, 'Companion Apps': 7, 'Deals': 8, 'Tools': 9,
+  'Plugins & Apps': 1, 'Projects': 6, 'Update Managers': 7, 'Deals': 8, 'Tools': 9,
 };
 
-export default function Tutorial({ onClose, onDismissForever }) {
+export default function Tutorial({ onClose, onDismissForever, short = false }) {
   const [step, setStep] = useState(0);
   const [dontShowAgain, setDontShowAgain] = useState(false);
 
-  const isLast = step === STEPS.length - 1;
+  const steps = short ? SHORT_STEPS : STEPS;
+  const isLast = step === steps.length - 1;
   const isFirst = step === 0;
-  const cur = STEPS[step];
+  const cur = steps[step];
 
   function close() {
     if (dontShowAgain && onDismissForever) onDismissForever();
@@ -373,7 +393,7 @@ export default function Tutorial({ onClose, onDismissForever }) {
     >
       <div className={'tutorial-modal' + (cur.isWelcome ? ' tutorial-welcome' : '')}>
         <div className="tutorial-progress">
-          {STEPS.map((_, i) => (
+          {steps.map((_, i) => (
             <span
               key={i}
               className={`tutorial-dot ${i === step ? 'active' : ''} ${i < step ? 'done' : ''}`}
@@ -388,7 +408,7 @@ export default function Tutorial({ onClose, onDismissForever }) {
         <div className="tutorial-icon" aria-hidden="true">{cur.icon}</div>
         <h2 className="tutorial-title">{cur.title}</h2>
         {cur.subtitle && <p className="tutorial-subtitle">{cur.subtitle}</p>}
-        {Object.prototype.hasOwnProperty.call(TAB_FOR_STEP, step) && (
+        {!short && Object.prototype.hasOwnProperty.call(TAB_FOR_STEP, step) && (
           <MiniFourTabs
             activeLabel={TAB_FOR_STEP[step]}
             onSelect={(label) => {
