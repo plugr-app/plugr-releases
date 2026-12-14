@@ -208,3 +208,19 @@ export function isUpdateMuted(item, update) {
   if (item.ignoreMajorUpgrades && isMajorUpgrade(item, update)) return true;
   return false;
 }
+
+/**
+ * The version as a person reads it, for lists and cards. Drops a trailing
+ * parenthesised build tag that carries a date or hash:
+ *   '12.4.17 (2026-11-19_19ef3b958b)' -> '12.4.17'
+ *   '2.6.35 (b162726 2bf1336e)'       -> '2.6.35'
+ * Short tags stay ('5.3.4 (R59)'), and the detail panel always shows the
+ * full string.
+ */
+export function shortVersion(v) {
+  if (!v) return v;
+  const s = String(v);
+  const m = s.match(/^(.*?\d)\s*\(([^)]*)\)\s*$/);
+  if (m && m[2].length > 6 && /\d/.test(m[2])) return m[1];
+  return s;
+}

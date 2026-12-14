@@ -1,7 +1,7 @@
 import React from 'react';
 import UpdateBadge from './UpdateBadge.jsx';
 import FormatTag from './FormatTag.jsx';
-import { formatBytes, displaySubcategory } from '../util/format.js';
+import { formatBytes, displaySubcategory, shortVersion } from '../util/format.js';
 
 function dupTitle(d) {
   if (!d || !d.status) return '';
@@ -73,7 +73,7 @@ export default function PluginCard({ item, update, selected, onClick, onContextM
         )}
         <div className="card-footer">
           <span className="version">
-            {item.version ? `v${item.version}` : 'no version'}
+            {item.version ? `v${shortVersion(item.version)}` : 'no version'}
             {item.sizeBytes ? <span className="size-tag"> · {formatBytes(item.sizeBytes)}</span> : null}
           </span>
           <UpdateBadge item={item} update={update} />

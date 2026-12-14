@@ -24,7 +24,7 @@ export default function Toolbar({
   // Toolbar is just the Library-tab control surface: scan, check,
   // search, sort, view-mode toggle.
   const subBits = [];
-  if (totalCount > 0) subBits.push(`${totalCount} items`);
+  if (totalCount > 0) subBits.push(`${totalCount.toLocaleString()} plugins and apps`);
   if (totalBytes) subBits.push(formatBytes(totalBytes));
   if (outdatedCount > 0) subBits.push(`${outdatedCount} updates`);
   // Coverage, stated positively. The sidebar used to show a single

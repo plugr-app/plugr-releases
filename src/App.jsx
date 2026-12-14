@@ -3399,6 +3399,12 @@ export default function App() {
     () => displayedItems.filter((it) => showHidden ? isHidden(it) : !isHidden(it)),
     [displayedItems, showHidden, isHidden],
   );
+  // One library count for every place that shows one (toolbar, project
+  // banner, sidebar "All"): hidden items are left out everywhere.
+  const visibleLibraryCount = useMemo(
+    () => displayedItems.filter((it) => !isHidden(it)).length,
+    [displayedItems, isHidden],
+  );
 
   const selected = useMemo(
     () => filteredItems.find((x) => x.id === selectedId) || displayedItems.find((x) => x.id === selectedId) || null,
@@ -4715,7 +4721,7 @@ export default function App() {
         onViewChange={applyView}
         outdatedCount={updateStatusCounts.outdated}
         coverage={updateCoverage}
-        totalCount={library.items.length}
+        totalCount={visibleLibraryCount}
         scannedAt={library.scannedAt}
         updatesCheckedAt={updatesCheckedAt}
         totalBytes={library.summary && library.summary.totalBytes}
@@ -4858,9 +4864,9 @@ export default function App() {
                       {projectMatch.usedItemIds.size.toLocaleString()}
                     </button>
                     <span style={{ opacity: 0.65 }}> of your </span>
-                    <span style={{ fontWeight: 600 }}>{displayedItems.length.toLocaleString()}</span>
-                    <span style={{ opacity: 0.65 }}> plugins
-                      {' '}({Math.round((projectMatch.usedItemIds.size / Math.max(1, displayedItems.length)) * 100)}%)
+                    <span style={{ fontWeight: 600 }}>{visibleLibraryCount.toLocaleString()}</span>
+                    <span style={{ opacity: 0.65 }}> plugins and apps
+                      {' '}({Math.round((projectMatch.usedItemIds.size / Math.max(1, visibleLibraryCount)) * 100)}%)
                       {' '}across {projectLibrary.projects.length.toLocaleString()} project{projectLibrary.projects.length === 1 ? '' : 's'}
                     </span>
                   </div>
