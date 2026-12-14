@@ -5653,9 +5653,9 @@
         "VerberateImmersive2": {
           "category": "Effect",
           "subcategory": "Reverb",
-          "updateUrl": "https://acondigital.com/products/verberate-immersive",
+          "updateUrl": "https://cms.acondigital.com/graphql?query=%7Bproducts%28locale%3A%22en%22%2Cfilters%3A%7Bslug%3A%7Beq%3A%22verberate-immersive%22%7D%7D%29%7Bdata%7Battributes%7Bversions%28sort%3A%22version%3ADESC%22%29%7Binstaller%7Btitle%20downloadURL%7D%7D%7D%7D%7D%7D",
           "downloadUrl": "https://acondigital.com/products/verberate-immersive",
-          "versionRegex": "VerberateImmersive2_macOS_(\\d+)_(\\d+)_(\\d+)\\.pkg"
+          "versionRegex": "_macOS_(\\d+)_(\\d+)_(\\d+)\\.pkg"
         },
         "Verberate": {
           "category": "Effect",
@@ -5676,10 +5676,9 @@
         "DeFilter": {
           "category": "Effect",
           "subcategory": "Utility",
-          "updateUrl": "https://acondigital.com/products/defilter",
+          "updateUrl": "https://cms.acondigital.com/graphql?query=%7Bproducts%28locale%3A%22en%22%2Cfilters%3A%7Bslug%3A%7Beq%3A%22defilter%22%7D%7D%29%7Bdata%7Battributes%7Bversions%28sort%3A%22version%3ADESC%22%29%7Binstaller%7Btitle%20downloadURL%7D%7D%7D%7D%7D%7D",
           "downloadUrl": "https://acondigital.com/products/defilter",
-          "versionRegex": "DeFilter_macOS_(\\d+)_(\\d+)_(\\d+)\\.pkg",
-          "versionPick": "max"
+          "versionRegex": "_macOS_(\\d+)_(\\d+)_(\\d+)\\.pkg"
         },
         "Restoration Suite": {
           "category": "Effect",
@@ -5688,14 +5687,16 @@
         "Acoustica": {
           "category": "Effect",
           "subcategory": "Utility",
-          "updateUrl": "https://acondigital.com/products/acoustica",
-          "versionRegex": "Acoustica_macOS_(\\d+)_(\\d+)_(\\d+)\\.pkg",
-          "downloadUrl": "https://acondigital.com/products/acoustica",
-          "versionPick": "max"
+          "updateUrl": "https://cms.acondigital.com/graphql?query=%7Bproducts%28locale%3A%22en%22%2Cfilters%3A%7Bslug%3A%7Beq%3A%22acoustica%22%7D%7D%29%7Bdata%7Battributes%7Bversions%28sort%3A%22version%3ADESC%22%29%7Binstaller%7Btitle%20downloadURL%7D%7D%7D%7D%7D%7D",
+          "versionRegex": "_macOS_(\\d+)_(\\d+)_(\\d+)\\.pkg",
+          "downloadUrl": "https://acondigital.com/products/acoustica"
         },
         "AcousticaARA": {
           "category": "Effect",
-          "subcategory": "Utility"
+          "subcategory": "Utility",
+          "updateUrl": "https://cms.acondigital.com/graphql?query=%7Bproducts%28locale%3A%22en%22%2Cfilters%3A%7Bslug%3A%7Beq%3A%22acoustica%22%7D%7D%29%7Bdata%7Battributes%7Bversions%28sort%3A%22version%3ADESC%22%29%7Binstaller%7Btitle%20downloadURL%7D%7D%7D%7D%7D%7D",
+          "versionRegex": "_macOS_(\\d+)_(\\d+)_(\\d+)\\.pkg",
+          "downloadUrl": "https://acondigital.com/products/acoustica"
         },
         "Convolve": {
           "category": "Effect",
@@ -5774,14 +5775,16 @@
         "Extract Dialogue": {
           "category": "Effect",
           "subcategory": "Utility",
-          "updateUrl": "https://acondigital.com/products/extract-dialogue",
-          "versionRegex": "Acon Digital Extract:Dialogue (\\d+\\.\\d+\\.\\d+)"
+          "updateUrl": "https://cms.acondigital.com/graphql?query=%7Bproducts%28locale%3A%22en%22%2Cfilters%3A%7Bslug%3A%7Beq%3A%22extract-dialogue%22%7D%7D%29%7Bdata%7Battributes%7Bversions%28sort%3A%22version%3ADESC%22%29%7Binstaller%7Btitle%20downloadURL%7D%7D%7D%7D%7D%7D",
+          "versionRegex": "_macOS_(\\d+)_(\\d+)_(\\d+)\\.pkg",
+          "downloadUrl": "https://acondigital.com/products/extract-dialogue"
         },
         "ExtractDialogue": {
           "category": "Effect",
           "subcategory": "Utility",
-          "updateUrl": "https://acondigital.com/products/extract-dialogue",
-          "versionRegex": "Acon Digital Extract:Dialogue (\\d+\\.\\d+\\.\\d+)"
+          "updateUrl": "https://cms.acondigital.com/graphql?query=%7Bproducts%28locale%3A%22en%22%2Cfilters%3A%7Bslug%3A%7Beq%3A%22extract-dialogue%22%7D%7D%29%7Bdata%7Battributes%7Bversions%28sort%3A%22version%3ADESC%22%29%7Binstaller%7Btitle%20downloadURL%7D%7D%7D%7D%7D%7D",
+          "versionRegex": "_macOS_(\\d+)_(\\d+)_(\\d+)\\.pkg",
+          "downloadUrl": "https://acondigital.com/products/extract-dialogue"
         },
         "Limit": {
           "category": "Effect",
@@ -5792,8 +5795,9 @@
         "Remix": {
           "category": "Effect",
           "subcategory": "Utility",
-          "updateUrl": "https://acondigital.com/products/remix",
-          "versionRegex": "Acon Digital Remix (\\d+\\.\\d+\\.\\d+)"
+          "updateUrl": "https://cms.acondigital.com/graphql?query=%7Bproducts%28locale%3A%22en%22%2Cfilters%3A%7Bslug%3A%7Beq%3A%22remix%22%7D%7D%29%7Bdata%7Battributes%7Bversions%28sort%3A%22version%3ADESC%22%29%7Binstaller%7Btitle%20downloadURL%7D%7D%7D%7D%7D%7D",
+          "versionRegex": "_macOS_(\\d+)_(\\d+)_(\\d+)\\.pkg",
+          "downloadUrl": "https://acondigital.com/products/remix"
         },
         "Transfer": {
           "category": "Effect",
@@ -5853,9 +5857,9 @@
         "Verberate2": {
           "category": "Effect",
           "subcategory": "Reverb",
-          "updateUrl": "https://acondigital.com/products/verberate",
+          "updateUrl": "https://cms.acondigital.com/graphql?query=%7Bproducts%28locale%3A%22en%22%2Cfilters%3A%7Bslug%3A%7Beq%3A%22verberate%22%7D%7D%29%7Bdata%7Battributes%7Bversions%28sort%3A%22version%3ADESC%22%29%7Binstaller%7Btitle%20downloadURL%7D%7D%7D%7D%7D%7D",
           "downloadUrl": "https://acondigital.com/products/verberate",
-          "versionRegex": "Verberate2_macOS_(\\d+)_(\\d+)_(\\d+)\\.pkg"
+          "versionRegex": "_macOS_(\\d+)_(\\d+)_(\\d+)\\.pkg"
         },
         "Vitalize": {
           "category": "Effect",
@@ -5864,20 +5868,24 @@
           "downloadUrl": "https://acondigital.com/products/acoustica/acoustica-features"
         },
         "DeVerberate 3": {
-          "updateUrl": "https://acondigital.com/products/deverberate",
-          "versionRegex": "Acon Digital DeVerberate (3\\.\\d+\\.\\d+)"
+          "updateUrl": "https://cms.acondigital.com/graphql?query=%7Bproducts%28locale%3A%22en%22%2Cfilters%3A%7Bslug%3A%7Beq%3A%22deverberate%22%7D%7D%29%7Bdata%7Battributes%7Bversions%28sort%3A%22version%3ADESC%22%29%7Binstaller%7Btitle%20downloadURL%7D%7D%7D%7D%7D%7D",
+          "versionRegex": "_macOS_(\\d+)_(\\d+)_(\\d+)\\.pkg",
+          "downloadUrl": "https://acondigital.com/products/deverberate"
         },
         "DeVerberate3": {
-          "updateUrl": "https://acondigital.com/products/deverberate",
-          "versionRegex": "Acon Digital DeVerberate (3\\.\\d+\\.\\d+)"
+          "updateUrl": "https://cms.acondigital.com/graphql?query=%7Bproducts%28locale%3A%22en%22%2Cfilters%3A%7Bslug%3A%7Beq%3A%22deverberate%22%7D%7D%29%7Bdata%7Battributes%7Bversions%28sort%3A%22version%3ADESC%22%29%7Binstaller%7Btitle%20downloadURL%7D%7D%7D%7D%7D%7D",
+          "versionRegex": "_macOS_(\\d+)_(\\d+)_(\\d+)\\.pkg",
+          "downloadUrl": "https://acondigital.com/products/deverberate"
         },
         "Equalize 2": {
-          "updateUrl": "https://acondigital.com/products/equalize",
-          "versionRegex": "Acon Digital Equalize (2\\.\\d+\\.\\d+)"
+          "updateUrl": "https://cms.acondigital.com/graphql?query=%7Bproducts%28locale%3A%22en%22%2Cfilters%3A%7Bslug%3A%7Beq%3A%22equalize%22%7D%7D%29%7Bdata%7Battributes%7Bversions%28sort%3A%22version%3ADESC%22%29%7Binstaller%7Btitle%20downloadURL%7D%7D%7D%7D%7D%7D",
+          "versionRegex": "_macOS_(\\d+)_(\\d+)_(\\d+)\\.pkg",
+          "downloadUrl": "https://acondigital.com/products/equalize"
         },
         "Equalize2": {
-          "updateUrl": "https://acondigital.com/products/equalize",
-          "versionRegex": "Acon Digital Equalize (2\\.\\d+\\.\\d+)"
+          "updateUrl": "https://cms.acondigital.com/graphql?query=%7Bproducts%28locale%3A%22en%22%2Cfilters%3A%7Bslug%3A%7Beq%3A%22equalize%22%7D%7D%29%7Bdata%7Battributes%7Bversions%28sort%3A%22version%3ADESC%22%29%7Binstaller%7Btitle%20downloadURL%7D%7D%7D%7D%7D%7D",
+          "versionRegex": "_macOS_(\\d+)_(\\d+)_(\\d+)\\.pkg",
+          "downloadUrl": "https://acondigital.com/products/equalize"
         },
         "DeEssDialogue": {
           "updateUrl": "https://acondigital.com/products/acoustica/acoustica-features",
@@ -5898,6 +5906,16 @@
         "MultibandDynamics": {
           "updateUrl": "https://acondigital.com/products/mix-and-mastering-suite",
           "downloadUrl": "https://acondigital.com/products/mix-and-mastering-suite"
+        },
+        "Verberate 2": {
+          "updateUrl": "https://cms.acondigital.com/graphql?query=%7Bproducts%28locale%3A%22en%22%2Cfilters%3A%7Bslug%3A%7Beq%3A%22verberate%22%7D%7D%29%7Bdata%7Battributes%7Bversions%28sort%3A%22version%3ADESC%22%29%7Binstaller%7Btitle%20downloadURL%7D%7D%7D%7D%7D%7D",
+          "versionRegex": "_macOS_(\\d+)_(\\d+)_(\\d+)\\.pkg",
+          "downloadUrl": "https://acondigital.com/products/verberate"
+        },
+        "Verberate Immersive 2": {
+          "updateUrl": "https://cms.acondigital.com/graphql?query=%7Bproducts%28locale%3A%22en%22%2Cfilters%3A%7Bslug%3A%7Beq%3A%22verberate-immersive%22%7D%7D%29%7Bdata%7Battributes%7Bversions%28sort%3A%22version%3ADESC%22%29%7Binstaller%7Btitle%20downloadURL%7D%7D%7D%7D%7D%7D",
+          "versionRegex": "_macOS_(\\d+)_(\\d+)_(\\d+)\\.pkg",
+          "downloadUrl": "https://acondigital.com/products/verberate-immersive"
         }
       }
     },
