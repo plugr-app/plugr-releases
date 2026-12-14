@@ -5594,8 +5594,9 @@
         "SoundID Reference": {
           "category": "Effect",
           "subcategory": "Utility",
-          "updateUrl": "https://www.sonarworks.com/downloads",
-          "versionRegex": "(?:version|release|released|build|rev|updated)\\s*[:#]?\\s*v?(\\d+\\.\\d+(?:\\.\\d+)?(?:[._\\-][a-z]?\\d+|[a-z]\\d+)?)"
+          "updateUrl": "https://www.sonarworks.com/download-center",
+          "versionRegex": "Current version (\\d+\\.\\d+\\.\\d+\\.\\d+)",
+          "downloadUrl": "https://www.sonarworks.com/download-center"
         },
         "Reference 4": {
           "category": "Effect",
@@ -5618,8 +5619,8 @@
           "versionRegex": "Current version (\\d+\\.\\d+\\.\\d+\\.\\d+)"
         },
         "SoundID Download Manager": {
-          "updateUrl": "https://www.sonarworks.com/soundid-produce/voiceai/release-notes",
-          "versionRegex": "Release notes for (\\d+\\.\\d+\\.\\d+)"
+          "updateUrl": "https://www.sonarworks.com/download-center",
+          "updateMethod": "app"
         }
       }
     },
