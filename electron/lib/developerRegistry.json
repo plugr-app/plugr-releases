@@ -4034,7 +4034,7 @@
           "category": "Application",
           "subcategory": "DAW",
           "updateUrl": "https://www.ableton.com/en/release-notes/live-12/",
-          "versionRegex": "Live (\\d+\\.\\d+\\.\\d+)",
+          "versionRegex": "(\\d+\\.\\d+(?:\\.\\d+)?)\\s*Release Notes",
           "versionPick": "max",
           "downloadUrl": "https://www.ableton.com/en/account/"
         }
