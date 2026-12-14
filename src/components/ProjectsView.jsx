@@ -1,5 +1,5 @@
 import React, { useMemo, useState, useRef, useEffect, createContext, useContext } from 'react';
-import { resolverFor } from '../lib/projectMatcher.js';
+import { resolverFor, refKind } from '../lib/projectMatcher.js';
 import { naturalCompare } from '../util/format.js';
 import { TopPluginsChart, TopDevelopersChart, CategoryDonut } from './ProjectsCharts.jsx';
 // Real DAW logos (PNG) — replaced the previous inline SVG marks now
@@ -547,6 +547,9 @@ function ProjectsViewInner({
     for (const ref of refs) {
       const hit = resolver ? resolver.attributeRef(ref) : findLibraryMatch(ref, libraryItems);
       if (!hit) {
+        // A reference the DAW saved without a name is neither installed
+        // nor missing: it matches no chart bucket.
+        if (refKind(ref) === 'junk') continue;
         // For category filters, an unresolved ref is bucketed as
         // "Not installed" — so a category-filter for that exact
         // bucket should still match it.

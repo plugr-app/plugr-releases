@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { resolverFor } from '../lib/projectMatcher.js';
+import { resolverFor, refKind } from '../lib/projectMatcher.js';
 
 // Hand-rolled SVG charts for the Projects page. Three views:
 //   - TopPluginsChart: horizontal bar chart of the N most-used plugins.
@@ -96,8 +96,8 @@ function ChartShell({ title, subtitle, children, footer, height = 280 }) {
 // polluting the main chart. Clicking it pipes through the same
 // onSelect that the chart rows use, so the project list below
 // filters to projects with un-attributable plugin refs.
-function UnattributedFooter({ count, onSelect, selected }) {
-  if (!count || count <= 0) return null;
+function UnattributedFooter({ count, unnamed = 0, onSelect, selected }) {
+  if ((!count || count <= 0) && !unnamed) return null;
   const handleClick = onSelect ? () => onSelect() : null;
   const RowEl = handleClick ? 'button' : 'div';
   return (
@@ -116,9 +116,16 @@ function UnattributedFooter({ count, onSelect, selected }) {
         transition: 'background 120ms ease',
       }}
     >
-      <div style={{ fontSize: '11px', opacity: 0.7, lineHeight: 1.4 }}>
-        Plus <strong style={{ opacity: 1 }}>{count.toLocaleString()}</strong> instances from plugins that aren't installed on this Mac, or that Plugr couldn't identify.
-      </div>
+      {count > 0 && (
+        <div style={{ fontSize: '11px', opacity: 0.7, lineHeight: 1.4 }}>
+          Plus <strong style={{ opacity: 1 }}>{count.toLocaleString()}</strong> instances from plugins that aren't installed on this Mac.
+        </div>
+      )}
+      {unnamed > 0 && (
+        <div style={{ fontSize: '11px', opacity: 0.5, lineHeight: 1.4 }}>
+          {unnamed.toLocaleString()} more were saved by the DAW without a plugin name, so they aren't counted.
+        </div>
+      )}
     </RowEl>
   );
 }
@@ -368,7 +375,7 @@ export function TopDevelopersChart({ projects, libraryItems, maxRows = 15, onSel
         const hit = resolver ? resolver.attributeRef(p) : ((p.identifier && byIdent.get(String(p.identifier).toLowerCase())) || byName.get(String(p.name || '').toLowerCase().replace(/[^a-z0-9]+/g, '')));
         const dev = hit
           ? (hit.developer || 'Unknown')
-          : (guessDeveloperFromRef(p) || '(not installed)');
+          : (guessDeveloperFromRef(p) || (refKind(p) === 'junk' ? '(unnamed)' : '(not installed)'));
         totals.set(dev, (totals.get(dev) || 0) + (p.count || 1));
       }
     }
@@ -384,7 +391,8 @@ export function TopDevelopersChart({ projects, libraryItems, maxRows = 15, onSel
   // footer beneath the chart, where clicking it drills the project
   // list down to the projects that reference unknown plugins.
   const unattributedRow = rows.find((r) => r.key === '(not installed)');
-  const realRows = rows.filter((r) => r.key !== '(not installed)');
+  const unnamedRow = rows.find((r) => r.key === '(unnamed)');
+  const realRows = rows.filter((r) => r.key !== '(not installed)' && r.key !== '(unnamed)');
   const attributedTotal = totalInstances - (unattributedRow ? unattributedRow.value : 0);
   const unattributedSelected = selectedKey === '(not installed)';
 
@@ -395,7 +403,8 @@ export function TopDevelopersChart({ projects, libraryItems, maxRows = 15, onSel
       footer={(
         <UnattributedFooter
           count={unattributedRow ? unattributedRow.value : 0}
-          onSelect={onSelect ? () => onSelect({ key: '(not installed)', label: '(not installed)', value: unattributedRow.value }) : null}
+          unnamed={unnamedRow ? unnamedRow.value : 0}
+          onSelect={onSelect && unattributedRow ? () => onSelect({ key: '(not installed)', label: '(not installed)', value: unattributedRow.value }) : null}
           selected={unattributedSelected}
         />
       )}
@@ -443,7 +452,7 @@ export function CategoryDonut({ projects, libraryItems, size = 240, onSelect, se
           // effect-heavy.
           cat = 'Effect';
         } else {
-          cat = 'Not installed';
+          cat = refKind(p) === 'junk' ? 'Unnamed' : 'Not installed';
         }
         counts.set(cat, (counts.get(cat) || 0) + (p.count || 1));
       }
@@ -458,7 +467,8 @@ export function CategoryDonut({ projects, libraryItems, size = 240, onSelect, se
   // category, just a hole in our attribution. The count still gets
   // surfaced as a clickable footer beneath the donut.
   const unattributedSlice = data.find((d) => d.label === 'Not installed');
-  const realData = data.filter((d) => d.label !== 'Not installed');
+  const unnamedSlice = data.find((d) => d.label === 'Unnamed');
+  const realData = data.filter((d) => d.label !== 'Not installed' && d.label !== 'Unnamed');
   const data_ = realData;
   const total = data_.reduce((n, d) => n + d.value, 0);
   if (total === 0) {
@@ -514,7 +524,8 @@ export function CategoryDonut({ projects, libraryItems, size = 240, onSelect, se
       footer={(
         <UnattributedFooter
           count={unattributedSlice ? unattributedSlice.value : 0}
-          onSelect={onSelect ? () => onSelect({ label: 'Not installed' }) : null}
+          unnamed={unnamedSlice ? unnamedSlice.value : 0}
+          onSelect={onSelect && unattributedSlice ? () => onSelect({ label: 'Not installed' }) : null}
           selected={unattributedSelected}
         />
       )}
