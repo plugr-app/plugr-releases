@@ -2020,7 +2020,9 @@
           "versionRegex": "DimensionExpander_(\\d)(\\d)(\\d)"
         },
         "DJMFilter": {
-          "updateUrl": "https://xferrecords.com/freeware"
+          "updateUrl": "https://xferrecords.com/freeware",
+          "versionRegex": "DJMFilter_(\\d)(\\d)(\\d)",
+          "downloadUrl": "https://xferrecords.com/freeware"
         },
         "DeltaModulator": {
           "updateUrl": "https://xferrecords.com/freeware",
@@ -9857,6 +9859,18 @@
         "Kick": {
           "category": "Instrument",
           "subcategory": "Drums"
+        },
+        "Kick 2": {
+          "updateUrl": "https://www.sonicacademy.com/products/kick-2",
+          "versionRegex": "KICK_2_V(\\d+\\.\\d+\\.\\d+)",
+          "render": true,
+          "downloadUrl": "https://www.sonicacademy.com/products/kick-2"
+        },
+        "Kick2": {
+          "updateUrl": "https://www.sonicacademy.com/products/kick-2",
+          "versionRegex": "KICK_2_V(\\d+\\.\\d+\\.\\d+)",
+          "render": true,
+          "downloadUrl": "https://www.sonicacademy.com/products/kick-2"
         }
       },
       "updateUrl": "https://www.sonicacademy.com/products/kick-2",
