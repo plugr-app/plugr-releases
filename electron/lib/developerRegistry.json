@@ -10274,8 +10274,7 @@
         }
       },
       "updateUrl": "https://www.minimal.audio/",
-      "downloadUrl": "https://www.minimal.audio/",
-      "updateMethod": "in-plugin"
+      "downloadUrl": "https://www.minimal.audio/"
     },
     "Cradle": {
       "versionPick": "max",
