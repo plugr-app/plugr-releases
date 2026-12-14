@@ -451,9 +451,9 @@ export default function Sidebar({
         }}
         {...sectionDragTarget('favorites')}
       >
-        {onSectionOrderChange && (
-          <span className="section-drag-handle" title="Drag to reorder this section" aria-label="Drag to reorder" {...sectionDragSource('favorites')}>⋮⋮</span>
-        )}
+        {/* No drag handle here: it pushed the two pills past the sidebar's
+         *  width and onto two lines. The row still takes drops, so other
+         *  sections can be moved above it. */}
         <FilterPill
           active={favoritesOnly}
           onClick={() => onFavoritesOnlyChange(!favoritesOnly)}
@@ -960,8 +960,11 @@ function FilterPill({ active, onClick, label, count, activeColor, title }) {
       style={{
         display: 'inline-flex',
         alignItems: 'center',
-        gap: '6px',
-        padding: '4px 10px',
+        gap: '5px',
+        padding: '4px 9px',
+        flex: '1 1 auto',
+        justifyContent: 'center',
+        minWidth: 0,
         borderRadius: '999px',
         border: `1px solid ${active ? activeColor : 'var(--border-color, rgba(127,127,127,0.25))'}`,
         background: active
@@ -1009,7 +1012,11 @@ function Section({ title, open, onToggle, children, sortControl, dragHandleProps
             title="Drag to reorder this section"
             aria-label="Drag to reorder"
             {...dragHandleProps}
-          >⋮⋮</span>
+          >
+            <svg viewBox="0 0 8 12" width="8" height="12" aria-hidden="true">
+              {[1, 6, 11].map((y) => [2, 6].map((x) => <circle key={`${x}-${y}`} cx={x} cy={y} r="1.1" fill="currentColor" />))}
+            </svg>
+          </span>
         )}
         <button type="button" className="section-header" onClick={onToggle} aria-expanded={open}>
           <span>{title}</span>

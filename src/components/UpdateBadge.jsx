@@ -80,13 +80,10 @@ export default function UpdateBadge({ item, update, compact = false, verbose = f
             className={`badge-companion-chip ${compact ? 'compact' : ''}`}
             title={`Updates for this plugin come through ${companion}.`}
           >via {companion}</span>
-        ) : (
-          <span
-            className={`badge-companion-chip companion-icon ${compact ? 'compact' : ''}`}
-            title={`Updates for this plugin come through ${companion}.`}
-            aria-label={`via ${companion}`}
-          >⚙</span>
-        )
+        ) : null
+        // Cards and list rows used to end with a bare ⚙ meaning "updates
+        // come through an update manager". Unreadable without hovering,
+        // and the detail panel says it in words, so it's gone.
       )}
     </span>
   );

@@ -70,7 +70,9 @@ export default function Toolbar({
         />
       </div>
 
-      <div className="toolbar-actions">
+      {/* View controls sit with the search (they change what you see);
+       *  the actions that do work sit at the right. */}
+      <div className="toolbar-view">
         <div className="select-wrap">
           <label>Sort</label>
           <select value={sortBy} onChange={(e) => onSortChange(e.target.value)}>
@@ -93,11 +95,14 @@ export default function Toolbar({
             className={`btn ${groupFormats ? 'active' : ''}`}
             onClick={onToggleGroupFormats}
             aria-pressed={!!groupFormats}
-            title={groupFormats ? 'Showing one row per plugin, with its formats together. Click to list every format separately.' : 'Showing every format separately. Click to show one row per plugin.'}
+            title={groupFormats ? "On: each plugin appears once, with its VST3, AU, AAX and other formats together. Click to show every format separately." : "Off: every format is listed separately. Click to show each plugin once."}
           >
-            {groupFormats ? 'One per plugin' : 'Every format'}
+            Combine formats
           </button>
         )}
+      </div>
+
+      <div className="toolbar-actions">
 
         <button className="btn" onClick={onScan} disabled={scanning} title="Scan plugin and application folders">
           {scanning ? 'Scanning…' : 'Scan Library'}

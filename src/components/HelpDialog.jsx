@@ -199,7 +199,7 @@ function PreferencesTab({ defaultTabPref, onDefaultTabPrefChange, currencyPref, 
             <PrefCheck
               checked={libraryPrefs.groupFormats}
               onChange={libraryPrefs.onGroupFormatsChange}
-              title="One row per plugin"
+              title="Combine formats"
               hint="Show a plugin's VST3, AU, AAX and other formats together as one row or card. Turn off to list every format separately."
             />
             <PrefCheck

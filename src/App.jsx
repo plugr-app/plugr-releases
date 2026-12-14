@@ -3483,6 +3483,18 @@ export default function App() {
     }
     return { listItems: out, groupMembers: members };
   }, [groupFormats, filteredItems, effectiveUpdates, separateMajors]);
+  // With formats combined, the detail panel must describe the same thing
+  // the card does: the group's cleanest name ("Invisible Limiter", not
+  // "Invisible_Limiter"), all its formats, and their combined size.
+  const groupRowById = useMemo(() => {
+    const m = new Map();
+    if (!groupMembers) return m;
+    for (const r of listItems) {
+      const g = groupMembers.get(r.id);
+      if (g && g.length > 1) for (const x of g) m.set(x.id, r);
+    }
+    return m;
+  }, [listItems, groupMembers]);
   const expandGroupIds = useCallback((ids) => {
     if (!groupMembers) return ids;
     const out = new Set(ids);
@@ -5177,7 +5189,7 @@ export default function App() {
           />
         ) : selected && (
           <DetailPanel
-            item={selected}
+            item={groupRowById.has(selected.id) ? { ...selected, name: groupRowById.get(selected.id).name, formats: groupRowById.get(selected.id).formats, sizeBytes: groupRowById.get(selected.id).sizeBytes } : selected}
             update={effectiveUpdates[selected.id]}
             allItems={displayedItems}
             knownCategories={knownCategories}

@@ -445,8 +445,8 @@ code {
   /* Search, then the actions on the right. The library figures that used
    * to fill a 240px first column now appear in a corner card after each
    * scan or check (.library-summary). */
-  grid-template-columns: minmax(200px, 420px) 1fr;
-  gap: 16px;
+  grid-template-columns: minmax(180px, 360px) auto 1fr;
+  gap: 12px;
   align-items: center;
   background: var(--bg-1);
   border-bottom: 1px solid var(--line);
@@ -3257,7 +3257,7 @@ select:focus-visible,
 .detail-quiet-actions .linkish:hover { color: var(--text); }
 .detail-quiet-actions .linkish.danger { color: var(--bad); }
 
-.sidebar .pill-row-section { flex-wrap: wrap; min-width: 0; }
+.sidebar .pill-row-section { flex-wrap: nowrap; min-width: 0; }
 .sidebar .pill-row-section > * { min-width: 0; }
 
 /* Library summary card (bottom-left, over the sidebar's foot). */
@@ -3279,3 +3279,29 @@ select:focus-visible,
 .library-summary-close:hover { background: var(--bg-3); color: var(--text); }
 .toolbar > .toolbar-search { margin: 0; }
 .toolbar > .toolbar-actions { justify-self: end; }
+.toolbar-view { display: flex; align-items: center; gap: 8px; }
+.toolbar-view .btn.active {
+  background: color-mix(in srgb, var(--accent) 14%, var(--bg-2));
+  border-color: color-mix(in srgb, var(--accent) 55%, var(--line));
+  color: var(--accent);
+}
+
+/* Cards (2026-12-14): the strip always spans the card, and the footer is
+ * two tidy lines (version and size, then the status badges in one
+ * left-aligned row) instead of badges stacking in a narrow right column. */
+.card { align-items: stretch; }
+.card > .card-strip { align-self: stretch; width: 100%; box-sizing: border-box; }
+.card > .card-strip .card-strip-cat { text-align: right; }
+.card-footer { flex-direction: column; align-items: flex-start; justify-content: flex-start; gap: 6px; }
+.card-footer .badge-row { flex-wrap: wrap; justify-content: flex-start; }
+
+/* Section drag grip: a small dot grid in the header's left margin, shown
+ * on hover only, so headers read as clean labels the rest of the time. */
+.section-header-row { position: relative; }
+.section-header-row .section-drag-handle {
+  position: absolute; left: 2px; top: 50%; transform: translateY(-50%);
+  width: 12px; min-width: 12px; height: 18px; margin: 0;
+  opacity: 0; transition: opacity .12s; border-radius: 4px;
+}
+.sidebar-section:hover .section-header-row .section-drag-handle,
+.section-header-row .section-drag-handle:focus-visible { opacity: 1; }
