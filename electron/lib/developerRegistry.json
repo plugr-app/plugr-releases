@@ -199,7 +199,8 @@
     "- minimal audio": "Minimal Audio",
     "gforcesoftware": "GForce",
     "Revealsound": "Reveal Sound",
-    "Serato": "Serato Audio Research"
+    "Serato": "Serato Audio Research",
+    "polyverse music": "Polyverse"
   },
   "developerByName": {
     "_comment": "Force a plugin to a specific developer based on its name. Higher-priority than identifier-based attribution — useful when a plugin is distributed under one vendor's bundle ID but actually belongs to a different vendor (e.g. Splice plugins with Brainworx bundle IDs).",
@@ -10922,18 +10923,6 @@
           "versionRegex": "id=\"verosx\">\\s*v?([0-9][0-9A-Za-z.\\-]*)",
           "render": true,
           "downloadUrl": "https://www.kvraudio.com/product/fabrik-by-kreisklang"
-        }
-      }
-    },
-    "Polyverse Music": {
-      "homepage": "https://www.kvraudio.com/product/filterverse-by-polyverse-music",
-      "identifierPrefix": [],
-      "productMatchers": {
-        "Filterverse": {
-          "updateUrl": "https://www.kvraudio.com/product/filterverse-by-polyverse-music",
-          "versionRegex": "id=\"verosx\">\\s*v?([0-9][0-9A-Za-z.\\-]*)",
-          "render": true,
-          "downloadUrl": "https://www.kvraudio.com/product/filterverse-by-polyverse-music"
         }
       }
     },
