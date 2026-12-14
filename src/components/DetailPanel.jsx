@@ -420,8 +420,16 @@ export default function DetailPanel({
          *  "Edit source…", now removed). */}
         {update && update.status === 'outdated' && !updateDismissed && !isIgnored && !formatLagAcknowledged && (
           <span className="detail-status-text muted">
+            {/* Not when another format of this plugin is already on the
+             *  latest: that is format lag, handled by the "Mark <format>
+             *  as current" banner below. This one is for when EVERY format
+             *  still reports the old number after installing the latest. */}
+            {!isFormatLag && (
+              <>
             <button type="button" className="linkish" title={`Use this after installing the vendor's latest when the plugin still says ${item.version}. It counts as up to date only while both numbers stay the same — a newer release brings the update back.`} onClick={() => onSetOverride({ installedLatestAs: { latest: update.latestVersion, installed: item.version } })}>Already installed it?</button>
-            {' · '}
+                {' · '}
+              </>
+            )}
             <button type="button" className="linkish" title="Ignore this update — removes it from Updates available until a newer version is detected" onClick={() => onSetOverride({ ignoredUpdateVersion: update.latestVersion })}>Ignore this update</button>
             {majorUpgradeAvailable && (
               <>
