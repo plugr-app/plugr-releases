@@ -1999,10 +1999,8 @@
         "LFOTool": {
           "category": "Effect",
           "subcategory": "Modulation",
-          "updateUrl": "https://www.kvraudio.com/product/lfotool-by-xfer-records",
-          "downloadUrl": "https://xferrecords.com/product_downloads/lfo-tool",
-          "versionRegex": "id=\"verosx\">\\s*v?([0-9][0-9A-Za-z.\\-]*)",
-          "render": true
+          "updateUrl": "https://xferrecords.com/product_downloads/lfo-tool",
+          "downloadUrl": "https://xferrecords.com/product_downloads/lfo-tool"
         },
         "Cthulhu": {
           "category": "MIDI",
