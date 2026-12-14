@@ -28,6 +28,7 @@ const { httpGet, UA } = require('./httpFetch.cjs');
 // `render: true`, plus a one-shot automatic retry when a fetched page
 // looks blocked or empty. See renderFetch.cjs for the rules.
 const { renderText, looksBlockedOrEmpty, isAvailable: renderAvailable } = require('./renderFetch.cjs');
+const homebrew = require('./homebrewIndex.cjs');
 
 async function fetchOnce(url) {
   return httpGet(url, { timeoutMs: FETCH_TIMEOUT_MS, redirect: 'follow' });
@@ -293,6 +294,39 @@ function buildSiblingVersions(items) {
   return map;
 }
 
+/**
+ * Second-source cross-check (Homebrew casks, apps only). The primary
+ * result stands unless the cask shows a NEWER release within the installed
+ * major — then the primary source missed something (a stale Sparkle feed, a
+ * page reading the wrong line, no source at all), and the item is raised to
+ * "outdated" with the cask's version. Never lowers a result. Different
+ * majors are ignored: a few casks version differently from the app.
+ */
+const CROSS_CHECK_OVERRIDABLE = new Set(['current', 'ahead', 'unknown', 'no-source', 'manual-check', 'parse-failed', 'error', 'outdated']);
+function majorOf(v) { const c = semver.coerce(String(v || '')); return c ? c.major : null; }
+function applyCrossCheck(items, results, index) {
+  if (!index) return;
+  const byId = new Map(items.map((it) => [it.id, it]));
+  for (const r of results) {
+    if (!r || !CROSS_CHECK_OVERRIDABLE.has(r.status)) continue;
+    const item = byId.get(r.id);
+    if (!item || isNonInformativeVersion(item.registry || {}, item.version)) continue;
+    const hit = homebrew.lookup(index, item);
+    if (!hit || !hit.version) continue;
+    if (compareVersions(item.version, hit.version) !== 'outdated') continue;
+    if (majorOf(item.version) !== majorOf(hit.version)) continue;
+    if (r.status === 'outdated') {
+      if (r.latestVersion && compareVersions(r.latestVersion, hit.version) !== 'outdated') continue;
+    }
+    r.crossCheck = { source: 'homebrew', token: hit.token, version: hit.version, primaryStatus: r.status, primaryLatest: r.latestVersion || null };
+    r.status = 'outdated';
+    r.latestVersion = hit.version;
+    r.installedVersion = r.installedVersion || item.version;
+    if (!r.updateUrl) r.updateUrl = `https://formulae.brew.sh/cask/${hit.token}`;
+    delete r.message;
+  }
+}
+
 async function checkUpdatesForItems(items, opts = {}) {
   const siblingVersions = buildSiblingVersions(Array.isArray(opts.allItems) ? opts.allItems : items);
   function siblingFor(item, reg) {
@@ -510,6 +544,12 @@ async function checkUpdatesForItems(items, opts = {}) {
   });
 
   const results = await runWithConcurrency(tasks, MAX_CONCURRENT);
+  if (opts.crossCheck !== false) {
+    try {
+      const index = opts.homebrewIndex || await homebrew.loadIndex();
+      applyCrossCheck(items, results, index);
+    } catch { /* second source is best-effort; never fail a check over it */ }
+  }
   return { results, checkedAt: new Date().toISOString() };
 }
 
@@ -554,6 +594,7 @@ async function testSource(url, regexSource, pick) {
 }
 
 module.exports = {
+  applyCrossCheck,
   checkUpdatesForItems,
   compareVersions,
   extractVersion,
