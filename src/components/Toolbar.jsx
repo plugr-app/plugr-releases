@@ -10,7 +10,7 @@ const SORTS = [
 ];
 
 export default function Toolbar({
-  scanning, checking, onScan, onCheckUpdates, onCategorize, uncategorizedCount,
+  scanning, checking, onScan, onCheckUpdates, onCategorize, uncategorizedCount, groupFormats, onToggleGroupFormats,
   search, onSearchChange, searchRef,
   sortBy, onSortChange,
   view, onViewChange,
@@ -86,6 +86,18 @@ export default function Toolbar({
             <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M4 6h16M4 12h16M4 18h16" /></svg>
           </button>
         </div>
+
+        {onToggleGroupFormats && (
+          <button
+            type="button"
+            className={`btn ${groupFormats ? 'active' : ''}`}
+            onClick={onToggleGroupFormats}
+            aria-pressed={!!groupFormats}
+            title={groupFormats ? 'Showing one row per plugin, with its formats together. Click to list every format separately.' : 'Showing every format separately. Click to show one row per plugin.'}
+          >
+            {groupFormats ? 'One per plugin' : 'Every format'}
+          </button>
+        )}
 
         <button className="btn" onClick={onScan} disabled={scanning} title="Scan plugin and application folders">
           {scanning ? 'Scanning…' : 'Scan Library'}

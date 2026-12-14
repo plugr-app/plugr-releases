@@ -322,6 +322,14 @@ function applyRegistryCompanions(items) {
 //   failed    — a source exists and broke; worth retrying
 // Returns null for items that belong in no bucket (not-applicable), which
 // are hidden by default anyway.
+// Product identity for "One per plugin": developer + name with punctuation
+// stripped, so a plugin's VST3, AU and AAX land together. Apps stay alone.
+function groupKeyOf(it) {
+  if (!it) return '';
+  if (it.format === 'App') return `app|${it.id}`;
+  return `${String(it.developer || '').toLowerCase()}|${String(it.name || '').toLowerCase().replace(/[^a-z0-9]/g, '')}`;
+}
+
 function updateBucketOf(item, u) {
   const status = u && u.status;
   if (!status) return 'nosource';
@@ -3360,6 +3368,59 @@ export default function App() {
     return items;
   }, [displayedItems, matchesFilters, sortBy, sortDir, effectiveUpdates]);
 
+  // Group formats: one row per product instead of one per format. A
+  // library of 3,647 items is ~1,500 products, so the ungrouped list is
+  // 2.4x longer than it needs to be. Grouped on developer + the name with
+  // punctuation stripped (so "Invisible Limiter" and "Invisible_Limiter"
+  // meet). Apps are never grouped. The row shown is the format that needs
+  // attention (an update first), else VST3 > AU > AAX > CLAP > VST2; it
+  // carries every member's format and their combined size. Selecting it
+  // selects all its formats for bulk actions.
+  const [groupFormats, setGroupFormats] = useState(() => {
+    try { return window.localStorage.getItem('plugr.groupFormats') !== '0'; } catch { return true; }
+  });
+  const toggleGroupFormats = useCallback(() => {
+    setGroupFormats((v) => {
+      try { window.localStorage.setItem('plugr.groupFormats', v ? '0' : '1'); } catch { /* ignore */ }
+      return !v;
+    });
+  }, []);
+  const { listItems, groupMembers } = useMemo(() => {
+    if (!groupFormats) return { listItems: filteredItems, groupMembers: null };
+    const RANK = { VST3: 0, AU: 1, AAX: 2, CLAP: 3, VST2: 4, Waves: 5, App: 6 };
+    const groups = new Map();
+    const order = [];
+    for (const it of filteredItems) {
+      const key = groupKeyOf(it);
+      let g = groups.get(key);
+      if (!g) { g = []; groups.set(key, g); order.push(key); }
+      g.push(it);
+    }
+    const members = new Map();
+    const out = [];
+    for (const key of order) {
+      const g = groups.get(key);
+      if (g.length === 1) { out.push(g[0]); continue; }
+      const sorted = [...g].sort((a, b) => (RANK[a.format] ?? 9) - (RANK[b.format] ?? 9));
+      const bucket = (m) => updateBucketOf(m, effectiveUpdates[m.id]);
+      const rep = sorted.find((m) => bucket(m) === 'outdated') || sorted.find((m) => bucket(m) === 'major') || sorted[0];
+      const formats = [...new Set(sorted.flatMap((m) => (m.formats && m.formats.length ? m.formats : [m.format])))];
+      members.set(rep.id, g);
+      const niceName = [...g].map((m) => m.name).sort((a, b) => (/_/.test(a) - /_/.test(b)) || ((b.match(/ /g) || []).length - (a.match(/ /g) || []).length))[0];
+      out.push({ ...rep, name: niceName || rep.name, formats, sizeBytes: g.reduce((n, m) => n + (m.sizeBytes || 0), 0), groupSize: g.length });
+    }
+    return { listItems: out, groupMembers: members };
+  }, [groupFormats, filteredItems, effectiveUpdates]);
+  const expandGroupIds = useCallback((ids) => {
+    if (!groupMembers) return ids;
+    const out = new Set(ids);
+    for (const id of ids) {
+      const g = groupMembers.get(id);
+      if (g) for (const m of g) out.add(m.id);
+    }
+    return out;
+  }, [groupMembers]);
+
   // Per-section filter projections — each one applies every active filter
   // EXCEPT its own dimension. Without this, e.g. the Developers section
   // would hide every developer except the one you just picked, defeating
@@ -3408,10 +3469,10 @@ export default function App() {
     () => displayedItems.reduce((n, it) => n + (!isHidden(it) && isUncategorized(it) ? 1 : 0), 0),
     [displayedItems, isHidden],
   );
-  const visibleLibraryCount = useMemo(
-    () => displayedItems.filter((it) => !isHidden(it)).length,
-    [displayedItems, isHidden],
-  );
+  const visibleLibraryCount = useMemo(() => {
+    const visible = displayedItems.filter((it) => !isHidden(it));
+    return groupFormats ? new Set(visible.map(groupKeyOf)).size : visible.length;
+  }, [displayedItems, isHidden, groupFormats]);
 
   const selected = useMemo(
     () => filteredItems.find((x) => x.id === selectedId) || displayedItems.find((x) => x.id === selectedId) || null,
@@ -3422,8 +3483,9 @@ export default function App() {
   // order as filteredItems for predictable display).
   const selectedItemsList = useMemo(() => {
     if (selectedIds.size === 0) return [];
-    return filteredItems.filter((it) => selectedIds.has(it.id));
-  }, [filteredItems, selectedIds]);
+    const ids = expandGroupIds(selectedIds);
+    return filteredItems.filter((it) => ids.has(it.id));
+  }, [filteredItems, selectedIds, expandGroupIds]);
 
   // Silent category-gap report (CLAUDE.md §16 Tier 1). Opt-in: only fires
   // when the user has granted community-share consent. Sends ONLY the
@@ -3494,15 +3556,15 @@ export default function App() {
       return;
     }
     if (mode && mode.range && lastSelectedId) {
-      const idx1 = filteredItems.findIndex((it) => it.id === lastSelectedId);
-      const idx2 = filteredItems.findIndex((it) => it.id === id);
+      const idx1 = listItems.findIndex((it) => it.id === lastSelectedId);
+      const idx2 = listItems.findIndex((it) => it.id === id);
       if (idx1 < 0 || idx2 < 0) {
         setSelectedIds(new Set([id]));
         setLastSelectedId(id);
         return;
       }
       const [a, b] = idx1 <= idx2 ? [idx1, idx2] : [idx2, idx1];
-      const rangeIds = filteredItems.slice(a, b + 1).map((it) => it.id);
+      const rangeIds = listItems.slice(a, b + 1).map((it) => it.id);
       setSelectedIds(new Set(rangeIds));
       // Don't advance the pivot — Shift-clicking another row should
       // re-anchor the range to the original pivot, matching Finder.
@@ -3511,7 +3573,7 @@ export default function App() {
     // Plain click → single-select.
     setSelectedIds(new Set([id]));
     setLastSelectedId(id);
-  }, [filteredItems, lastSelectedId]);
+  }, [listItems, lastSelectedId]);
 
   // "New updates" notification. After every update check, compare the
   // same-major updates now available against the ones already announced
@@ -3568,7 +3630,7 @@ export default function App() {
       const isVert = e.key === 'ArrowDown' || e.key === 'ArrowUp';
       const isHorz = view === 'grid' && (e.key === 'ArrowLeft' || e.key === 'ArrowRight');
       if (!isVert && !isHorz) return;
-      if (!filteredItems.length) return;
+      if (!listItems.length) return;
       e.preventDefault();
       // In the grid, ↑/↓ move a whole row: count the cards on the first row.
       let step = 1;
@@ -3582,11 +3644,11 @@ export default function App() {
         }
       }
       const fwd = e.key === 'ArrowDown' || e.key === 'ArrowRight';
-      const idx = lastSelectedId ? filteredItems.findIndex((it) => it.id === lastSelectedId) : -1;
+      const idx = lastSelectedId ? listItems.findIndex((it) => it.id === lastSelectedId) : -1;
       const nextIdx = idx < 0
         ? 0
-        : (fwd ? Math.min(filteredItems.length - 1, idx + step) : Math.max(0, idx - step));
-      const id = filteredItems[nextIdx].id;
+        : (fwd ? Math.min(listItems.length - 1, idx + step) : Math.max(0, idx - step));
+      const id = listItems[nextIdx].id;
       setSelectedIds(new Set([id]));
       setLastSelectedId(id);
       requestAnimationFrame(() => {
@@ -3597,7 +3659,7 @@ export default function App() {
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [appView, view, filteredItems, lastSelectedId, selectedIds]);
+  }, [appView, view, listItems, lastSelectedId, selectedIds]);
 
   // Right-click handler for any card/row in the library. Builds either a
   // SINGLE-ITEM or MULTI-SELECT menu based on whether the right-clicked
@@ -3623,7 +3685,8 @@ export default function App() {
 
     let items;
     if (isMulti) {
-      const sel = filteredItems.filter((it) => selectedIds.has(it.id));
+      const selIds = expandGroupIds(selectedIds);
+      const sel = filteredItems.filter((it) => selIds.has(it.id));
       const names = sel.map((it) => it.name).join('\n');
       const idents = sel.map((it) => it.identifier).filter(Boolean).join('\n');
       // Which of the selection can be silenced / un-silenced right now.
@@ -3911,7 +3974,7 @@ export default function App() {
       ];
     }
     setContextMenu({ x, y, item, items });
-  }, [filteredItems, selectedIds, registryAdditions, effectiveUpdates, setItemOverride, trashItem, rescanAndCheck]);
+  }, [filteredItems, selectedIds, expandGroupIds, registryAdditions, effectiveUpdates, setItemOverride, trashItem, rescanAndCheck]);
 
   // Bulk apply: walks the selected items and applies the field changes
   // from the BulkEditPanel. Each change layered as a per-item override
@@ -4249,12 +4312,29 @@ export default function App() {
       all: itemsForUpdateSidebar.length,
       outdated: 0, major: 0, current: 0, ignored: 0, manual: 0, nosource: 0, failed: 0,
     };
+    if (groupFormats) {
+      // One per plugin: count products, and a product counts in every
+      // bucket one of its formats is in.
+      const seen = {};
+      const all = new Set();
+      for (const it of itemsForUpdateSidebar) {
+        const k = groupKeyOf(it);
+        all.add(k);
+        const b = updateBucketOf(it, effectiveUpdates[it.id]);
+        if (!b || !(b in c)) continue;
+        if (!seen[b]) seen[b] = new Set();
+        seen[b].add(k);
+      }
+      c.all = all.size;
+      for (const b of Object.keys(seen)) c[b] = seen[b].size;
+      return c;
+    }
     for (const it of itemsForUpdateSidebar) {
       const b = updateBucketOf(it, effectiveUpdates[it.id]);
       if (b && b in c) c[b]++;
     }
     return c;
-  }, [itemsForUpdateSidebar, effectiveUpdates]);
+  }, [itemsForUpdateSidebar, effectiveUpdates, groupFormats]);
 
   // How much of the library Plugr can answer WITHOUT the user doing
   // anything. Shown in the toolbar because the honest headline is coverage,
@@ -4757,6 +4837,8 @@ export default function App() {
         onCheckUpdates={runUpdateCheck}
         onCategorize={uncategorizedCount > 0 ? () => setCategorizeOpen(true) : null}
         uncategorizedCount={uncategorizedCount}
+        groupFormats={groupFormats}
+        onToggleGroupFormats={toggleGroupFormats}
         search={search}
         onSearchChange={setSearch}
         searchRef={searchRef}
@@ -4936,7 +5018,7 @@ export default function App() {
                 />
               ) : (
               <LibraryView
-                items={filteredItems}
+                items={listItems}
               updates={effectiveUpdates}
               selectedId={selectedId}
               selectedIds={selectedIds}
