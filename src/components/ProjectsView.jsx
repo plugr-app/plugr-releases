@@ -2056,7 +2056,7 @@ function BouncesSection({ bounces, project, onAddManualBounce, onDropBounces, on
               bounce={b}
               // When the section has a common prefix, pass a stripped
               // display name so each row reads as the unique suffix.
-              displayName={prefix && b.name.startsWith(prefix) ? b.name.slice(prefix.length) : b.name}
+              displayName={prefix && b.name.startsWith(prefix) ? (b.name.slice(prefix.length).replace(/^[\s_\-.]+/, '') || b.name) : b.name}
               // When this bounce finishes playing, auto-start the
               // next one in the same project — like an album. The
               // last bounce has no nextBouncePath, so playback just

@@ -132,7 +132,7 @@ export default function CompanionAppsView({ items, updates, onOpenCompanionApp, 
         {apps.length > 0 && (
           <div style={toolbarStyle}>
             <div style={countLabelStyle}>
-              {apps.length} {apps.length === 1 ? 'companion' : 'companions'} · {apps.reduce((n, a) => n + a.pluginCount, 0)} items managed{(() => {
+              {apps.length} update {apps.length === 1 ? 'manager' : 'managers'} · {apps.reduce((n, a) => n + a.pluginCount, 0).toLocaleString()} plugins and apps{(() => {
                 const totalUpd = apps.reduce((n, a) => n + a.updateCount, 0);
                 return totalUpd > 0 ? <> · <span style={{ color: 'var(--warn, #ff9f5a)', fontWeight: 600 }}>{totalUpd} update{totalUpd === 1 ? '' : 's'} available</span></> : null;
               })()}

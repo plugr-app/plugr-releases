@@ -967,11 +967,17 @@ function DealCard({ deal, api, hero, isSaved, onToggleSaved, lowPriceBadge, onDi
               onClick={(e) => { e.preventDefault(); e.stopPropagation(); onToggleWatch(deal); }}
               style={{
                 ...saveButtonStyle,
-                fontSize: 14,
-                filter: isWatched ? 'none' : 'grayscale(1) opacity(.55)',
+                color: isWatched ? 'var(--accent)' : undefined,
               }}
             >
-              {isWatched ? '🔔' : '🔕'}
+              {/* Same outline bell as the detail panel (was a gray emoji). */}
+              <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
+                <path
+                  d="M6 16.5V11a6 6 0 1 1 12 0v5.5l1.5 1.5h-15zM10 20.5a2 2 0 0 0 4 0"
+                  fill={isWatched ? 'currentColor' : 'none'}
+                  stroke="currentColor" strokeWidth="1.7" strokeLinejoin="round" strokeLinecap="round"
+                />
+              </svg>
             </button>
           )}
           {/* Dismiss (X) — hides this deal from every section. Toast
