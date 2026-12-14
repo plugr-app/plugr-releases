@@ -4025,7 +4025,12 @@
         "HALion Sonic": {
           "updateUrl": "https://download.steinberg.net/downloads/software/halion-sonic-7.html",
           "versionRegex": "HALion Sonic (7\\.\\d+\\.\\d+)",
-          "downloadUrl": "https://download.steinberg.net/downloads/software/halion-sonic-7.html"
+          "downloadUrl": "https://download.steinberg.net/downloads/software/halion-sonic-7.html",
+          "versionReportsAs": {
+            "7.5.10": [
+              "3.10.10.1206"
+            ]
+          }
         }
       }
     },
@@ -5679,7 +5684,7 @@
         },
         "NUGEN MasterCheck": {
           "updateUrl": "https://www.nugenaudio.com/products/mastercheck",
-          "versionRegex": "MasterCheck[\\s\\S]{0,120}?(?<![$€£¥])\\bv?(\\d+\\.\\d+(?:\\.\\d+)?(?:[._\\-][a-z]?\\d+|[a-z]\\d+)?)"
+          "downloadUrl": "https://www.nugenaudio.com/products/mastercheck"
         }
       }
     },

@@ -166,7 +166,23 @@ export function majorOf(v) {
 export function isMajorUpgrade(item, update) {
   const installedMajor = majorOf(item && item.version);
   const latestMajor = majorOf(update && update.latestVersion);
-  return installedMajor != null && latestMajor != null && latestMajor >= installedMajor + 1;
+  if (installedMajor == null || latestMajor == null || latestMajor < installedMajor + 1) return false;
+  // Version numbers that aren't product generations. A browser on its
+  // 158th major (Chrome, Firefox, Edge) ships a new one every few weeks
+  // for free, and a calendar version (25.12 → 26.08, 2025.12 → 2026.3)
+  // changes its first number every January. Neither is a paid upgrade.
+  if (installedMajor >= 100 && installedMajor < 1900) return false;
+  if (isCalendarVersion(item.version) && isCalendarVersion(update.latestVersion)) return false;
+  return true;
+}
+
+/** YYYY.M… or YY.MM… with a real month in the second place. */
+function isCalendarVersion(v) {
+  const m = String(v || '').match(/^\s*v?(\d+)\.(\d+)/i);
+  if (!m) return false;
+  const major = parseInt(m[1], 10), minor = parseInt(m[2], 10);
+  const isYear = (major >= 2000 && major <= 2099) || (major >= 20 && major <= 39 && m[2].length === 2);
+  return isYear && minor >= 1 && minor <= 12;
 }
 
 /**
