@@ -24,6 +24,44 @@ function normalizeName(s) {
   return String(s || '').toLowerCase().replace(/[^a-z0-9]+/g, '');
 }
 
+// Ableton Live 11+/12 writes AU components as decimal integers
+// (<ComponentType Value="1635083896"/> = 'aufx'). Library items carry
+// FourCC strings ('au:aufx:TlT5:Wvfc'), so convert before comparing.
+function fourCC(v) {
+  const n = Number(v);
+  if (!Number.isInteger(n) || n <= 0 || n > 0xffffffff) return String(v || '');
+  const s = String.fromCharCode((n >>> 24) & 255, (n >>> 16) & 255, (n >>> 8) & 255, n & 255);
+  return /^[\x20-\x7e]{4}$/.test(s) ? s : String(v);
+}
+function normalizeAuId(id) {
+  const parts = String(id || '').split(':');
+  if (parts[0] !== 'au') return String(id || '').toLowerCase();
+  return ['au', ...parts.slice(1).map(fourCC)].join(':').toLowerCase();
+}
+
+// Names a DAW stores often carry decorations the bundle name doesn't:
+// channel layout ("CLA Vocals Stereo", "Gate (Mono)"), the format
+// ("BC Chorus 4 VST(Stereo)"), the vendor ("FabFilter Pro-Q 4") or an
+// architecture tag ("x64"). Each variant is tried after the exact name.
+// A separator is required, so "Boost" keeps its "st" and "Spectrau" its "au".
+const LAYOUT_SUFFIX = /(?:(?:[\s_-]+\(?|\()\s*(?:stereo|mono|mono\/stereo|m\/s|5\.1|surround)\s*\)?|\s*\(\s*[ms]\s*\))\s*$/i;
+const FORMAT_SUFFIX = /[\s_-]+(vst3?|au|aax|x64)\s*(\(.*\))?\s*$/i;
+function nameVariants(name, devPrefixes) {
+  const out = [];
+  const add = (s) => { const n = normalizeName(s); if (n && n.length >= 2 && !out.includes(n)) out.push(n); };
+  const raw = String(name || '');
+  const exact = normalizeName(raw);
+  if (exact) out.push(exact); // the stored name as-is, however short ("M1")
+  let t = raw;
+  for (let i = 0; i < 3; i++) t = t.replace(FORMAT_SUFFIX, '').replace(LAYOUT_SUFFIX, '');
+  add(t);
+  const nt = normalizeName(t);
+  for (const d of devPrefixes || []) {
+    if (nt.startsWith(d) && nt.length - d.length >= 3) { add(nt.slice(d.length)); break; }
+  }
+  return out;
+}
+
 function normalizeFormat(s) {
   const f = String(s || '').toUpperCase();
   if (f.startsWith('VST3')) return 'VST3';
@@ -52,12 +90,22 @@ export function buildProjectMatch(projects, libraryItems) {
   const byAuTail = new Map();   // "subtype:manufacturer" → item (lenient fallback)
   const byNameFormat = new Map();
   const byName = new Map();
+  const byNameAll = new Map();    // normalized name → every item with it (any developer)
+  const byDev = new Map();        // developer → items
+  const byAuTypeSub = new Map();  // "type:subtype" → item, or null when ambiguous
+  const bySubtype = new Map();    // "subtype" → item, or null when ambiguous
+  const devPrefixes = new Set();
+  const once = (map, k, it) => { if (!map.has(k)) map.set(k, it); else if (map.get(k) && map.get(k).id !== it.id && normalizeName(map.get(k).name) !== normalizeName(it.name)) map.set(k, null); };
   for (const it of libraryItems || []) {
     if (it.identifier) byIdent.set(String(it.identifier).toLowerCase(), it);
+    const dn = normalizeName(it.developer);
+    if (dn.length >= 3 && dn !== 'unknown') devPrefixes.add(dn);
     if (Array.isArray(it.auKeys)) {
       for (const k of it.auKeys) {
         if (typeof k !== 'string' || !k) continue;
         byAuKey.set(k.toLowerCase(), it);
+        const p4 = k.toLowerCase().split(':');
+        if (p4.length === 4) { once(byAuTypeSub, `${p4[1]}:${p4[2]}`, it); once(bySubtype, p4[2], it); }
         // Also index by (subtype, manufacturer) without the type byte
         // — handles cases where the project file recorded the AU as
         // a different type than the bundle declares (e.g. effect vs
@@ -70,7 +118,14 @@ export function buildProjectMatch(projects, libraryItems) {
     if (!byNameFormat.has(nf)) byNameFormat.set(nf, it);
     const n = normalizeName(it.name);
     if (n && !byName.has(n)) byName.set(n, it);
+    if (n) { if (!byNameAll.has(n)) byNameAll.set(n, []); byNameAll.get(n).push(it); }
+    const d = it.developer || '';
+    if (!byDev.has(d)) byDev.set(d, []);
+    byDev.get(d).push(it);
   }
+
+  // Longest vendor names first, so "Plugin Alliance" wins over "Plugin".
+  const devList = [...devPrefixes].sort((a, b) => b.length - a.length);
 
   const projectsByLibraryId = new Map();        // itemId -> Set<projectId>
   const countByLibraryId = new Map();           // itemId -> total instance count
@@ -86,29 +141,71 @@ export function buildProjectMatch(projects, libraryItems) {
     if (!proj || !proj.plugins) continue;
     for (const ref of proj.plugins) {
       let hit = null;
-      const refId = ref.identifier ? String(ref.identifier).toLowerCase() : null;
+      const refId = ref.identifier ? normalizeAuId(ref.identifier) : null;
       if (refId) hit = byIdent.get(refId);
       // Logic / Ableton project files identify AU plugins by their
       // FourCC tuple ("au:aufx:XfTT:XFER") rather than by macOS bundle
       // ID. Resolve those to the library item whose own auKeys list
       // includes the same tuple.
+      // Codes: an AU component tuple, or a VST2 unique ID (usually the
+      // same four characters as the plugin's AU subtype).
+      let codeHit = null;
       if (!hit && refId && refId.startsWith('au:')) {
-        hit = byAuKey.get(refId);
-        // Lenient fallback — match on subtype + manufacturer alone.
-        if (!hit) {
-          const parts = refId.split(':');
-          if (parts.length === 4) {
-            hit = byAuTail.get(`${parts[2]}:${parts[3]}`);
-          }
+        codeHit = byAuKey.get(refId) || null;
+        const parts = refId.split(':');
+        if (!codeHit && parts.length === 4) codeHit = byAuTail.get(`${parts[2]}:${parts[3]}`) || null;
+        // Older scans recorded only type + subtype (no manufacturer).
+        if (!codeHit && parts.length >= 3) codeHit = byAuTypeSub.get(`${parts[1]}:${parts[2]}`) || null;
+      }
+      const vst2Code = !hit && refId && refId.startsWith('vst2:') ? (bySubtype.get(fourCC(refId.slice(5)).toLowerCase()) || null) : null;
+      // Names: the stored name, then without layout/format/vendor
+      // decorations. When several developers share a name ("DeEsser"
+      // from Waves and Softube), the one the code points at wins.
+      const devHint = (codeHit || vst2Code) ? (codeHit || vst2Code).developer : null;
+      const variants = nameVariants(ref.name, devList);
+      const fmt = normalizeFormat(ref.format);
+      // "Stereo"/"Mono" in the stored name is Waves' naming for its
+      // components, so it breaks a tie toward Waves.
+      const hadLayout = LAYOUT_SUFFIX.test(String(ref.name || ''));
+      let nameHit = null;
+      for (const v of variants) {
+        const all = byNameAll.get(v);
+        if (!all || !all.length) continue;
+        nameHit = (devHint && all.find((x) => x.developer === devHint))
+          || (hadLayout && all.find((x) => x.format === 'Waves'))
+          || all.find((x) => normalizeFormat(x.format) === fmt)
+          || all[0];
+        break;
+      }
+      // A shell bundle (Waves' WaveShell registers every Waves plugin)
+      // is only a last resort: the named plugin is the better answer.
+      // Shell components are named after their bundle plus a variant
+      // ("C1 comp Stereo" lives in the C1 bundle), so the longest bundle
+      // name that starts the stored name wins.
+      const isShell = (x) => !!x && /^waveshell/i.test(String(x.name || ''));
+      const shellHit = isShell(codeHit) ? codeHit : (isShell(vst2Code) ? vst2Code : null);
+      // Same for a Waves-style name with no code at all (VST3 refs carry
+      // none): "IR1 full Stereo" is the IR-1 bundle.
+      const prefixDev = shellHit ? shellHit.developer : (hadLayout && !nameHit && byDev.has('Waves') ? 'Waves' : null);
+      if (!nameHit && prefixDev && variants.length) {
+        const stem = variants[variants.length > 1 ? 1 : 0];
+        let best = null;
+        for (const x of byDev.get(prefixDev) || []) {
+          if (isShell(x)) continue;
+          const xn = normalizeName(x.name);
+          if (xn.length >= 2 && stem.startsWith(xn) && (!best || xn.length > normalizeName(best.name).length)) best = x;
         }
+        nameHit = best;
       }
-      if (!hit) {
-        const nf = normalizeName(ref.name) + '|' + normalizeFormat(ref.format);
-        hit = byNameFormat.get(nf);
+      if (!hit && codeHit && !isShell(codeHit)) hit = codeHit;
+      if (!hit && nameHit) hit = nameHit;
+      // A VST2 code alone only counts when the names agree, since four
+      // characters can coincide between unrelated plugins.
+      if (!hit && vst2Code && !isShell(vst2Code)) {
+        const cn = normalizeName(vst2Code.name);
+        if (variants.some((v) => v.length >= 4 && (cn.includes(v) || v.includes(cn) || cn.slice(0, 5) === v.slice(0, 5)))) hit = vst2Code;
       }
-      if (!hit) {
-        hit = byName.get(normalizeName(ref.name));
-      }
+      if (!hit) hit = codeHit || vst2Code || null;
       if (hit) {
         bump(hit.id, proj.id, ref.count || 1);
       } else {

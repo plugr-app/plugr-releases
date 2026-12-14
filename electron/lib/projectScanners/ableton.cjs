@@ -23,6 +23,15 @@
 // a handful of leaf attributes.
 
 const fs = require('node:fs/promises');
+
+// Decimal AU codes to FourCC: 1635083896 → "aufx". Non-numeric or
+// non-printable values pass through unchanged.
+function fourCC(v) {
+  const n = Number(v);
+  if (!Number.isInteger(n) || n <= 0 || n > 0xffffffff) return String(v);
+  const s = String.fromCharCode((n >>> 24) & 255, (n >>> 16) & 255, (n >>> 8) & 255, n & 255);
+  return /^[\x20-\x7e]{4}$/.test(s) ? s : String(v);
+}
 const path = require('node:path');
 const zlib = require('node:zlib');
 const { promisify } = require('node:util');
@@ -120,6 +129,10 @@ async function parseAbletonProject(filePath) {
     // Stack-of-one is enough — Ableton doesn't nest these.
     let activeInfo = null;          // 'vst3' | 'vst2' | 'au' | null
     let pending = null;             // accumulating fields for the current plugin
+    // Inside <AuPluginInfo>, the saved <Preset> carries its own <Name>
+    // ("Default") and Type/SubType fields. Those used to overwrite the
+    // plugin's real name, so AU devices showed up as "Default".
+    let auPresetDepth = 0;
 
     // Project-level scalars we extract once. Tempo comes from the
     // <Tempo><Manual Value="..."/></Tempo> structure inside the master
@@ -235,6 +248,10 @@ async function parseAbletonProject(filePath) {
         case 'AuPluginInfo':
           activeInfo = 'au';
           pending = { format: 'AU' };
+          auPresetDepth = 0;
+          break;
+        case 'Preset':
+          if (activeInfo === 'au') auPresetDepth += 1;
           break;
         case 'Tempo':
           // Only capture the FIRST <Tempo> we see — that's the
@@ -307,11 +324,14 @@ async function parseAbletonProject(filePath) {
           } else if (activeInfo === 'vst2') {
             if (node.name === 'PlugName') pending.name = String(v);
             else if (node.name === 'UniqueId') pending.identifier = 'vst2:' + String(v);
-          } else if (activeInfo === 'au') {
-            if (node.name === 'Name')      pending.name = String(v);
-            else if (node.name === 'Manu') pending.manu = String(v);
-            else if (node.name === 'Type') pending.type = String(v);
-            else if (node.name === 'SubType') pending.subType = String(v);
+          } else if (activeInfo === 'au' && auPresetDepth === 0) {
+            // Live 11+ writes the component as decimal integers
+            // (ComponentType / ComponentSubType / ComponentManufacturer);
+            // older sets used Type / SubType / Manu. First value wins.
+            if (node.name === 'Name' && !pending.name) pending.name = String(v);
+            else if ((node.name === 'ComponentManufacturer' || node.name === 'Manu') && !pending.manu) pending.manu = fourCC(v);
+            else if ((node.name === 'ComponentType' || node.name === 'Type') && !pending.type) pending.type = fourCC(v);
+            else if ((node.name === 'ComponentSubType' || node.name === 'SubType') && !pending.subType) pending.subType = fourCC(v);
           }
           break;
       }
@@ -320,6 +340,7 @@ async function parseAbletonProject(filePath) {
       // Mirror the depth stack on close — must happen before the
       // scale-finalize check below so we don't get off-by-one.
       if (CLIP_CONTEXT_TAGS.has(tagName) && clipDepth > 0) clipDepth -= 1;
+      if (tagName === 'Preset' && activeInfo === 'au' && auPresetDepth > 0) auPresetDepth -= 1;
 
       if (inTempo && tagName === 'Tempo') inTempo = false;
       if (inScale && (tagName === 'ScaleInformation' || tagName === 'KeySignature' || tagName === 'ProjectKey')) {
