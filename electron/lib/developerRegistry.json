@@ -1999,8 +1999,10 @@
         "LFOTool": {
           "category": "Effect",
           "subcategory": "Modulation",
-          "updateUrl": "https://xferrecords.com/product_downloads/lfo-tool",
-          "downloadUrl": "https://xferrecords.com/product_downloads/lfo-tool"
+          "updateUrl": "https://www.kvraudio.com/product/lfotool-by-xfer-records",
+          "downloadUrl": "https://xferrecords.com/product_downloads/lfo-tool",
+          "versionRegex": "id=\"verosx\">\\s*v?([0-9][0-9A-Za-z.\\-]*)",
+          "render": true
         },
         "Cthulhu": {
           "category": "MIDI",
@@ -3724,11 +3726,17 @@
       "productMatchers": {
         "Fresh Air": {
           "category": "Effect",
-          "subcategory": "EQ"
+          "subcategory": "EQ",
+          "updateUrl": "https://www.kvraudio.com/product/fresh-air-by-slate-digital",
+          "versionRegex": "id=\"verosx\">\\s*v?([0-9][0-9A-Za-z.\\-]*)",
+          "render": true,
+          "downloadUrl": "https://www.kvraudio.com/product/fresh-air-by-slate-digital"
         },
         "Virtual Mix Rack": {
-          "updateUrl": "https://slatedigital.com",
-          "downloadUrl": "https://slatedigital.com"
+          "updateUrl": "https://www.kvraudio.com/product/virtual-mix-rack-vmr-by-slate-digital",
+          "downloadUrl": "https://slatedigital.com",
+          "versionRegex": "id=\"verosx\">\\s*v?([0-9][0-9A-Za-z.\\-]*)",
+          "render": true
         },
         "Complete Access Hub": {
           "updateUrl": "https://support.slatedigital.com/hc/en-us/articles/4402433908755-Complete-Access-Hub-formerly-Slate-Digital-Connect-Release-Notes",
@@ -3802,10 +3810,18 @@
           "downloadUrl": "https://www.cableguys.com/shaperbox"
         },
         "ShaperBox 3": {
-          "updateUrl": "https://www.cableguys.com/shaperbox",
+          "updateUrl": "https://www.kvraudio.com/product/shaperbox-by-cableguys",
           "category": "Effect",
           "subcategory": "Multi-Effect",
-          "downloadUrl": "https://www.cableguys.com/shaperbox"
+          "downloadUrl": "https://www.cableguys.com/shaperbox",
+          "versionRegex": "id=\"verosx\">\\s*v?([0-9][0-9A-Za-z.\\-]*)",
+          "render": true
+        },
+        "PanCake2": {
+          "updateUrl": "https://www.kvraudio.com/product/pancake-by-cableguys",
+          "versionRegex": "id=\"verosx\">\\s*v?([0-9][0-9A-Za-z.\\-]*)",
+          "render": true,
+          "downloadUrl": "https://www.kvraudio.com/product/pancake-by-cableguys"
         }
       }
     },
@@ -4000,6 +4016,12 @@
         "SpectraLayers": {
           "updateUrl": "https://www.steinberg.net/spectralayers/release-notes/12/",
           "versionRegex": "(?:version|release|released|build|rev|updated)\\s*[:#]?\\s*v?(\\d+\\.\\d+(?:\\.\\d+)?(?:[._\\-][a-z]?\\d+|[a-z]\\d+)?)"
+        },
+        "HALion Sonic": {
+          "updateUrl": "https://www.kvraudio.com/product/halion-sonic-7-by-steinberg",
+          "versionRegex": "id=\"verosx\">\\s*v?([0-9][0-9A-Za-z.\\-]*)",
+          "render": true,
+          "downloadUrl": "https://www.kvraudio.com/product/halion-sonic-7-by-steinberg"
         }
       }
     },
@@ -4412,6 +4434,12 @@
           "versionRegex": "\"version\"\\s*:\\s*\"([^\",]+)",
           "downloadUrl": "https://www.spitfireaudio.com/info/library-manager/",
           "category": "Application"
+        },
+        "LABS": {
+          "updateUrl": "https://www.kvraudio.com/product/labs-by-spitfire-audio",
+          "versionRegex": "id=\"verosx\">\\s*v?([0-9][0-9A-Za-z.\\-]*)",
+          "render": true,
+          "downloadUrl": "https://www.kvraudio.com/product/labs-by-spitfire-audio"
         }
       }
     },
@@ -4440,7 +4468,11 @@
         },
         "Soften": {
           "category": "Effect",
-          "subcategory": "EQ"
+          "subcategory": "EQ",
+          "updateUrl": "https://www.kvraudio.com/product/soften-by-sonnox",
+          "versionRegex": "id=\"verosx\">\\s*v?([0-9][0-9A-Za-z.\\-]*)",
+          "render": true,
+          "downloadUrl": "https://www.kvraudio.com/product/soften-by-sonnox"
         }
       }
     },
@@ -6577,7 +6609,10 @@
         "Life DAW Recorder": {
           "category": "Effect",
           "subcategory": "Utility",
-          "updateUrl": "https://www.xlnaudio.com/release_notes?filter=life"
+          "updateUrl": "https://www.kvraudio.com/product/life-by-xln-audio",
+          "versionRegex": "id=\"verosx\">\\s*v?([0-9][0-9A-Za-z.\\-]*)",
+          "render": true,
+          "downloadUrl": "https://www.kvraudio.com/product/life-by-xln-audio"
         },
         "Life": {
           "updateUrl": "https://www.xlnaudio.com/release_notes?filter=life",
@@ -7273,14 +7308,18 @@
         "SK10": {
           "category": "Effect",
           "subcategory": "Utility",
-          "updateUrl": "https://www.wavesfactory.com/free-vst-plugins",
-          "downloadUrl": "https://www.wavesfactory.com/free-vst-plugins"
+          "updateUrl": "https://www.kvraudio.com/product/sk10-by-wavesfactory",
+          "downloadUrl": "https://www.wavesfactory.com/free-vst-plugins",
+          "versionRegex": "id=\"verosx\">\\s*v?([0-9][0-9A-Za-z.\\-]*)",
+          "render": true
         },
         "SnareBuzz": {
           "category": "Effect",
           "subcategory": "Creative",
-          "updateUrl": "https://www.wavesfactory.com/free-vst-plugins",
-          "downloadUrl": "https://www.wavesfactory.com/free-vst-plugins"
+          "updateUrl": "https://www.kvraudio.com/product/snarebuzz-by-wavesfactory",
+          "downloadUrl": "https://www.wavesfactory.com/free-vst-plugins",
+          "versionRegex": "id=\"verosx\">\\s*v?([0-9][0-9A-Za-z.\\-]*)",
+          "render": true
         },
         "Cassette": {
           "updateUrl": "https://www.wavesfactory.com/audio-plugins/cassette/",
@@ -7380,10 +7419,18 @@
           "subcategory": "Imaging"
         },
         "dearVR pro": {
-          "updateUrl": "https://www.sennheiser.com/en-us/immersive/dear-reality",
+          "updateUrl": "https://www.kvraudio.com/product/dearvr-pro-by-plugin-alliance",
           "category": "Effect",
           "subcategory": "Utility",
-          "downloadUrl": "https://www.sennheiser.com/en-us/immersive/dear-reality"
+          "downloadUrl": "https://www.sennheiser.com/en-us/immersive/dear-reality",
+          "versionRegex": "id=\"verosx\">\\s*v?([0-9][0-9A-Za-z.\\-]*)",
+          "render": true
+        },
+        "dearVR music": {
+          "updateUrl": "https://www.kvraudio.com/product/dearvr-music-by-dear-reality",
+          "versionRegex": "id=\"verosx\">\\s*v?([0-9][0-9A-Za-z.\\-]*)",
+          "render": true,
+          "downloadUrl": "https://www.kvraudio.com/product/dearvr-music-by-dear-reality"
         }
       }
     },
@@ -7634,7 +7681,11 @@
       "productMatchers": {
         "Bass Mint": {
           "category": "Effect",
-          "subcategory": "Utility"
+          "subcategory": "Utility",
+          "updateUrl": "https://www.kvraudio.com/product/unfiltered-audio-bass-mint-by-plugin-alliance",
+          "versionRegex": "id=\"verosx\">\\s*v?([0-9][0-9A-Za-z.\\-]*)",
+          "render": true,
+          "downloadUrl": "https://www.kvraudio.com/product/unfiltered-audio-bass-mint-by-plugin-alliance"
         },
         "Byome": {
           "category": "Effect",
@@ -7757,6 +7808,12 @@
         "Sandman Pro": {
           "category": "Effect",
           "subcategory": "Delay"
+        },
+        "lo-fi-af": {
+          "updateUrl": "https://www.kvraudio.com/product/unfiltered-audio-lo-fi-af-by-plugin-alliance",
+          "versionRegex": "id=\"verosx\">\\s*v?([0-9][0-9A-Za-z.\\-]*)",
+          "render": true,
+          "downloadUrl": "https://www.kvraudio.com/product/unfiltered-audio-lo-fi-af-by-plugin-alliance"
         }
       }
     },
@@ -8948,7 +9005,11 @@
         },
         "BC Freeceiver": {
           "category": "Effect",
-          "subcategory": "Utility"
+          "subcategory": "Utility",
+          "updateUrl": "https://www.kvraudio.com/product/blue-cats-freeceiver-by-blue-cat-audio",
+          "versionRegex": "id=\"verosx\">\\s*v?([0-9][0-9A-Za-z.\\-]*)",
+          "render": true,
+          "downloadUrl": "https://www.kvraudio.com/product/blue-cats-freeceiver-by-blue-cat-audio"
         }
       }
     },
@@ -9508,11 +9569,19 @@
         },
         "DrumReplacer": {
           "category": "Effect",
-          "subcategory": "Utility"
+          "subcategory": "Utility",
+          "updateUrl": "https://www.kvraudio.com/product/drum-replacer-by-uvi",
+          "versionRegex": "id=\"verosx\">\\s*v?([0-9][0-9A-Za-z.\\-]*)",
+          "render": true,
+          "downloadUrl": "https://www.kvraudio.com/product/drum-replacer-by-uvi"
         },
         "Opal": {
           "category": "Instrument",
-          "subcategory": "Synth"
+          "subcategory": "Synth",
+          "updateUrl": "https://www.kvraudio.com/product/opal-by-uvi",
+          "versionRegex": "id=\"verosx\">\\s*v?([0-9][0-9A-Za-z.\\-]*)",
+          "render": true,
+          "downloadUrl": "https://www.kvraudio.com/product/opal-by-uvi"
         },
         "Phasor": {
           "category": "Effect",
@@ -9520,7 +9589,11 @@
         },
         "Relayer": {
           "category": "Effect",
-          "subcategory": "Delay"
+          "subcategory": "Delay",
+          "updateUrl": "https://www.kvraudio.com/product/relayer-by-uvi",
+          "versionRegex": "id=\"verosx\">\\s*v?([0-9][0-9A-Za-z.\\-]*)",
+          "render": true,
+          "downloadUrl": "https://www.kvraudio.com/product/relayer-by-uvi"
         },
         "Shade": {
           "category": "Effect",
@@ -9528,7 +9601,23 @@
         },
         "Thorus": {
           "category": "Effect",
-          "subcategory": "Modulation"
+          "subcategory": "Modulation",
+          "updateUrl": "https://www.kvraudio.com/product/thorus-by-uvi",
+          "versionRegex": "id=\"verosx\">\\s*v?([0-9][0-9A-Za-z.\\-]*)",
+          "render": true,
+          "downloadUrl": "https://www.kvraudio.com/product/thorus-by-uvi"
+        },
+        "Rotary": {
+          "updateUrl": "https://www.kvraudio.com/product/rotary-by-uvi",
+          "versionRegex": "id=\"verosx\">\\s*v?([0-9][0-9A-Za-z.\\-]*)",
+          "render": true,
+          "downloadUrl": "https://www.kvraudio.com/product/rotary-by-uvi"
+        },
+        "DualDelayX": {
+          "updateUrl": "https://www.kvraudio.com/product/dual-delay-x-by-uvi",
+          "versionRegex": "id=\"verosx\">\\s*v?([0-9][0-9A-Za-z.\\-]*)",
+          "render": true,
+          "downloadUrl": "https://www.kvraudio.com/product/dual-delay-x-by-uvi"
         }
       },
       "updateUrl": "https://www.uvi.net/all-products",
@@ -9728,7 +9817,11 @@
       "productMatchers": {
         "MIDIPolysher": {
           "category": "MIDI",
-          "subcategory": null
+          "subcategory": null,
+          "updateUrl": "https://www.kvraudio.com/product/midi-polysher-by-eareckon",
+          "versionRegex": "id=\"verosx\">\\s*v?([0-9][0-9A-Za-z.\\-]*)",
+          "render": true,
+          "downloadUrl": "https://www.kvraudio.com/product/midi-polysher-by-eareckon"
         }
       }
     },
@@ -10027,8 +10120,10 @@
         "Astra": {
           "category": "Instrument",
           "subcategory": "Synth",
-          "updateUrl": "https://splice.com/tools/astra",
-          "downloadUrl": "https://splice.com/tools/astra"
+          "updateUrl": "https://www.kvraudio.com/product/astra-by-splice",
+          "downloadUrl": "https://splice.com/tools/astra",
+          "versionRegex": "id=\"verosx\">\\s*v?([0-9][0-9A-Za-z.\\-]*)",
+          "render": true
         },
         "Splice Bridge": {
           "category": "Application"
@@ -10039,8 +10134,10 @@
         "Beatmaker": {
           "category": "Instrument",
           "subcategory": "Synth",
-          "updateUrl": "https://splice.com/tools/beatmaker",
-          "downloadUrl": "https://splice.com/tools/beatmaker"
+          "updateUrl": "https://www.kvraudio.com/product/beatmaker-by-splice",
+          "downloadUrl": "https://splice.com/tools/beatmaker",
+          "versionRegex": "id=\"verosx\">\\s*v?([0-9][0-9A-Za-z.\\-]*)",
+          "render": true
         },
         "INSTRUMENT": {
           "updateUrl": "https://support.splice.com/en/articles/12295094-splice-instrument-change-log"
@@ -10140,7 +10237,29 @@
       "productMatchers": {
         "Rift": {
           "category": "Effect",
-          "subcategory": "Distortion"
+          "subcategory": "Distortion",
+          "updateUrl": "https://www.kvraudio.com/product/rift-by-minimal-audio",
+          "versionRegex": "id=\"verosx\">\\s*v?([0-9][0-9A-Za-z.\\-]*)",
+          "render": true,
+          "downloadUrl": "https://www.kvraudio.com/product/rift-by-minimal-audio"
+        },
+        "Hybrid Filter": {
+          "updateUrl": "https://www.kvraudio.com/product/hybrid-filter-by-minimal-audio",
+          "versionRegex": "id=\"verosx\">\\s*v?([0-9][0-9A-Za-z.\\-]*)",
+          "render": true,
+          "downloadUrl": "https://www.kvraudio.com/product/hybrid-filter-by-minimal-audio"
+        },
+        "Morph EQ": {
+          "updateUrl": "https://www.kvraudio.com/product/morph-eq-by-minimal-audio",
+          "versionRegex": "id=\"verosx\">\\s*v?([0-9][0-9A-Za-z.\\-]*)",
+          "render": true,
+          "downloadUrl": "https://www.kvraudio.com/product/morph-eq-by-minimal-audio"
+        },
+        "Rift Filter Lite": {
+          "updateUrl": "https://www.kvraudio.com/product/rift-filter-lite-by-minimal-audio",
+          "versionRegex": "id=\"verosx\">\\s*v?([0-9][0-9A-Za-z.\\-]*)",
+          "render": true,
+          "downloadUrl": "https://www.kvraudio.com/product/rift-filter-lite-by-minimal-audio"
         }
       },
       "updateUrl": "https://www.minimal.audio/",
@@ -10564,6 +10683,12 @@
         "Synthesizer V Studio 2 Pro": {
           "updateUrl": "https://dreamtonics.com",
           "downloadUrl": "https://dreamtonics.com"
+        },
+        "Synthesizer V Studio 2 Plugin": {
+          "updateUrl": "https://www.kvraudio.com/product/synthesizer-v-studio-by-dreamtonics",
+          "versionRegex": "id=\"verosx\">\\s*v?([0-9][0-9A-Za-z.\\-]*)",
+          "render": true,
+          "downloadUrl": "https://www.kvraudio.com/product/synthesizer-v-studio-by-dreamtonics"
         }
       }
     },
@@ -10764,6 +10889,122 @@
           "downloadUrl": "https://www.reveal-sound.com/",
           "category": "Instrument",
           "subcategory": "Synth"
+        }
+      }
+    },
+    "Imaginando": {
+      "homepage": "https://www.kvraudio.com/product/drc---polyphonic-synthesizer-by-imaginando",
+      "identifierPrefix": [
+        "com.imaginando."
+      ],
+      "productMatchers": {
+        "DRC": {
+          "updateUrl": "https://www.kvraudio.com/product/drc---polyphonic-synthesizer-by-imaginando",
+          "versionRegex": "id=\"verosx\">\\s*v?([0-9][0-9A-Za-z.\\-]*)",
+          "render": true,
+          "downloadUrl": "https://www.kvraudio.com/product/drc---polyphonic-synthesizer-by-imaginando"
+        }
+      }
+    },
+    "KreisKlang": {
+      "homepage": "https://www.kvraudio.com/product/fabrik-by-kreisklang",
+      "identifierPrefix": [
+        "com.KreisKlang."
+      ],
+      "productMatchers": {
+        "Fabrik": {
+          "updateUrl": "https://www.kvraudio.com/product/fabrik-by-kreisklang",
+          "versionRegex": "id=\"verosx\">\\s*v?([0-9][0-9A-Za-z.\\-]*)",
+          "render": true,
+          "downloadUrl": "https://www.kvraudio.com/product/fabrik-by-kreisklang"
+        }
+      }
+    },
+    "Polyverse Music": {
+      "homepage": "https://www.kvraudio.com/product/filterverse-by-polyverse-music",
+      "identifierPrefix": [],
+      "productMatchers": {
+        "Filterverse": {
+          "updateUrl": "https://www.kvraudio.com/product/filterverse-by-polyverse-music",
+          "versionRegex": "id=\"verosx\">\\s*v?([0-9][0-9A-Za-z.\\-]*)",
+          "render": true,
+          "downloadUrl": "https://www.kvraudio.com/product/filterverse-by-polyverse-music"
+        }
+      }
+    },
+    "Yum Audio": {
+      "homepage": "https://www.kvraudio.com/product/lofi---tapestop-by-yum-audio",
+      "identifierPrefix": [
+        "com.YumAudio."
+      ],
+      "productMatchers": {
+        "LoFi - Tapestop": {
+          "updateUrl": "https://www.kvraudio.com/product/lofi---tapestop-by-yum-audio",
+          "versionRegex": "id=\"verosx\">\\s*v?([0-9][0-9A-Za-z.\\-]*)",
+          "render": true,
+          "downloadUrl": "https://www.kvraudio.com/product/lofi---tapestop-by-yum-audio"
+        }
+      }
+    },
+    "Musio": {
+      "homepage": "https://www.kvraudio.com/product/musio-by-musio",
+      "identifierPrefix": [
+        "com.musio."
+      ],
+      "productMatchers": {
+        "Musio": {
+          "updateUrl": "https://www.kvraudio.com/product/musio-by-musio",
+          "versionRegex": "id=\"verosx\">\\s*v?([0-9][0-9A-Za-z.\\-]*)",
+          "render": true,
+          "downloadUrl": "https://www.kvraudio.com/product/musio-by-musio"
+        }
+      }
+    },
+    "LennarDigital": {
+      "homepage": "https://www.kvraudio.com/product/sylenth1-by-lennardigital",
+      "identifierPrefix": [
+        "com.LennarDigital."
+      ],
+      "productMatchers": {
+        "Sylenth1": {
+          "updateUrl": "https://www.kvraudio.com/product/sylenth1-by-lennardigital",
+          "versionRegex": "id=\"verosx\">\\s*v?([0-9][0-9A-Za-z.\\-]*)",
+          "render": true,
+          "downloadUrl": "https://www.kvraudio.com/product/sylenth1-by-lennardigital"
+        }
+      }
+    },
+    "Emvoice": {
+      "homepage": "https://www.kvraudio.com/product/emvoice-one-by-emvoice",
+      "identifierPrefix": [
+        "com.emvoice."
+      ],
+      "productMatchers": {
+        "emvoiceone": {
+          "updateUrl": "https://www.kvraudio.com/product/emvoice-one-by-emvoice",
+          "versionRegex": "id=\"verosx\">\\s*v?([0-9][0-9A-Za-z.\\-]*)",
+          "render": true,
+          "downloadUrl": "https://www.kvraudio.com/product/emvoice-one-by-emvoice"
+        },
+        "One": {
+          "updateUrl": "https://www.kvraudio.com/product/emvoice-one-by-emvoice",
+          "versionRegex": "id=\"verosx\">\\s*v?([0-9][0-9A-Za-z.\\-]*)",
+          "render": true,
+          "downloadUrl": "https://www.kvraudio.com/product/emvoice-one-by-emvoice"
+        }
+      }
+    },
+    "Matt Tytel": {
+      "homepage": "https://www.kvraudio.com/product/helm-by-matt-tytel",
+      "identifierPrefix": [
+        "org.tytel."
+      ],
+      "productMatchers": {
+        "Helm": {
+          "updateUrl": "https://www.kvraudio.com/product/helm-by-matt-tytel",
+          "versionRegex": "id=\"verosx\">\\s*v?([0-9][0-9A-Za-z.\\-]*)",
+          "render": true,
+          "downloadUrl": "https://www.kvraudio.com/product/helm-by-matt-tytel"
         }
       }
     }
