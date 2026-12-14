@@ -30,6 +30,7 @@ export default function PluginCard({ item, update, selected, onClick, onContextM
   return (
     <button
       type="button"
+      data-item-id={item.id}
       onClick={onClick}
       onContextMenu={onContextMenu}
       draggable={!!onDragStart}

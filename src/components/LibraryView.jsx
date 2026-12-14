@@ -205,6 +205,7 @@ function LibraryView({
               key={it.id}
               type="button"
               role="row"
+              data-item-id={it.id}
               draggable
               onDragStart={(e) => handleDragStart(it.id, e)}
               className={`list-row ${selSet.has(it.id) ? 'selected' : ''} ${dup && dup.status ? `dup-${dup.status}` : ''}`}

@@ -3500,6 +3500,55 @@ export default function App() {
     setLastSelectedId(id);
   }, [filteredItems, lastSelectedId]);
 
+  // Library keyboard: ↑/↓ move the selection (and the detail panel with
+  // it), Esc closes the detail panel. Skipped while typing, with a
+  // modifier held, or while any dialog is open (dialogs own Esc).
+  useEffect(() => {
+    if (appView !== 'library') return undefined;
+    const onKey = (e) => {
+      const t = e.target;
+      const tag = t && t.tagName;
+      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || (t && t.isContentEditable)) return;
+      if (e.metaKey || e.ctrlKey || e.altKey) return;
+      if (document.querySelector('[role="dialog"], .confirm-backdrop, .tutorial-backdrop, .plugr-context-menu')) return;
+      if (e.key === 'Escape') {
+        if (selectedIds.size) { setSelectedIds(new Set()); setLastSelectedId(null); }
+        return;
+      }
+      const isVert = e.key === 'ArrowDown' || e.key === 'ArrowUp';
+      const isHorz = view === 'grid' && (e.key === 'ArrowLeft' || e.key === 'ArrowRight');
+      if (!isVert && !isHorz) return;
+      if (!filteredItems.length) return;
+      e.preventDefault();
+      // In the grid, ↑/↓ move a whole row: count the cards on the first row.
+      let step = 1;
+      if (view === 'grid' && isVert) {
+        const cards = document.querySelectorAll('.card[data-item-id]');
+        if (cards.length) {
+          const top = cards[0].offsetTop;
+          step = 0;
+          for (const c of cards) { if (c.offsetTop !== top) break; step += 1; }
+          step = Math.max(1, step);
+        }
+      }
+      const fwd = e.key === 'ArrowDown' || e.key === 'ArrowRight';
+      const idx = lastSelectedId ? filteredItems.findIndex((it) => it.id === lastSelectedId) : -1;
+      const nextIdx = idx < 0
+        ? 0
+        : (fwd ? Math.min(filteredItems.length - 1, idx + step) : Math.max(0, idx - step));
+      const id = filteredItems[nextIdx].id;
+      setSelectedIds(new Set([id]));
+      setLastSelectedId(id);
+      requestAnimationFrame(() => {
+        const sel = `[data-item-id="${window.CSS && CSS.escape ? CSS.escape(id) : id}"]`;
+        const el = document.querySelector(sel);
+        if (el) el.scrollIntoView({ block: 'nearest' });
+      });
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [appView, view, filteredItems, lastSelectedId, selectedIds]);
+
   // Right-click handler for any card/row in the library. Builds either a
   // SINGLE-ITEM or MULTI-SELECT menu based on whether the right-clicked
   // item is part of an active multi-selection — same rule as Finder:

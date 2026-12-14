@@ -3192,3 +3192,15 @@ body.is-col-resizing * { cursor: col-resize !important; }
   overflow: hidden;
   text-overflow: ellipsis;
 }
+
+/* Keyboard focus ring. :focus-visible only matches keyboard focus, so
+   mouse clicks look exactly as before. Inputs keep their own border
+   treatment. */
+button:focus-visible,
+a:focus-visible,
+select:focus-visible,
+[role="button"]:focus-visible,
+[tabindex]:not([tabindex="-1"]):focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
