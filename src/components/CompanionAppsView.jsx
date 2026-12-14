@@ -40,7 +40,7 @@ function avatarInitials(name) {
   return words.map((w) => w[0]).join('').toUpperCase().slice(0, 2);
 }
 
-export default function CompanionAppsView({ items, updates, onOpenCompanionApp, onCheckUpdates, onRescan, separateMajors = false }) {
+export default function CompanionAppsView({ items, updates, onOpenCompanionApp, onCheckUpdates, onRescan, separateMajors = false, countKeyOf = null }) {
   const [sortBy, setSortBy] = useState('updates');
   const apps = useMemo(() => {
     const byKey = new Map();
@@ -64,7 +64,12 @@ export default function CompanionAppsView({ items, updates, onOpenCompanionApp, 
         });
       }
       const entry = byKey.get(key);
-      entry.pluginCount += 1;
+      // With formats combined, count plugins rather than files: every
+      // format of a plugin shares one key.
+      const ck = countKeyOf ? countKeyOf(it) : it.id;
+      if (!entry.seen) entry.seen = { all: new Set(), upd: new Set(), major: new Set(), app: new Set(), plugin: new Set() };
+      entry.seen.all.add(ck);
+      entry.pluginCount = entry.seen.all.size;
       entry.ids.push(it.id);
       if (it.developer) entry.developers.add(it.developer);
       // Track whether each item is a plugin or an app, so the card can
@@ -73,18 +78,20 @@ export default function CompanionAppsView({ items, updates, onOpenCompanionApp, 
       if (!entry.formats) entry.formats = { plugin: 0, app: 0 };
       const fmt = String(it.format || '').toLowerCase();
       if (fmt === 'app' || it.category === 'Application' || it.category === 'DAW') {
-        entry.formats.app += 1;
+        entry.seen.app.add(ck);
       } else {
-        entry.formats.plugin += 1;
+        entry.seen.plugin.add(ck);
       }
+      entry.formats.app = entry.seen.app.size;
+      entry.formats.plugin = entry.seen.plugin.size;
       // Count plugins managed by this app that have an outdated update.
       const u = updates && updates[it.id];
       // Muted ones don't count, and a whole new major (usually paid) is
       // counted apart: opening Native Access won't hand you 141 paid
       // iZotope upgrades, so they mustn't inflate its update badge.
       if (u && u.status === 'outdated' && !isUpdateMuted(it, u)) {
-        if (separateMajors && isMajorUpgrade(it, u)) entry.majorCount += 1;
-        else entry.updateCount += 1;
+        if (separateMajors && isMajorUpgrade(it, u)) { entry.seen.major.add(ck); entry.majorCount = entry.seen.major.size; }
+        else { entry.seen.upd.add(ck); entry.updateCount = entry.seen.upd.size; }
       }
     }
     const arr = [...byKey.values()];
@@ -110,7 +117,7 @@ export default function CompanionAppsView({ items, updates, onOpenCompanionApp, 
       arr.sort((a, b) => b.pluginCount - a.pluginCount || naturalCompare(a.name, b.name));
     }
     return arr;
-  }, [items, updates, sortBy, separateMajors]);
+  }, [items, updates, sortBy, separateMajors, countKeyOf]);
 
   return (
     <div style={pageStyle}>

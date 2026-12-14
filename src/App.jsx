@@ -1311,6 +1311,11 @@ export default function App() {
     const projs = (projectLibrary && projectLibrary.projects) || [];
     return buildProjectMatch(projs, displayedItems);
   }, [projectLibrary, displayedItems]);
+  const usedGroupKeys = useMemo(() => {
+    const set = new Set();
+    for (const it of displayedItems) if (projectMatch.usedItemIds.has(it.id)) set.add(groupKeyOf(it));
+    return set;
+  }, [displayedItems, projectMatch]);
 
   // Per-item summary: itemId → { projectCount, instanceCount, projects:[{id,name,…}] }.
   // Used by the 'Used in N projects' badge popover.
@@ -3410,10 +3415,13 @@ export default function App() {
     // bucket itself.
     if (!skip.project && projectFilter) {
       const usedIds = projectMatch.usedItemIds;
+      // With formats combined, a plugin is used if any of its formats is,
+      // so it can't show up under both "Used" and "Never used".
+      const isUsed = groupFormats && usedGroupKeys ? usedGroupKeys.has(groupKeyOf(it)) : usedIds.has(it.id);
       if (projectFilter.kind === 'mostUsed') {
-        if (!usedIds.has(it.id)) return false;
+        if (!isUsed) return false;
       } else if (projectFilter.kind === 'unused') {
-        if (usedIds.has(it.id)) return false;
+        if (isUsed) return false;
       } else if (projectFilter.kind === 'project') {
         const set = projectMatch.projectsByLibraryId.get(it.id);
         if (!set || !set.has(projectFilter.projectId)) return false;
@@ -3424,7 +3432,7 @@ export default function App() {
       }
     }
     return true;
-  }, [showHidden, showNonCheckable, favoritesOnly, activeFormats, activeCategory, activeDeveloper, activeTag, updateFilter, cleanupFilter, compatFilter, search, effectiveUpdates, projectFilter, projectMatch, formatLeftoverIds, separateMajors]);
+  }, [showHidden, showNonCheckable, favoritesOnly, activeFormats, activeCategory, activeDeveloper, activeTag, updateFilter, cleanupFilter, compatFilter, search, effectiveUpdates, projectFilter, projectMatch, formatLeftoverIds, separateMajors, groupFormats, usedGroupKeys]);
 
   const filteredItems = useMemo(() => {
     let items = displayedItems.filter((it) => matchesFilters(it));
@@ -4454,8 +4462,11 @@ export default function App() {
   }, [updateStatusCounts]);
 
   const favoritesCount = useMemo(
-    () => displayedItems.reduce((n, it) => n + (it.favorite && !isHidden(it) ? 1 : 0), 0),
-    [displayedItems, isHidden],
+    () => {
+      const fav = displayedItems.filter((it) => it.favorite && !isHidden(it));
+      return groupFormats ? new Set(fav.map(groupKeyOf)).size : fav.length;
+    },
+    [displayedItems, isHidden, groupFormats],
   );
 
   const gettingStarted = useGettingStarted({
@@ -4473,8 +4484,11 @@ export default function App() {
   // Total hidden items in the library, regardless of any other active
   // filter. Drives the "Hidden" sidebar row's count badge.
   const hiddenCount = useMemo(
-    () => displayedItems.reduce((n, it) => n + (isHidden(it) ? 1 : 0), 0),
-    [displayedItems, isHidden],
+    () => {
+      const hid = displayedItems.filter((it) => isHidden(it));
+      return groupFormats ? new Set(hid.map(groupKeyOf)).size : hid.length;
+    },
+    [displayedItems, isHidden, groupFormats],
   );
 
   // List of every developer name currently in the library. Drives the
@@ -4599,15 +4613,18 @@ export default function App() {
   // typo'd duplicates like "vocal" vs "vocals") and the sidebar's
   // Tags section can render counts.
   const tagCounts = useMemo(() => {
-    const counts = new Map();
+    // With formats combined, a tag on all three formats of a plugin counts once.
+    const sets = new Map();
     for (const it of displayedItems) {
       if (!Array.isArray(it.tags)) continue;
+      const k = groupFormats ? groupKeyOf(it) : it.id;
       for (const t of it.tags) {
-        counts.set(t, (counts.get(t) || 0) + 1);
+        if (!sets.has(t)) sets.set(t, new Set());
+        sets.get(t).add(k);
       }
     }
-    return counts;
-  }, [displayedItems]);
+    return new Map([...sets].map(([t, set]) => [t, set.size]));
+  }, [displayedItems, groupFormats]);
   const knownTags = useMemo(
     () => [...tagCounts.keys()].sort((a, b) => a.localeCompare(b)),
     [tagCounts],
@@ -4872,6 +4889,7 @@ export default function App() {
               items={displayedItems}
               updates={effectiveUpdates}
               separateMajors={separateMajors}
+              countKeyOf={groupFormats ? groupKeyOf : null}
               onOpenCompanionApp={openCompanionApp}
               onCheckUpdates={runUpdateCheck}
               onRescan={rescanAndCheck}
@@ -5007,6 +5025,7 @@ export default function App() {
           activeTag={activeTag}
           onSelectTag={setActiveTag}
           tagCounts={tagCounts}
+          countKeyOf={groupFormats ? groupKeyOf : null}
           updateFilter={updateFilter}
           onUpdateFilterChange={setUpdateFilter}
           updateStatusCounts={updateStatusCounts}
@@ -5124,12 +5143,12 @@ export default function App() {
                       style={{ background: 'none', border: 'none', color: 'var(--accent, #6ec1ff)', cursor: 'pointer', fontWeight: 600, padding: 0, fontSize: 'inherit' }}
                       title="Click to filter to just the plugins used in your projects"
                     >
-                      {projectMatch.usedItemIds.size.toLocaleString()}
+                      {(groupFormats ? usedGroupKeys.size : projectMatch.usedItemIds.size).toLocaleString()}
                     </button>
                     <span style={{ opacity: 0.65 }}> of your </span>
                     <span style={{ fontWeight: 600 }}>{visibleLibraryCount.toLocaleString()}</span>
                     <span style={{ opacity: 0.65 }}> plugins and apps
-                      {' '}({Math.round((projectMatch.usedItemIds.size / Math.max(1, visibleLibraryCount)) * 100)}%)
+                      {' '}({Math.round(((groupFormats ? usedGroupKeys.size : projectMatch.usedItemIds.size) / Math.max(1, visibleLibraryCount)) * 100)}%)
                       {' '}across {projectLibrary.projects.length.toLocaleString()} project{projectLibrary.projects.length === 1 ? '' : 's'}
                     </span>
                   </div>

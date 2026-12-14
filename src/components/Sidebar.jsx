@@ -106,6 +106,8 @@ const COMPAT_OPTIONS = [
   },
 ];
 
+const idKey = (it) => it.id;
+
 export default function Sidebar({
   topSlot = null,
   summary,
@@ -124,7 +126,7 @@ export default function Sidebar({
   // to walk the whole library just to render the section header.
   // Pass null/empty Map when tagging isn't enabled / no tags exist
   // and the section will hide itself.
-  activeTag, onSelectTag, tagCounts,
+  activeTag, onSelectTag, tagCounts, countKeyOf,
   updateFilter, onUpdateFilterChange, filterHints = true,
   updateStatusCounts,
   cleanupFilter, onCleanupFilterChange, formatLeftoverIds,
@@ -267,17 +269,27 @@ export default function Sidebar({
   // itemsForCategories — every active filter applied except activeCategory
   // — so picking a category doesn't hide all the others.
   const categoryItems = itemsForCategories || items;
+
+  // With formats combined, count plugins, not files: countKeyOf maps every
+  // format of a plugin to one key, so a VST3 + AU + AAX plugin counts once.
+  const keyOf = countKeyOf || idKey;
+  const allCount = useMemo(() => new Set(categoryItems.map(keyOf)).size, [categoryItems, keyOf]);
   const categoryTree = useMemo(() => {
-    const tree = {};
+    const sets = {};
     for (const it of categoryItems) {
       const c = it.category || 'Undefined';
-      if (!tree[c]) tree[c] = { total: 0, subs: {} };
-      tree[c].total++;
+      if (!sets[c]) sets[c] = { total: new Set(), subs: {} };
+      const k = keyOf(it);
+      sets[c].total.add(k);
       if (c === 'MIDI') continue;
       const s = it.subcategory;
       if (s && s.toLowerCase() !== c.toLowerCase() && s !== 'Uncategorized') {
-        tree[c].subs[s] = (tree[c].subs[s] || 0) + 1;
+        (sets[c].subs[s] = sets[c].subs[s] || new Set()).add(k);
       }
+    }
+    const tree = {};
+    for (const [c, v] of Object.entries(sets)) {
+      tree[c] = { total: v.total.size, subs: Object.fromEntries(Object.entries(v.subs).map(([sname, set]) => [sname, set.size])) };
     }
     const sortKind = categorySort || 'count';
     const ordered = Object.entries(tree).sort(([a, da], [b, db]) => {
@@ -291,13 +303,14 @@ export default function Sidebar({
       return db.total - da.total || naturalCompare(a, b);
     });
     return { entries: ordered, sortKind };
-  }, [categoryItems, categorySort]);
+  }, [categoryItems, categorySort, keyOf]);
 
   // Developer counts respect every active filter except activeDeveloper.
   const developerItems = itemsForDevelopers || items;
   const developerCounts = useMemo(() => {
-    const counts = {};
-    for (const it of developerItems) counts[it.developer || 'Unknown'] = (counts[it.developer || 'Unknown'] || 0) + 1;
+    const sets = {};
+    for (const it of developerItems) (sets[it.developer || 'Unknown'] = sets[it.developer || 'Unknown'] || new Set()).add(keyOf(it));
+    const counts = Object.fromEntries(Object.entries(sets).map(([d, set]) => [d, set.size]));
     const sortKind = developerSort || 'count';
     const arr = Object.entries(counts);
     if (sortKind === 'alpha') {
@@ -306,7 +319,7 @@ export default function Sidebar({
       arr.sort((a, b) => b[1] - a[1] || naturalCompare(a[0], b[0]));
     }
     return { entries: arr, sortKind };
-  }, [developerItems, developerSort]);
+  }, [developerItems, developerSort, keyOf]);
 
   function toggleSection(name) {
     setOpenSections((prev) => ({ ...prev, [name]: !prev[name] }));
@@ -317,17 +330,17 @@ export default function Sidebar({
   // how many would land in each compat bucket given their other filters.
   const compatItems = itemsForCompat || items;
   const compatCounts = useMemo(() => {
-    const c = { all: compatItems.length, ok: 0, incompatible: 0, rosetta: 0, 'rosetta-dupe': 0, unknown: 0 };
+    // A plugin counts in every bucket one of its formats is in (an Intel-only
+    // VST2 beside a native VST3 is both a leftover and native).
+    const sets = { all: new Set(), ok: new Set(), incompatible: new Set(), rosetta: new Set(), 'rosetta-dupe': new Set(), unknown: new Set() };
     for (const it of compatItems) {
+      const k = keyOf(it);
+      sets.all.add(k);
       const s = it.osCompat && it.osCompat.status;
-      if (s === 'ok') c.ok++;
-      else if (s === 'incompatible') c.incompatible++;
-      else if (s === 'rosetta') c.rosetta++;
-      else if (s === 'rosetta-dupe') c['rosetta-dupe']++;
-      else c.unknown++;
+      (sets[s] && s !== 'all' ? sets[s] : sets.unknown).add(k);
     }
-    return c;
-  }, [compatItems]);
+    return Object.fromEntries(Object.entries(sets).map(([b, set]) => [b, set.size]));
+  }, [compatItems, keyOf]);
 
   // Cleanup bucket counts, computed LIVE from the items actually in view
   // (which already exclude hidden plugins and honor "Not the same plugin"
@@ -335,20 +348,22 @@ export default function Sidebar({
   // hiding every superseded copy left the "Old versions" count stuck at
   // its scan value while the grid showed nothing.
   const cleanupLive = useMemo(() => {
-    let duplicateCount = 0, supersededCount = 0, duplicateBytes = 0, supersededBytes = 0;
+    // Counts are plugins (formats combined) or files; sizes are always the
+    // files' real bytes, since that's what deleting them frees.
+    const dup = new Set(), sup = new Set(), left = new Set();
+    let duplicateBytes = 0, supersededBytes = 0, leftoverBytes = 0;
     for (const it of items) {
       const s = it.duplicate && it.duplicate.status;
-      if (s === 'duplicate') { duplicateCount++; duplicateBytes += it.sizeBytes || 0; }
-      else if (s === 'superseded') { supersededCount++; supersededBytes += it.sizeBytes || 0; }
+      if (s === 'duplicate') { dup.add(keyOf(it)); duplicateBytes += it.sizeBytes || 0; }
+      else if (s === 'superseded') { sup.add(keyOf(it)); supersededBytes += it.sizeBytes || 0; }
+      if (formatLeftoverIds && formatLeftoverIds.has(it.id)) { left.add(keyOf(it)); leftoverBytes += it.sizeBytes || 0; }
     }
-    let leftoverCount = 0, leftoverBytes = 0;
-    if (formatLeftoverIds && formatLeftoverIds.size) {
-      for (const it of items) {
-        if (formatLeftoverIds.has(it.id)) { leftoverCount++; leftoverBytes += it.sizeBytes || 0; }
-      }
-    }
-    return { duplicateCount, supersededCount, duplicateBytes, supersededBytes, leftoverCount, leftoverBytes };
-  }, [items, formatLeftoverIds]);
+    return {
+      duplicateCount: dup.size, supersededCount: sup.size, leftoverCount: left.size,
+      duplicateBytes, supersededBytes, leftoverBytes,
+      allCount: new Set(items.map(keyOf)).size,
+    };
+  }, [items, formatLeftoverIds, keyOf]);
 
   // Build a list of active filter chips for the top of the sidebar.
   // Each entry knows how to clear itself, so users can see at a glance
@@ -490,9 +505,16 @@ export default function Sidebar({
             const match = projectMatch || { usedItemIds: new Set(), mostUsed: [], unmatchedReferences: [] };
             const projects = (lib && lib.projects) || [];
             const folders = (lib && lib.folders) || [];
-            const usedCount = match.usedItemIds ? match.usedItemIds.size : 0;
-            const totalItems = items ? items.length : 0;
-            const unusedCount = Math.max(0, totalItems - usedCount);
+            // A plugin is "used" when any of its formats appears in a project.
+            const used = new Set();
+            const all = new Set();
+            for (const it of (items || [])) {
+              const k = keyOf(it);
+              all.add(k);
+              if (match.usedItemIds && match.usedItemIds.has(it.id)) used.add(k);
+            }
+            const usedCount = used.size;
+            const unusedCount = Math.max(0, all.size - usedCount);
             const unmatchedCount = (match.unmatchedReferences || []).length;
             const isActive = (f) => projectFilter && projectFilter.kind === f.kind &&
               (f.kind !== 'project' || projectFilter.projectId === f.projectId);
@@ -672,7 +694,7 @@ export default function Sidebar({
               ? cleanupLive.supersededCount
               : opt.value === 'format-leftover'
                 ? cleanupLive.leftoverCount
-                : items.length;
+                : cleanupLive.allCount;
           const sizeHint = opt.value === 'duplicate'
             ? cleanupLive.duplicateBytes
             : opt.value === 'superseded'
@@ -747,7 +769,7 @@ export default function Sidebar({
           onClick={() => onSelectCategory(null)}
         >
           <span className="row-label">All categories</span>
-          <span className="row-count">{items.length}</span>
+          <span className="row-count">{allCount}</span>
         </button>
 
         {categoryTree.entries.map(([cat, data]) => {
