@@ -197,7 +197,9 @@
     "acon as": "Acon Digital",
     "josephlyncheski": "Joseph Lyncheski",
     "- minimal audio": "Minimal Audio",
-    "gforcesoftware": "GForce"
+    "gforcesoftware": "GForce",
+    "Revealsound": "Reveal Sound",
+    "Serato": "Serato Audio Research"
   },
   "developerByName": {
     "_comment": "Force a plugin to a specific developer based on its name. Higher-priority than identifier-based attribution — useful when a plugin is distributed under one vendor's bundle ID but actually belongs to a different vendor (e.g. Splice plugins with Brainworx bundle IDs).",
@@ -9848,11 +9850,17 @@
         },
         "Auto-Align 2": {
           "category": "Effect",
-          "subcategory": "Utility"
+          "subcategory": "Utility",
+          "updateUrl": "https://soundradix.com/downloads",
+          "versionRegex": "Auto-Align\\s*\\S?\\s*2\\s+Mac\\s+v(\\d+\\.\\d+\\.\\d+)",
+          "downloadUrl": "https://soundradix.com/downloads"
         },
         "AutoAlign2": {
           "category": "Effect",
-          "subcategory": "Utility"
+          "subcategory": "Utility",
+          "updateUrl": "https://soundradix.com/downloads",
+          "versionRegex": "Auto-Align\\s*\\S?\\s*2\\s+Mac\\s+v(\\d+\\.\\d+\\.\\d+)",
+          "downloadUrl": "https://soundradix.com/downloads"
         },
         "Pi": {
           "category": "Effect",
@@ -10320,9 +10328,22 @@
       }
     },
     "Serato Audio Research": {
-      "identifierPrefix": [],
+      "identifierPrefix": [
+        "com.Serato.cuddlefish",
+        "com.serato.sample"
+      ],
       "productMatchers": {
         "Serato Sample": {
+          "category": "Instrument",
+          "subcategory": "Sampler",
+          "updateUrl": "https://serato.com/sample/downloads",
+          "versionRegex": "What.s New in Sample\\s+(\\d+\\.\\d+\\.\\d+)",
+          "downloadUrl": "https://serato.com/sample/downloads"
+        },
+        "Sample": {
+          "updateUrl": "https://serato.com/sample/downloads",
+          "versionRegex": "What.s New in Sample\\s+(\\d+\\.\\d+\\.\\d+)",
+          "downloadUrl": "https://serato.com/sample/downloads",
           "category": "Instrument",
           "subcategory": "Sampler"
         }
@@ -10682,6 +10703,28 @@
           "versionRegex": "\"version\"\\s*:\\s*\"([^\",]+)",
           "downloadUrl": "https://www.whatsapp.com/download",
           "category": "Application"
+        }
+      }
+    },
+    "Reveal Sound": {
+      "homepage": "https://www.reveal-sound.com",
+      "identifierPrefix": [
+        "com.revealsound."
+      ],
+      "productMatchers": {
+        "Spire": {
+          "updateUrl": "https://www.reveal-sound.com/",
+          "versionRegex": "Spire\\s+v(\\d+\\.\\d+\\.\\d+)",
+          "downloadUrl": "https://www.reveal-sound.com/",
+          "category": "Instrument",
+          "subcategory": "Synth"
+        },
+        "Spire-1.5": {
+          "updateUrl": "https://www.reveal-sound.com/",
+          "versionRegex": "Spire\\s+v(\\d+\\.\\d+\\.\\d+)",
+          "downloadUrl": "https://www.reveal-sound.com/",
+          "category": "Instrument",
+          "subcategory": "Synth"
         }
       }
     }
