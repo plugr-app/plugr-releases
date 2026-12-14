@@ -1347,6 +1347,55 @@ export default function App() {
     return total > cap ? { cap, total } : null;
   }, [entitlements, displayedItems]);
 
+  // Every update check goes through here, so the trial limit and the
+  // post-trial lock hold for all of them, not just the main button: a
+  // rescan, a newly saved source or a bulk edit used to check anything.
+  // Plugins already checked can always be re-checked (that's how a trial
+  // user sees an update they just installed); a NEW plugin only gets a
+  // check while fewer than `cap` plugins have one.
+  const checkGateRef = useRef({});
+  checkGateRef.current = { entitlements, updates, displayedItems };
+  const checkUpdatesGated = useCallback(async (items, { quiet = false } = {}) => {
+    const { entitlements: ent, updates: upd, displayedItems: all } = checkGateRef.current;
+    const features = ent && ent.features;
+    if (features && features.updateChecks === false) {
+      if (!quiet) pushToast({
+        kind: 'warning', title: 'Subscribe to check for updates',
+        message: 'Update checks are part of paid Plugr.', durationMs: 8000,
+        action: { label: 'Upgrade', onClick: () => setBuyDialogOpen(true) },
+      });
+      return { ok: true, data: { results: [], checkedAt: null } };
+    }
+    const cap = features ? features.trialUpdateChecksCap : null;
+    let list = items || [];
+    if (typeof cap === 'number' && cap > 0) {
+      const byId = new Map((all || []).map((it) => [it.id, it]));
+      const checked = new Set();
+      for (const id of Object.keys(upd || {})) { const it = byId.get(id); if (it) checked.add(groupKeyOf(it)); }
+      const allowed = new Set(checked);
+      const kept = [];
+      let blocked = 0;
+      for (const it of list) {
+        const k = groupKeyOf(it);
+        if (!allowed.has(k) && allowed.size < cap) allowed.add(k);
+        if (allowed.has(k)) kept.push(it); else blocked++;
+      }
+      if (blocked > 0 && !quiet) {
+        const blockedNames = new Set(list.filter((it) => !allowed.has(groupKeyOf(it))).map(groupKeyOf));
+        pushToast({
+          kind: 'info',
+          title: `The trial checks ${cap} plugins`,
+          message: `${blockedNames.size === 1 ? 'This plugin is' : `${blockedNames.size} of these plugins are`} past the trial's limit. Subscribe to check your whole library.`,
+          durationMs: 8000,
+          action: { label: 'Upgrade', onClick: () => setBuyDialogOpen(true) },
+        });
+      }
+      list = kept;
+    }
+    if (list.length === 0) return { ok: true, data: { results: [], checkedAt: null } };
+    return api.checkUpdates(list);
+  }, [pushToast]);
+
   // Per-item summary: itemId → { projectCount, instanceCount, projects:[{id,name,…}] }.
   // Used by the 'Used in N projects' badge popover.
   const perItemProjectSummary = useMemo(() => {
@@ -1843,7 +1892,7 @@ export default function App() {
 
     (async () => {
       try {
-        const res = await api.checkUpdates(cappedStragglers);
+        const res = await checkUpdatesGated(cappedStragglers, { quiet: true });
         if (res && res.ok && res.data && Array.isArray(res.data.results)) {
           setUpdates((prev) => {
             const next = { ...prev };
@@ -2029,7 +2078,7 @@ export default function App() {
 
       setChecking(true);
       try {
-        const upd = await api.checkUpdates(itemsForCheck);
+        const upd = await checkUpdatesGated(itemsForCheck);
         if (!upd.ok) throw new Error(upd.error || 'Update check failed');
         const map = { ...updates };
         for (const r of upd.data.results || []) map[r.id] = r;
@@ -2088,12 +2137,20 @@ export default function App() {
     let itemsForCheck = displayedItems;
     if (typeof trialCap === 'number' && trialCap > 0) {
       const { keys, total } = pickTrialSample(displayedItems, trialCap, usedGroupKeys);
-      if (total > trialCap) itemsForCheck = displayedItems.filter((it) => keys.has(groupKeyOf(it)));
+      if (total > trialCap) {
+        // Plugins already checked keep their place (re-checking is always
+        // allowed); the sample fills whatever room is left.
+        const checked = new Set(displayedItems.filter((it) => updates[it.id]).map(groupKeyOf));
+        itemsForCheck = [
+          ...displayedItems.filter((it) => checked.has(groupKeyOf(it))),
+          ...displayedItems.filter((it) => !checked.has(groupKeyOf(it)) && keys.has(groupKeyOf(it))),
+        ];
+      }
     }
     setChecking(true);
     setProgress({ phase: 'updates', current: 0, total: itemsForCheck.length, message: 'Starting update check…' });
     try {
-      const res = await api.checkUpdates(itemsForCheck);
+      const res = await checkUpdatesGated(itemsForCheck, { quiet: true });
       if (!res.ok) throw new Error(res.error || 'Update check failed');
       const map = { ...updates };
       for (const r of res.data.results || []) map[r.id] = r;
@@ -2868,7 +2925,7 @@ export default function App() {
       const wanted = new Set(list);
       const itemsForCheck = ((nextLib && nextLib.items) || []).filter((it) => wanted.has(it.id));
       if (itemsForCheck.length > 0) {
-        const upd = await api.checkUpdates(itemsForCheck);
+        const upd = await checkUpdatesGated(itemsForCheck);
         if (upd && upd.ok && upd.data && Array.isArray(upd.data.results)) {
           setUpdates((prev) => {
             const next = { ...prev };
@@ -3344,7 +3401,7 @@ export default function App() {
 
     try {
       console.log('[onSavedRegistryAddition] auto-checking', itemsToCheck.length, 'items for plugin', discoverItem && discoverItem.name);
-      const res = await api.checkUpdates(itemsToCheck);
+      const res = await checkUpdatesGated(itemsToCheck);
       console.log('[onSavedRegistryAddition] check result:', res && res.ok, 'results:', res && res.data && res.data.results);
       if (res && res.ok && res.data && Array.isArray(res.data.results)) {
         // Merge new results into the updates state — don't replace
@@ -4306,7 +4363,7 @@ export default function App() {
         }));
         let checkResults = [];
         try {
-          const res = await api.checkUpdates(itemsForCheck);
+          const res = await checkUpdatesGated(itemsForCheck);
           if (res && res.ok && res.data && Array.isArray(res.data.results)) {
             checkResults = res.data.results;
             setUpdates((prev) => {
@@ -5498,7 +5555,7 @@ export default function App() {
               });
             if (itemsForCheck.length === 0) return;
             try {
-              const r = await api.checkUpdates(itemsForCheck);
+              const r = await checkUpdatesGated(itemsForCheck, { quiet: true });
               if (r && r.ok && r.data && Array.isArray(r.data.results)) {
                 setUpdates((prev) => {
                   const next = { ...prev };
