@@ -9785,8 +9785,9 @@
           "subcategory": "Dynamics"
         }
       },
-      "updateUrl": "https://mcdsp.com/downloads/plugin-downloads",
-      "downloadUrl": "https://mcdsp.com/downloads/plugin-downloads"
+      "updateUrl": "https://mcdsp.com/downloads/plugin-downloads/",
+      "downloadUrl": "https://mcdsp.com/downloads/plugin-downloads/",
+      "versionRegex": "McDSP_NV_Install_(\\d+)_(\\d+)_(\\d+)_MAC"
     },
     "Mixed In Key": {
       "identifierPrefix": [
