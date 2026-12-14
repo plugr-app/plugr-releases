@@ -6583,7 +6583,6 @@
         "com.waprod.",
         "com.wa.",
         "com.w.",
-        "com.wavesequencer.",
         "com.warnerwebdevelopmentllc."
       ],
       "productMatchers": {
@@ -7132,17 +7131,29 @@
           "versionRegex": "(?:\\bv\\s?(\\d+\\.\\d+\\.\\d+)(?:_b\\d+)?\\s*-\\s*Update|New Features in version\\s*(\\d+\\.\\d+\\.\\d+))",
           "versionPick": "max"
         },
-        "Hyperion": {
-          "updateUrl": "https://www.waproduction.com/plugins/view/hyperion",
-          "downloadUrl": "https://www.waproduction.com/plugins/view/hyperion"
-        },
-        "Theia": {
-          "updateUrl": "https://www.waproduction.com/plugins/view/theia",
-          "downloadUrl": "https://www.waproduction.com/plugins/view/theia"
-        },
         "SessionDock": {
           "updateUrl": "https://www.waproduction.com/plugins/view/sessiondock",
           "downloadUrl": "https://www.waproduction.com/plugins/view/sessiondock"
+        }
+      }
+    },
+    "wavesequencer": {
+      "homepage": "https://www.wavesequencer.com",
+      "identifierPrefix": [
+        "com.wavesequencer."
+      ],
+      "productMatchers": {
+        "Hyperion": {
+          "category": "Instrument",
+          "subcategory": "Synth",
+          "updateUrl": "https://www.wavesequencer.com/hyperion-synth",
+          "downloadUrl": "https://www.wavesequencer.com/hyperion-synth"
+        },
+        "Theia": {
+          "category": "Instrument",
+          "subcategory": "Synth",
+          "updateUrl": "https://www.wavesequencer.com/theia-synth",
+          "downloadUrl": "https://www.wavesequencer.com/theia-synth"
         }
       }
     },
@@ -10568,7 +10579,7 @@
       "Logi Options+ Driver Installer",
       "AcousticaARA",
       "Synthesizer V Studio 2 ARA Plugin",
-        "Remove Soundtoys"
+      "Remove Soundtoys"
     ],
     "namePatterns": [
       "^uninstall\\b",
