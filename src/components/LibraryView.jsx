@@ -13,13 +13,15 @@ import { formatBytes, displaySubcategory, displayCategory, shortVersion } from '
 // floor — drag can't go below them, and stale cached widths from earlier
 // builds are clamped up.
 const COLUMNS = [
-  { key: 'name',      label: 'Plugin',    cls: 'col-name',      min: 220, default: 380 },
-  { key: 'developer', label: 'Developer', cls: 'col-developer', min: 170, default: 220 },
-  { key: 'category',  label: 'Category',  cls: 'col-category',  min: 150, default: 180 },
-  { key: 'format',    label: 'Format',    cls: 'col-format',    min: 120, default: 130 },
-  { key: 'version',   label: 'Version',   cls: 'col-version',   min: 130, default: 140 },
-  { key: 'size',      label: 'Size',      cls: 'col-size',      min: 110, default: 120 },
+  // Status sits next to the name: at the default window size the last
+  // column falls off-screen, and update status is what you scan for.
+  { key: 'name',      label: 'Plugin',    cls: 'col-name',      min: 220, default: 320 },
   { key: 'status',    label: 'Status',    cls: 'col-update',    min: 160, default: 180 },
+  { key: 'version',   label: 'Version',   cls: 'col-version',   min: 110, default: 120 },
+  { key: 'developer', label: 'Developer', cls: 'col-developer', min: 150, default: 190 },
+  { key: 'category',  label: 'Category',  cls: 'col-category',  min: 130, default: 160 },
+  { key: 'format',    label: 'Format',    cls: 'col-format',    min: 100, default: 110 },
+  { key: 'size',      label: 'Size',      cls: 'col-size',      min: 90,  default: 100 },
 ];
 
 function SortIcon({ dir }) {
@@ -267,12 +269,12 @@ function LibraryView({
                   </span>
                 )}
               </span>
+              <span className="col-update"><UpdateBadge item={it} update={u} compact /></span>
+              <span className="col-version" title={it.version || undefined}>{it.version ? shortVersion(it.version) : '—'}</span>
               <span className="col-developer">{it.developer}</span>
               <span className="col-category">{displaySubcategory(it) || it.category}</span>
               <span className="col-format"><FormatTag item={it} variant="pill" /></span>
-              <span className="col-version" title={it.version || undefined}>{it.version ? shortVersion(it.version) : '—'}</span>
               <span className="col-size">{formatBytes(it.sizeBytes)}</span>
-              <span className="col-update"><UpdateBadge item={it} update={u} compact /></span>
             </button>
           );
         })}
