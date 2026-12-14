@@ -6611,8 +6611,6 @@
           "category": "Effect",
           "subcategory": "Utility",
           "updateUrl": "https://www.kvraudio.com/product/life-by-xln-audio",
-          "versionRegex": "id=\"verosx\">\\s*v?([0-9][0-9A-Za-z.\\-]*)",
-          "render": true,
           "downloadUrl": "https://www.kvraudio.com/product/life-by-xln-audio"
         },
         "Life": {
