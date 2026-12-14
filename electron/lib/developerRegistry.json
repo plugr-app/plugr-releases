@@ -5182,7 +5182,10 @@
           "subcategory": "Pitch",
           "updateUrl": "https://polyversemusic.com/update",
           "versionRegex": "Manipulator\\s+v(\\d+\\.\\d+(?:\\.\\d+)?)",
-          "downloadUrl": "https://polyversemusic.com/update"
+          "downloadUrl": "https://polyversemusic.com/update",
+          "versionReportsAs": {
+            "1.4.9": "1.4.8"
+          }
         },
         "Filtron": {
           "category": "Effect",
@@ -5196,7 +5199,10 @@
           "subcategory": "Creative",
           "updateUrl": "https://polyversemusic.com/update",
           "versionRegex": "I Wish\\s+v(\\d+\\.\\d+(?:\\.\\d+)?)",
-          "downloadUrl": "https://polyversemusic.com/update"
+          "downloadUrl": "https://polyversemusic.com/update",
+          "versionReportsAs": {
+            "1.2.12": "1.2.11"
+          }
         },
         "Wider": {
           "category": "Effect",
