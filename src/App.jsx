@@ -3703,6 +3703,16 @@ export default function App() {
         if (selectedIds.size) { setSelectedIds(new Set()); setLastSelectedId(null); }
         return;
       }
+      // F stars or unstars the selection, so favourites don't need the
+      // mouse (the star inside each row isn't reachable by Tab).
+      if ((e.key === 'f' || e.key === 'F') && selectedIds.size) {
+        e.preventDefault();
+        const ids = expandGroupIds(selectedIds);
+        const sel = filteredItems.filter((it) => ids.has(it.id));
+        const make = !sel.every((it) => it.favorite);
+        sel.forEach((it) => setItemOverride(it.id, { favorite: make }));
+        return;
+      }
       const isVert = e.key === 'ArrowDown' || e.key === 'ArrowUp';
       const isHorz = view === 'grid' && (e.key === 'ArrowLeft' || e.key === 'ArrowRight');
       if (!isVert && !isHorz) return;
@@ -3735,7 +3745,7 @@ export default function App() {
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [appView, view, listItems, lastSelectedId, selectedIds]);
+  }, [appView, view, listItems, lastSelectedId, selectedIds, expandGroupIds, filteredItems, setItemOverride]);
 
   // Right-click handler for any card/row in the library. Builds either a
   // SINGLE-ITEM or MULTI-SELECT menu based on whether the right-clicked
