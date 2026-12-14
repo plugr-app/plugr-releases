@@ -4395,6 +4395,14 @@
         "legacyNames": [
           "Spitfire Audio App"
         ]
+      },
+      "productMatchers": {
+        "Spitfire Audio": {
+          "updateUrl": "https://formulae.brew.sh/api/cask/spitfire-audio.json",
+          "versionRegex": "\"version\"\\s*:\\s*\"([^\",]+)",
+          "downloadUrl": "https://www.spitfireaudio.com/info/library-manager/",
+          "category": "Application"
+        }
       }
     },
     "Universal Audio": {
@@ -5469,8 +5477,10 @@
           "versionRegex": "Vocal\\s+De-Esser\\s*v?(\\d+\\.\\d+(?:\\.\\d+)?(?:[._\\-][a-z]?\\d+|[a-z]\\d+)?)"
         },
         "Auto-Tune Central": {
-          "updateUrl": "https://help.antarestech.com/hc/en-us/sections/47811896963476-Release-Notes",
-          "downloadUrl": "https://help.antarestech.com/hc/en-us/sections/47811896963476-Release-Notes"
+          "updateUrl": "https://formulae.brew.sh/api/cask/auto-tune-central.json",
+          "downloadUrl": "https://www.antarestech.com/software-download",
+          "versionRegex": "\"version\"\\s*:\\s*\"([^\",]+)",
+          "category": "Application"
         },
         "Vocal Prep": {
           "updateUrl": "https://help.antarestech.com/hc/en-us/articles/47968175080724-Vocal-Prep-Release-Notes",
@@ -9163,7 +9173,8 @@
       "identifierPrefix": [
         "com.focusrite.",
         "com.focusritenovation.",
-        "uk.co.focusrite."
+        "uk.co.focusrite.",
+        "com.novationmusic.circuitcomponents"
       ],
       "productMatchers": {
         "Balancer": {
@@ -9187,8 +9198,10 @@
           "downloadUrl": "https://downloads.focusrite.com/"
         },
         "Components": {
-          "updateUrl": "https://components.novationmusic.com/",
-          "downloadUrl": "https://components.novationmusic.com/"
+          "updateUrl": "https://formulae.brew.sh/api/cask/novation-components.json",
+          "downloadUrl": "https://components.novationmusic.com/",
+          "versionRegex": "\"version\"\\s*:\\s*\"([^\",]+)",
+          "category": "Application"
         }
       }
     },
@@ -9767,6 +9780,12 @@
         "Platinum Notes 4": {
           "updateUrl": "https://mixedinkey.com/platinum-notes-10",
           "versionRegex": "Platinum[\\s\\-_:.]*Notes[\\s\\-_:.]*10[\\s\\S]{0,120}?(?<![$€£¥])\\bv?(\\d+\\.\\d+(?:\\.\\d+)?(?:[._\\-][a-z]?\\d+|[a-z]\\d+)?)"
+        },
+        "Platinum Notes 10": {
+          "updateUrl": "https://formulae.brew.sh/api/cask/platinum-notes.json",
+          "versionRegex": "\"version\"\\s*:\\s*\"([^\",]+)",
+          "downloadUrl": "https://mixedinkey.com/platinum-notes/",
+          "category": "Application"
         }
       }
     },
@@ -10037,7 +10056,9 @@
       }
     },
     "Microsoft": {
-      "identifierPrefix": [],
+      "identifierPrefix": [
+        "com.microsoft.edgemac"
+      ],
       "productMatchers": {
         "Microsoft Excel": {
           "updateUrl": "https://learn.microsoft.com/en-us/officeupdates/release-notes-office-for-mac",
@@ -10058,6 +10079,12 @@
         "OneDrive": {
           "updateUrl": "https://learn.microsoft.com/en-us/officeupdates/release-notes-office-for-mac",
           "downloadUrl": "https://learn.microsoft.com/en-us/officeupdates/release-notes-office-for-mac"
+        },
+        "Edge": {
+          "updateUrl": "https://formulae.brew.sh/api/cask/microsoft-edge.json",
+          "versionRegex": "\"version\"\\s*:\\s*\"([^\",]+)",
+          "downloadUrl": "https://www.microsoft.com/edge",
+          "category": "Application"
         }
       }
     },
@@ -10391,8 +10418,17 @@
           "updateUrl": "https://theunarchiver.com/",
           "versionRegex": "Latest\\s+version:\\s*v?(\\d+\\.\\d+(?:\\.\\d+)?)",
           "downloadUrl": "https://theunarchiver.com/"
+        },
+        "Setapp": {
+          "updateUrl": "https://formulae.brew.sh/api/cask/setapp.json",
+          "versionRegex": "\"version\"\\s*:\\s*\"([^\",]+)",
+          "downloadUrl": "https://setapp.com/",
+          "category": "Application"
         }
-      }
+      },
+      "identifierPrefix": [
+        "com.setapp.DesktopClient"
+      ]
     },
     "Room EQ Wizard": {
       "homepage": "https://www.roomeqwizard.com",
@@ -10506,6 +10542,146 @@
         "NordVPN": {
           "updateUrl": "https://nordvpn.com/blog/nordvpn-mac-release-notes",
           "downloadUrl": "https://nordvpn.com/blog/nordvpn-mac-release-notes"
+        }
+      }
+    },
+    "Asana": {
+      "homepage": "https://asana.com/download",
+      "identifierPrefix": [
+        "com.electron.asana"
+      ],
+      "productMatchers": {
+        "Asana": {
+          "updateUrl": "https://formulae.brew.sh/api/cask/asana.json",
+          "versionRegex": "\"version\"\\s*:\\s*\"([^\",]+)",
+          "downloadUrl": "https://asana.com/download",
+          "category": "Application"
+        }
+      }
+    },
+    "ByteDance": {
+      "homepage": "https://www.capcut.com/tools/desktop-video-editor",
+      "identifierPrefix": [
+        "com.lemon.lvoverseas"
+      ],
+      "productMatchers": {
+        "CapCut": {
+          "updateUrl": "https://formulae.brew.sh/api/cask/capcut.json",
+          "versionRegex": "\"version\"\\s*:\\s*\"([^\",]+)",
+          "downloadUrl": "https://www.capcut.com/tools/desktop-video-editor",
+          "category": "Application"
+        }
+      }
+    },
+    "OpenAI": {
+      "homepage": "https://openai.com/chatgpt/download/",
+      "identifierPrefix": [
+        "com.openai.codex"
+      ],
+      "productMatchers": {
+        "ChatGPT": {
+          "updateUrl": "https://formulae.brew.sh/api/cask/chatgpt.json",
+          "versionRegex": "\"version\"\\s*:\\s*\"([^\",]+)",
+          "downloadUrl": "https://openai.com/chatgpt/download/",
+          "category": "Application"
+        }
+      }
+    },
+    "Anthropic PBC": {
+      "homepage": "https://claude.ai/download",
+      "identifierPrefix": [
+        "com.anthropic.claudefordesktop"
+      ],
+      "productMatchers": {
+        "Claude": {
+          "updateUrl": "https://formulae.brew.sh/api/cask/claude.json",
+          "versionRegex": "\"version\"\\s*:\\s*\"([^\",]+)",
+          "downloadUrl": "https://claude.ai/download",
+          "category": "Application"
+        }
+      }
+    },
+    "Discord": {
+      "homepage": "https://discord.com/download",
+      "identifierPrefix": [
+        "com.hnc.Discord"
+      ],
+      "productMatchers": {
+        "Discord": {
+          "updateUrl": "https://formulae.brew.sh/api/cask/discord.json",
+          "versionRegex": "\"version\"\\s*:\\s*\"([^\",]+)",
+          "downloadUrl": "https://discord.com/download",
+          "category": "Application"
+        }
+      }
+    },
+    "Dropbox": {
+      "homepage": "https://www.dropbox.com/install",
+      "identifierPrefix": [
+        "com.getdropbox.dropbox"
+      ],
+      "productMatchers": {
+        "Dropbox": {
+          "updateUrl": "https://formulae.brew.sh/api/cask/dropbox.json",
+          "versionRegex": "\"version\"\\s*:\\s*\"([^\",]+)",
+          "downloadUrl": "https://www.dropbox.com/install",
+          "category": "Application"
+        }
+      }
+    },
+    "Stairways Software": {
+      "homepage": "https://www.keyboardmaestro.com/main/",
+      "identifierPrefix": [
+        "com.stairways.keyboardmaestro"
+      ],
+      "productMatchers": {
+        "Keyboard Maestro": {
+          "updateUrl": "https://formulae.brew.sh/api/cask/keyboard-maestro.json",
+          "versionRegex": "\"version\"\\s*:\\s*\"([^\",]+)",
+          "downloadUrl": "https://www.keyboardmaestro.com/main/",
+          "category": "Application"
+        }
+      }
+    },
+    "Ledger": {
+      "homepage": "https://www.ledger.com/ledger-live",
+      "identifierPrefix": [
+        "com.ledger.live"
+      ],
+      "productMatchers": {
+        "Ledger Wallet": {
+          "updateUrl": "https://formulae.brew.sh/api/cask/ledger-wallet.json",
+          "versionRegex": "\"version\"\\s*:\\s*\"([^\",]+)",
+          "downloadUrl": "https://www.ledger.com/ledger-live",
+          "category": "Application"
+        }
+      }
+    },
+    "Spotify": {
+      "homepage": "https://www.spotify.com/download/mac/",
+      "identifierPrefix": [
+        "com.spotify.client"
+      ],
+      "productMatchers": {
+        "Spotify": {
+          "updateUrl": "https://formulae.brew.sh/api/cask/spotify.json",
+          "versionRegex": "\"version\"\\s*:\\s*\"([^\",]+)",
+          "downloadUrl": "https://www.spotify.com/download/mac/",
+          "category": "Application"
+        }
+      }
+    },
+    "WhatsApp": {
+      "homepage": "https://www.whatsapp.com/download",
+      "identifierPrefix": [
+        "net.whatsapp.WhatsApp"
+      ],
+      "productMatchers": {
+        "‎WhatsApp": {
+          "updateUrl": "https://formulae.brew.sh/api/cask/whatsapp.json",
+          "versionRegex": "\"version\"\\s*:\\s*\"([^\",]+)",
+          "downloadUrl": "https://www.whatsapp.com/download",
+          "category": "Application"
         }
       }
     }
