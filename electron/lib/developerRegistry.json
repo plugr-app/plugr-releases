@@ -690,8 +690,9 @@
         "Kontakt": {
           "category": "Instrument",
           "subcategory": "Sampler",
-          "updateUrl": "https://www.native-instruments.com/ni-tech-manuals/ksp-manual/en/version-history",
-          "versionRegex": "Kontakt\\s+(\\d+\\.\\d+(?:\\.\\d+)?)"
+          "updateUrl": "https://www.kvraudio.com/product/kontakt-by-native-instruments",
+          "versionRegex": "id=\"verosx\">\\s*v?([0-9][0-9A-Za-z.\\-]*)",
+          "render": true
         },
         "Massive": {
           "category": "Instrument",
@@ -846,8 +847,7 @@
           "subcategory": "Multi-Effect"
         },
         "Kontakt 7": {
-          "updateUrl": "https://www.native-instruments.com/ni-tech-manuals/ksp-manual/en/version-history",
-          "versionRegex": "History\\s+Kontakt\\s*v?(\\d+\\.\\d+(?:\\.\\d+)?(?:[._\\-][a-z]?\\d+|[a-z]\\d+)?)"
+          "updateUrl": "https://www.native-instruments.com/ni-tech-manuals/ksp-manual/en/version-history"
         },
         "Absynth 5 FX Surround": {
           "updateUrl": "https://community.native-instruments.com/discussion/49105/official-update-status-absynth-6-current-version-6-1",
