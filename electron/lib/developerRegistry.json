@@ -5448,7 +5448,7 @@
         },
         "Antares Central": {
           "updateUrl": "https://www.antarestech.com/software-download",
-          "versionRegex": "(?:version|release|released|build|rev|updated)\\s*[:#]?\\s*v?(\\d+\\.\\d+(?:\\.\\d+)?(?:[._\\-][a-z]?\\d+|[a-z]\\d+)?)"
+          "downloadUrl": "https://www.antarestech.com/software-download"
         },
         "Auto-Tune EFX+": {
           "updateUrl": "https://help.antarestech.com/hc/en-us/articles/41116824103700-Auto-Tune-EFX-10-Release-Notes",
@@ -6414,7 +6414,7 @@
           "category": "Effect",
           "subcategory": "Multi-Effect",
           "updateUrl": "https://support.korguser.net/hc/en-us/articles/4403877670681-MDE-X",
-          "versionRegex": "(?:version|release|released|build|rev|updated)\\s*[:#]?\\s*v?(\\d+\\.\\d+(?:\\.\\d+)?(?:[._\\-][a-z]?\\d+|[a-z]\\d+)?)"
+          "downloadUrl": "https://support.korguser.net/hc/en-us/articles/4403877670681-MDE-X"
         },
         "microKORG": {
           "updateUrl": "https://www.korg.com/microkorg",
@@ -6857,7 +6857,7 @@
         },
         "Instacomposer": {
           "updateUrl": "https://www.waproduction.com/plugins/view/instacomposer-3",
-          "versionRegex": "oved\\s+Analyzer\\s+v\\s*v?(\\d+\\.\\d+(?:\\.\\d+)?(?:[._\\-][a-z]?\\d+|[a-z]\\d+)?)"
+          "downloadUrl": "https://www.waproduction.com/plugins/view/instacomposer-3"
         },
         "ListenerLoopEngine": {
           "updateUrl": "https://www.waproduction.com/plugins/view/loop-engine-3",
@@ -7376,17 +7376,13 @@
           "category": "Effect",
           "subcategory": "Utility",
           "updateUrl": "https://a1audio.alexhilton.net/downloads",
-          "downloadUrl": "https://a1audio.alexhilton.net/downloads",
-          "versionRegex": "A1StereoControl[^\\n]{0,60}?v(\\d+\\.\\d+(?:\\.\\d+)?)",
-          "render": true
+          "downloadUrl": "https://a1audio.alexhilton.net/downloads"
         },
         "A1TriggerGate": {
           "category": "MIDI",
           "subcategory": "MIDI FX",
           "updateUrl": "https://a1audio.alexhilton.net/downloads",
-          "downloadUrl": "https://a1audio.alexhilton.net/downloads",
-          "versionRegex": "A1TriggerGate[^\\n]{0,60}?v(\\d+\\.\\d+(?:\\.\\d+)?)",
-          "render": true
+          "downloadUrl": "https://a1audio.alexhilton.net/downloads"
         }
       }
     },
@@ -9442,8 +9438,8 @@
           "versionRegex": "Cineware[\\s\\S]{0,120}?(?<![$€£¥])\\bv?(\\d+\\.\\d+(?:\\.\\d+)?(?:[._\\-][a-z]?\\d+|[a-z]\\d+)?)"
         },
         "Cinema 4D": {
-          "updateUrl": "https://www.maxon.net/products/cinema-4d",
-          "versionRegex": "Cinema[\\s\\-_:.]*4D[\\s\\S]{0,120}?(?<![$€£¥])\\bv?(\\d+\\.\\d+(?:\\.\\d+)?(?:[._\\-][a-z]?\\d+|[a-z]\\d+)?)"
+          "updateUrl": "https://www.maxon.net/en/cinema-4d",
+          "downloadUrl": "https://www.maxon.net/en/downloads"
         }
       }
     },
@@ -10689,7 +10685,7 @@
         "Meta": {
           "updateUrl": "https://www.nightbirdsevolve.com/meta/releasenotes/",
           "downloadUrl": "https://www.nightbirdsevolve.com/meta/releasenotes/",
-          "versionRegex": "Meta[\\s\\S]{0,60}?v?(\\d+\\.\\d+(?:\\.\\d+)?)"
+          "versionRegex": ">Meta v(\\d+\\.\\d+(?:\\.\\d+)?)<"
         }
       }
     },
@@ -10697,8 +10693,10 @@
       "homepage": "https://dreamtonics.com",
       "productMatchers": {
         "Synthesizer V Studio 2 Pro": {
-          "updateUrl": "https://dreamtonics.com",
-          "downloadUrl": "https://dreamtonics.com"
+          "updateUrl": "https://www.kvraudio.com/product/synthesizer-v-studio-by-dreamtonics",
+          "downloadUrl": "https://dreamtonics.com",
+          "versionRegex": "id=\"verosx\">\\s*v?([0-9][0-9A-Za-z.\\-]*)",
+          "render": true
         },
         "Synthesizer V Studio 2 Plugin": {
           "updateUrl": "https://www.kvraudio.com/product/synthesizer-v-studio-by-dreamtonics",
@@ -11023,6 +11021,36 @@
           "updateUrl": "https://formulae.brew.sh/api/cask/ilok-license-manager.json",
           "versionRegex": "\"version\"\\s*:\\s*\"([^\",]+)\"",
           "downloadUrl": "https://www.ilok.com/#!license-manager",
+          "updateMethod": "app"
+        }
+      }
+    },
+    "Raycast Technologies": {
+      "homepage": "https://www.raycast.com",
+      "identifierPrefix": [
+        "com.raycast."
+      ],
+      "productMatchers": {
+        "Raycast": {
+          "category": "Application",
+          "updateUrl": "https://formulae.brew.sh/api/cask/raycast.json",
+          "versionRegex": "\"version\"\\s*:\\s*\"([^\",]+)",
+          "downloadUrl": "https://www.raycast.com/changelog",
+          "updateMethod": "app"
+        }
+      }
+    },
+    "MTW": {
+      "homepage": "https://cleanshot.com",
+      "identifierPrefix": [
+        "com.getcleanshot."
+      ],
+      "productMatchers": {
+        "CleanShot X": {
+          "category": "Application",
+          "updateUrl": "https://getcleanshot.com/changelog",
+          "versionRegex": "class=\"number\"[^>]*>(\\d+\\.\\d+(?:\\.\\d+)?)<",
+          "downloadUrl": "https://cleanshot.com",
           "updateMethod": "app"
         }
       }
