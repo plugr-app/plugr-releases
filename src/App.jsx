@@ -327,7 +327,10 @@ function updateBucketOf(item, u) {
   if (!status) return 'nosource';
   if (status === 'not-applicable') return null;
   if (status === 'outdated') {
-    return isUpdateMuted(item, u) ? 'ignored' : 'outdated';
+    if (isUpdateMuted(item, u)) return 'ignored';
+    // A whole new major is usually a paid upgrade: kept apart so the
+    // number you act on day to day is the updates you can just install.
+    return isMajorUpgrade(item, u) ? 'major' : 'outdated';
   }
   if (status === 'current' || status === 'ahead') return 'current';
   if (status === 'parse-failed' || status === 'error') return 'failed';
@@ -4203,7 +4206,7 @@ export default function App() {
     // in each update bucket given their other active filters.
     const c = {
       all: itemsForUpdateSidebar.length,
-      outdated: 0, current: 0, ignored: 0, manual: 0, nosource: 0, failed: 0,
+      outdated: 0, major: 0, current: 0, ignored: 0, manual: 0, nosource: 0, failed: 0,
     };
     for (const it of itemsForUpdateSidebar) {
       const b = updateBucketOf(it, effectiveUpdates[it.id]);
@@ -4218,7 +4221,7 @@ export default function App() {
   // Plugr had no idea about a quarter of the library when in fact it had a
   // page for all but ~200 of them.
   const updateCoverage = useMemo(() => {
-    const auto = updateStatusCounts.outdated + updateStatusCounts.current + updateStatusCounts.ignored;
+    const auto = updateStatusCounts.outdated + updateStatusCounts.major + updateStatusCounts.current + updateStatusCounts.ignored;
     const total = updateStatusCounts.all;
     return { auto, total, pct: total ? Math.round((auto / total) * 100) : 0 };
   }, [updateStatusCounts]);
@@ -4720,6 +4723,7 @@ export default function App() {
         view={view}
         onViewChange={applyView}
         outdatedCount={updateStatusCounts.outdated}
+        majorCount={updateStatusCounts.major}
         coverage={updateCoverage}
         totalCount={visibleLibraryCount}
         scannedAt={library.scannedAt}

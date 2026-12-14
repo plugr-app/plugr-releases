@@ -21,7 +21,12 @@ const UPDATE_OPTIONS = [
   {
     value: 'outdated',
     label: 'Updates available',
-    hint: 'A newer version is published than the one you have installed. A “Major upgrade” chip means the jump is to a new major version, which is usually a paid upgrade rather than a free patch.',
+    hint: 'A newer version of the one you own is published — usually a free update you can install now.',
+  },
+  {
+    value: 'major',
+    label: 'Major upgrades',
+    hint: 'A whole new major version is out (RX 11 → RX 12). That is usually a paid upgrade rather than a free patch, so these are kept apart from the updates you can just install.',
   },
   {
     value: 'current',

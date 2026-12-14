@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { naturalCompare } from '../util/format.js';
+import { naturalCompare, isMajorUpgrade, isUpdateMuted } from '../util/format.js';
 
 // "Companion Apps" tab — visual card grid of every companion installer
 // detected across the user's library (Native Access, Waves Central,
@@ -58,6 +58,7 @@ export default function CompanionAppsView({ items, updates, onOpenCompanionApp, 
           appRef: c,
           pluginCount: 0,
           updateCount: 0,
+          majorCount: 0,
           developers: new Set(),
           ids: [],
         });
@@ -78,7 +79,13 @@ export default function CompanionAppsView({ items, updates, onOpenCompanionApp, 
       }
       // Count plugins managed by this app that have an outdated update.
       const u = updates && updates[it.id];
-      if (u && u.status === 'outdated') entry.updateCount += 1;
+      // Muted ones don't count, and a whole new major (usually paid) is
+      // counted apart: opening Native Access won't hand you 141 paid
+      // iZotope upgrades, so they mustn't inflate its update badge.
+      if (u && u.status === 'outdated' && !isUpdateMuted(it, u)) {
+        if (isMajorUpgrade(it, u)) entry.majorCount += 1;
+        else entry.updateCount += 1;
+      }
     }
     const arr = [...byKey.values()];
     for (const e of arr) {
@@ -255,6 +262,11 @@ function CompanionCard({ app, onOpen, onRescan }) {
         <div style={updateBadgeStyle} title={`${app.updateCount} plugin${app.updateCount === 1 ? '' : 's'} have an update available`}>
           <span style={updateBadgeDotStyle} aria-hidden="true" />
           {app.updateCount} update{app.updateCount === 1 ? '' : 's'}
+        </div>
+      )}
+      {app.majorCount > 0 && (
+        <div style={{ fontSize: 11, color: 'var(--muted)', marginTop: 4 }} title={`${app.majorCount} plugin${app.majorCount === 1 ? ' has' : 's have'} a new major version out, which is usually a paid upgrade`}>
+          {app.majorCount} major upgrade{app.majorCount === 1 ? '' : 's'}
         </div>
       )}
       {visibleDevs.length > 0 && (

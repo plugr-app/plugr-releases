@@ -14,7 +14,7 @@ export default function Toolbar({
   search, onSearchChange, searchRef,
   sortBy, onSortChange,
   view, onViewChange,
-  outdatedCount, totalCount, coverage,
+  outdatedCount, majorCount, totalCount, coverage,
   scannedAt, updatesCheckedAt, totalBytes,
   progress,
   onBrandClick,
@@ -26,7 +26,7 @@ export default function Toolbar({
   const subBits = [];
   if (totalCount > 0) subBits.push(`${totalCount.toLocaleString()} plugins and apps`);
   if (totalBytes) subBits.push(formatBytes(totalBytes));
-  if (outdatedCount > 0) subBits.push(`${outdatedCount} updates`);
+  if (outdatedCount > 0) subBits.push(`${outdatedCount} update${outdatedCount === 1 ? '' : 's'}`);
   // Coverage, stated positively. The sidebar used to show a single
   // "Unknown" row in the four figures, which read as "Plugr has no idea
   // about a quarter of your library" when in fact it had a page for all
