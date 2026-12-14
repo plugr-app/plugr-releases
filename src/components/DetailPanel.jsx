@@ -95,6 +95,9 @@ export default function DetailPanel({
   // behaving exactly as before while supporting release-notes-here /
   // download-there sources.
   const ctaUrl = reg.downloadUrl || reg.updateUrl;
+  const updateIsPending = !!(update && update.status === 'outdated' && !reg.companionApp && !formatLagAcknowledged && !updateDismissed && !isIgnored);
+  const updateWaitingInPlugin = updateIsPending && reg.updateMethod === 'in-plugin' && item.format !== 'App';
+  const updateWaitingInApp = updateIsPending && item.format === 'App' && (reg.updateMethod === 'app' || !!item.sparkleFeedUrl);
   const hasSeparateDownload = !!(reg.downloadUrl && reg.downloadUrl !== reg.updateUrl);
   const hasSparkle = !!item.sparkleFeedUrl;
   const updateIsWorking = !!(update && (
@@ -770,10 +773,28 @@ export default function DetailPanel({
           <button className="btn" onClick={() => onOpenHomepage(reg.downloadsUrl)}>Downloads</button>
         )}
 
+        {/* Some updates don't come from a download at all: the plug-in offers
+         * it when opened in a DAW, or the app updates itself on launch. Say
+         * so (and for apps, open it) instead of sending people to a web page. */}
+        {updateWaitingInPlugin && (
+          <div className="muted" style={{ fontSize: 12, marginTop: 6 }}>
+            v{update.latestVersion} is out. Open {item.name} in your DAW — it offers the update itself.
+          </div>
+        )}
+        {updateWaitingInApp && (
+          <button
+            className="btn primary update-cta"
+            onClick={() => onOpenCompanionApp && onOpenCompanionApp({ bundleId: item.identifier, path: item.path, name: item.name })}
+            title="This app updates itself when it starts"
+          >
+            Open {item.name} to update
+          </button>
+        )}
+
         {/* If there's no companion app and we have a direct update URL, that
          * becomes the primary update CTA when an update is available. */}
         {hasUpdateSource && reg.updateUrl && (
-          update && update.status === 'outdated' && !reg.companionApp && !formatLagAcknowledged && !updateDismissed && !isIgnored ? (
+          update && update.status === 'outdated' && !reg.companionApp && !formatLagAcknowledged && !updateDismissed && !isIgnored && !updateWaitingInPlugin && !updateWaitingInApp ? (
             <button className="btn primary update-cta" onClick={() => onOpenHomepage(ctaUrl)}>
               Update available — Get v{update.latestVersion}
             </button>

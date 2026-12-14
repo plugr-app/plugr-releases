@@ -388,6 +388,10 @@ function lookupRegistry({ identifier, pluginName, developerName }) {
     // Vendor-documented "published X installs as Y" (see updateChecker
     // reportsAsMatch). Product-level only: it describes one product's build.
     versionReportsAs: (productEntry && productEntry.versionReportsAs) || null,
+    // How the user actually gets the update when there is no companion app:
+    // 'in-plugin' = the plug-in updates itself when opened in a DAW (Minimal
+    // Audio); 'app' = a standalone app that updates itself on launch.
+    updateMethod: (productEntry && productEntry.updateMethod) || (devEntry && devEntry.updateMethod) || null,
     matchedProduct: productEntry && productEntry.matchedKey,
   };
 }
