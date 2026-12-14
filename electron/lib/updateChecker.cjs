@@ -353,6 +353,13 @@ async function checkUpdatesForItems(items, opts = {}) {
         if (sp && sp.latest && sp.latest.version) {
           const latest = sp.latest.version;
           const cmp = verdictFor(reg, compareVersionFor(item, reg), latest);
+          // A feed whose newest entry is OLDER than the installed build is
+          // stale: the app evidently updates from somewhere else (iLok
+          // License Manager's plist still names a 5.0.0 appcast while the
+          // app checks PACE's own endpoint and installs 6.x). Don't report
+          // "ahead" off it -- fall through to the registry source if there
+          // is one.
+          if (cmp === 'ahead' && reg.updateUrl && reg.versionRegex) throw new Error('stale sparkle feed');
           emitProgress(item);
           return {
             id: item.id,

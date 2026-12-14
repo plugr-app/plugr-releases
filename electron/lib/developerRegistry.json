@@ -11007,6 +11007,19 @@
           "downloadUrl": "https://www.kvraudio.com/product/helm-by-matt-tytel"
         }
       }
+    },
+    "PACE Anti-Piracy": {
+      "identifierPrefix": "com.paceap.",
+      "homepage": "https://www.ilok.com",
+      "productMatchers": {
+        "iLok License Manager": {
+          "category": "Application",
+          "updateUrl": "https://formulae.brew.sh/api/cask/ilok-license-manager.json",
+          "versionRegex": "\"version\"\\s*:\\s*\"([^\",]+)\"",
+          "downloadUrl": "https://www.ilok.com/#!license-manager",
+          "updateMethod": "app"
+        }
+      }
     }
   },
   "identifierShortcuts": {
