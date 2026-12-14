@@ -1,4 +1,5 @@
 import React, { useMemo, useState, useRef, useEffect, createContext, useContext } from 'react';
+import { resolverFor } from '../lib/projectMatcher.js';
 import { naturalCompare } from '../util/format.js';
 import { TopPluginsChart, TopDevelopersChart, CategoryDonut } from './ProjectsCharts.jsx';
 // Real DAW logos (PNG) — replaced the previous inline SVG marks now
@@ -542,8 +543,9 @@ function ProjectsViewInner({
   function projectMatchesChartFilter(p, filter) {
     if (!filter) return true;
     const refs = p.plugins || [];
+    const resolver = resolverFor(libraryItems);
     for (const ref of refs) {
-      const hit = findLibraryMatch(ref, libraryItems);
+      const hit = resolver ? resolver.attributeRef(ref) : findLibraryMatch(ref, libraryItems);
       if (!hit) {
         // For category filters, an unresolved ref is bucketed as
         // "Not installed" — so a category-filter for that exact
@@ -1690,6 +1692,10 @@ function pluginsOnly(libraryItems) {
 
 function findLibraryMatch(ref, libraryItemsRaw) {
   if (!ref) return null;
+  // Prefer the app-wide matcher built for this same library array, so the
+  // rows, the chart filters and the sidebar counts resolve identically.
+  const resolver = resolverFor(libraryItemsRaw);
+  if (resolver) return resolver.resolveRef(ref);
   const libraryItems = pluginsOnly(libraryItemsRaw);
   if (ref.identifier) {
     const ident = String(ref.identifier).toLowerCase();

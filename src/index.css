@@ -1487,6 +1487,8 @@ body.is-col-resizing * { cursor: col-resize !important; }
 .link-btn:hover { text-decoration: underline; }
 .link-btn.muted { color: var(--muted); }
 .link-btn-row { display: flex; gap: 4px; }
+.sidebar-trial-note { font-size: 11px; line-height: 1.45; color: var(--muted); padding: 6px 10px 2px; }
+.sidebar-trial-note .link-btn { padding: 0; font-size: 11px; }
 
 .cat-display { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
 .cat-pill {

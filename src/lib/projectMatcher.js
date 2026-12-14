@@ -62,6 +62,32 @@ function nameVariants(name, devPrefixes) {
   return out;
 }
 
+// "Older version you still have": a reference to Neutron 2 when Neutron 5
+// is installed, or Serum when Serum 2 is. Split a name into a base and a
+// trailing version number ("Pro-Q 3" -> "proq", 3). On the INSTALLED side
+// the number only counts when it equals the item's own major version, so
+// a model number stays part of the name: Prophet-6 (v1.x) is not a later
+// Prophet-5, RC 48 is not a later RC 24.
+const TRAIL_VERSION = /[\s_-]*(?:v|mk|mark\s*)?(\d{1,2})(?:\.\d+)*\s*$/i;
+const MID_VERSION = /^(.*?[a-z].*?)[\s_-]+v?(\d{1,2})[\s_-]+([a-z].*)$/i;
+function versionSplit(name) {
+  let t = String(name || '');
+  for (let i = 0; i < 3; i++) t = t.replace(FORMAT_SUFFIX, '').replace(LAYOUT_SUFFIX, '');
+  const m = t.match(TRAIL_VERSION);
+  const full = normalizeName(t);
+  if (m && m.index > 0) return { base: normalizeName(t.slice(0, m.index)), full, num: Number(m[1]) };
+  // A module of a versioned suite: "Neutron 4 Equalizer", "Ozone 9 Imager".
+  const mid = t.match(MID_VERSION);
+  if (mid) return { base: normalizeName(mid[1] + mid[3]), full, num: Number(mid[2]) };
+  // Arturia's first generation carries a bare "V" ("Piano V" before Piano V3).
+  if (/[\s_-]+v$/i.test(t)) return { base: normalizeName(t.replace(/[\s_-]+v$/i, '')), full, num: null };
+  return { base: full, full, num: null };
+}
+function majorOf(v) {
+  const m = String(v || '').match(/^\s*v?(\d+)/i);
+  return m ? Number(m[1]) : null;
+}
+
 function normalizeFormat(s) {
   const f = String(s || '').toUpperCase();
   if (f.startsWith('VST3')) return 'VST3';
@@ -96,7 +122,13 @@ export function buildProjectMatch(projects, libraryItems) {
   const bySubtype = new Map();    // "subtype" → item, or null when ambiguous
   const devPrefixes = new Set();
   const once = (map, k, it) => { if (!map.has(k)) map.set(k, it); else if (map.get(k) && map.get(k).id !== it.id && normalizeName(map.get(k).name) !== normalizeName(it.name)) map.set(k, null); };
-  for (const it of libraryItems || []) {
+  // DAW projects only ever load plugins, so a standalone app named like a
+  // plugin ("Massive.app") must never take the match.
+  const plugins = (libraryItems || []).filter((it) => {
+    const cat = String((it && it.category) || '').toLowerCase();
+    return it && String(it.format || '').toLowerCase() !== 'app' && cat !== 'application' && cat !== 'daw';
+  });
+  for (const it of plugins) {
     if (it.identifier) byIdent.set(String(it.identifier).toLowerCase(), it);
     const dn = normalizeName(it.developer);
     if (dn.length >= 3 && dn !== 'unknown') devPrefixes.add(dn);
@@ -137,9 +169,20 @@ export function buildProjectMatch(projects, libraryItems) {
     countByLibraryId.set(itemId, (countByLibraryId.get(itemId) || 0) + (count || 1));
   }
 
-  for (const proj of projects || []) {
-    if (!proj || !proj.plugins) continue;
-    for (const ref of proj.plugins) {
+  const unmatchedKey = (ref) => (ref.identifier
+    ? String(ref.identifier).toLowerCase()
+    : normalizeName(ref.name) + '|' + normalizeFormat(ref.format));
+  const resolved = new Map();
+  const refKey = (ref) => `${ref.identifier || ''}|${ref.name || ''}|${ref.format || ''}`;
+  function resolveRef(ref) {
+    if (!ref) return null;
+    const rk = refKey(ref);
+    if (resolved.has(rk)) return resolved.get(rk);
+    const out = resolveUncached(ref);
+    resolved.set(rk, out);
+    return out;
+  }
+  function resolveUncached(ref) {
       let hit = null;
       const refId = ref.identifier ? normalizeAuId(ref.identifier) : null;
       if (refId) hit = byIdent.get(refId);
@@ -206,15 +249,20 @@ export function buildProjectMatch(projects, libraryItems) {
         if (variants.some((v) => v.length >= 4 && (cn.includes(v) || v.includes(cn) || cn.slice(0, 5) === v.slice(0, 5)))) hit = vst2Code;
       }
       if (!hit) hit = codeHit || vst2Code || null;
+      return hit;
+  }
+
+  for (const proj of projects || []) {
+    if (!proj || !proj.plugins) continue;
+    for (const ref of proj.plugins) {
+      const hit = resolveRef(ref);
       if (hit) {
         bump(hit.id, proj.id, ref.count || 1);
       } else {
         // Track unmatched. Key collapses identical refs across projects
         // so we don't show duplicates in the "Referenced but not
         // installed" list.
-        const key = (ref.identifier
-          ? String(ref.identifier).toLowerCase()
-          : normalizeName(ref.name) + '|' + normalizeFormat(ref.format));
+        const key = unmatchedKey(ref);
         if (!unmatched.has(key)) {
           unmatched.set(key, {
             key,
@@ -242,9 +290,50 @@ export function buildProjectMatch(projects, libraryItems) {
     }))
     .sort((a, b) => b.projectCount - a.projectCount || b.instanceCount - a.instanceCount);
 
+  // Index installed items by version-less base name, keeping the newest.
+  const byBase = new Map();
+  const stripDev = (b) => { for (const d of devList) if (b.startsWith(d) && b.length - d.length >= 4) return b.slice(d.length); return b; };
+  for (const it of plugins) {
+    const major = majorOf(it.version);
+    const sp = versionSplit(it.name);
+    // Only peel the number off when it IS the version (Neutron 5 v5.x).
+    const num = sp.num != null && sp.num === major ? sp.num : null;
+    const key = stripDev(num != null ? sp.base : sp.full);
+    if (key.length < 4) continue;
+    const prev = byBase.get(key);
+    const rank = num != null ? num : (major || 0);
+    if (!prev || rank > prev.rank) byBase.set(key, { it, rank, num, major });
+  }
+  for (const u of unmatched.values()) {
+    const sp = versionSplit(u.name);
+    const key = stripDev(sp.base);
+    if (key.length < 4) continue;
+    const hit = byBase.get(key);
+    if (!hit) continue;
+    // Referenced "Serum" vs installed "Serum 2": the bare name is the older one.
+    // Referenced "Neutron 2" vs installed "Neutron 5": a lower number.
+    const older = hit.num != null
+      ? (sp.num == null || sp.num < hit.num)
+      : (sp.num != null && hit.major != null && sp.num < hit.major);
+    if (older) { u.olderVersionOf = hit.it.id; u.olderVersionOfName = hit.it.name; }
+  }
+
   const unmatchedReferences = [...unmatched.values()]
     .map((u) => ({ ...u, projectIds: [...u.projectIds] }))
     .sort((a, b) => b.count - a.count || a.name.localeCompare(b.name));
+
+  const byId = new Map(plugins.map((it) => [it.id, it]));
+  // The installed item a reference counts toward: the plugin itself, or
+  // for an older version, its installed successor (Neutron 2 -> Neutron 5).
+  // Charts use this so "Developers you rely on" still credits iZotope.
+  function attributeRef(ref) {
+    const hit = resolveRef(ref);
+    if (hit) return hit;
+    const u = ref && unmatched.get(unmatchedKey(ref));
+    return (u && u.olderVersionOf && byId.get(u.olderVersionOf)) || null;
+  }
+  const api = { resolveRef, attributeRef };
+  if (libraryItems && typeof libraryItems === 'object') RESOLVERS.set(libraryItems, api);
 
   return {
     projectsByLibraryId,
@@ -252,7 +341,59 @@ export function buildProjectMatch(projects, libraryItems) {
     usedItemIds,
     mostUsed,
     unmatchedReferences,
+    resolveRef,
+    attributeRef,
   };
+}
+
+// Components that only hold the library array (the per-project rows,
+// the charts) look the matcher up by that array, so every view resolves
+// a reference the same way the sidebar counts do.
+const RESOLVERS = new WeakMap();
+export function resolverFor(libraryItems) {
+  return (libraryItems && RESOLVERS.get(libraryItems)) || null;
+}
+
+// Junk names a DAW writes when it couldn't read the plugin's name, and
+// Waves' shell host, are neither "missing" nor "older": tallied apart.
+const JUNK_NAMES = new Set(['default', 'untitled', '', 'placeholder']);
+export function refKind(ref) {
+  const nm = String((ref && ref.name) || '').trim().toLowerCase();
+  if (!nm || nm.length < 2 || JUNK_NAMES.has(nm)) return 'junk';
+  if (nm.startsWith('waveshell')) return 'waves';
+  return ref.olderVersionOf ? 'older' : 'missing';
+}
+
+// The name without the layout/format decorations the DAW appended
+// ("Neutron 4 Equalizer (Stereo) VST3" -> "Neutron 4 Equalizer").
+export function cleanRefName(name) {
+  let t = String(name || '');
+  for (let i = 0; i < 3; i++) t = t.replace(FORMAT_SUFFIX, '').replace(LAYOUT_SUFFIX, '');
+  return t.trim() || String(name || '');
+}
+
+// Sidebar and list share one split, so their counts always agree.
+export function splitUnmatched(refs) {
+  const missing = [];
+  const olderGroups = new Map();
+  let junkCount = 0, wavesCount = 0;
+  for (const r of refs || []) {
+    const k = refKind(r);
+    if (k === 'junk') { junkCount++; continue; }
+    if (k === 'waves') { wavesCount++; continue; }
+    if (k === 'missing') { missing.push(r); continue; }
+    const name = cleanRefName(r.name);
+    const gk = normalizeName(name) + '|' + r.olderVersionOf;
+    let g = olderGroups.get(gk);
+    if (!g) { g = { key: gk, name, olderVersionOf: r.olderVersionOf, olderVersionOfName: r.olderVersionOfName, count: 0, projectIds: new Set(), formats: new Set() }; olderGroups.set(gk, g); }
+    g.count += r.count || 0;
+    for (const id of r.projectIds || []) g.projectIds.add(id);
+    if (r.format) g.formats.add(r.format);
+  }
+  const older = [...olderGroups.values()]
+    .map((g) => ({ ...g, projectIds: [...g.projectIds], formats: [...g.formats] }))
+    .sort((a, b) => b.projectIds.length - a.projectIds.length || b.count - a.count);
+  return { missing, older, junkCount, wavesCount };
 }
 
 /**

@@ -1,4 +1,5 @@
 import React, { useMemo, useState } from 'react';
+import { resolverFor } from '../lib/projectMatcher.js';
 
 // Hand-rolled SVG charts for the Projects page. Three views:
 //   - TopPluginsChart: horizontal bar chart of the N most-used plugins.
@@ -116,7 +117,7 @@ function UnattributedFooter({ count, onSelect, selected }) {
       }}
     >
       <div style={{ fontSize: '11px', opacity: 0.7, lineHeight: 1.4 }}>
-        Plus <strong style={{ opacity: 1 }}>{count.toLocaleString()}</strong> instances Plugr couldn't attribute — usually plugins referenced by projects but not currently installed on this Mac.
+        Plus <strong style={{ opacity: 1 }}>{count.toLocaleString()}</strong> instances from plugins that aren't installed on this Mac, or that Plugr couldn't identify.
       </div>
     </RowEl>
   );
@@ -360,12 +361,11 @@ export function TopDevelopersChart({ projects, libraryItems, maxRows = 15, onSel
       const nameKey = String(it.name || '').toLowerCase().replace(/[^a-z0-9]+/g, '');
       if (nameKey && !byName.has(nameKey)) byName.set(nameKey, it);
     }
+    const resolver = resolverFor(libraryItems);
     const totals = new Map();   // developer → instance count
     for (const proj of projects) {
       for (const p of (proj.plugins || [])) {
-        const ident = p.identifier ? String(p.identifier).toLowerCase() : null;
-        const nameKey = String(p.name || '').toLowerCase().replace(/[^a-z0-9]+/g, '');
-        const hit = (ident && byIdent.get(ident)) || byName.get(nameKey);
+        const hit = resolver ? resolver.attributeRef(p) : ((p.identifier && byIdent.get(String(p.identifier).toLowerCase())) || byName.get(String(p.name || '').toLowerCase().replace(/[^a-z0-9]+/g, '')));
         const dev = hit
           ? (hit.developer || 'Unknown')
           : (guessDeveloperFromRef(p) || '(not installed)');
@@ -428,12 +428,11 @@ export function CategoryDonut({ projects, libraryItems, size = 240, onSelect, se
       const k = String(it.name || '').toLowerCase().replace(/[^a-z0-9]+/g, '');
       if (k && !byName.has(k)) byName.set(k, it);
     }
+    const resolver = resolverFor(libraryItems);
     const counts = new Map();
     for (const proj of projects) {
       for (const p of (proj.plugins || [])) {
-        const ident = p.identifier ? String(p.identifier).toLowerCase() : null;
-        const nameKey = String(p.name || '').toLowerCase().replace(/[^a-z0-9]+/g, '');
-        const hit = (ident && byIdent.get(ident)) || byName.get(nameKey);
+        const hit = resolver ? resolver.attributeRef(p) : ((p.identifier && byIdent.get(String(p.identifier).toLowerCase())) || byName.get(String(p.name || '').toLowerCase().replace(/[^a-z0-9]+/g, '')));
         let cat;
         if (hit) {
           cat = hit.category || 'Undefined';

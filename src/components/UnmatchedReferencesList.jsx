@@ -1,12 +1,16 @@
 import React, { useMemo, useState } from 'react';
+import { splitUnmatched } from '../lib/projectMatcher.js';
 
-// Renders the plugins your DAW projects reference but that aren't
-// installed on this Mac. Sourced from projectMatch.unmatchedReferences
-// (built by the project matcher). Each row gives the plugin name,
-// format (when known), count of projects using it, and a "Search the
-// web" button so the user can go find/install the missing plugin.
+// Two views of the plugin references Plugr couldn't match to an installed
+// item, built from projectMatch.unmatchedReferences:
+//   mode 'missing' — plugins your projects use that aren't on this Mac,
+//                    with a "Find online" button.
+//   mode 'older'   — an older version of something you DO have (Neutron 2
+//                    when Neutron 5 is installed), with a link to it.
+// The split itself lives in projectMatcher.splitUnmatched so the sidebar
+// count and this list always agree.
 
-export default function UnmatchedReferencesList({ references, projects, onOpenExternal }) {
+export default function UnmatchedReferencesList({ references, projects, onOpenExternal, onShowItem, mode = 'missing' }) {
   const [search, setSearch] = useState('');
   const projectsById = useMemo(() => {
     const m = new Map();
@@ -14,30 +18,17 @@ export default function UnmatchedReferencesList({ references, projects, onOpenEx
     return m;
   }, [projects]);
 
-  // Junk names Ableton/Logic write when they can't read a real plugin
-  // name from the project file. Surfacing them as "missing plugins" is
-  // confusing — they aren't real plugins to install, just unparseable
-  // references. We tally them separately so the user knows the count
-  // without cluttering the main list.
-  const JUNK_NAMES = new Set(['default', 'untitled', '', 'placeholder']);
+  const older = mode === 'older';
   const { realRefs, junkCount, wavesCount } = useMemo(() => {
-    const rows = [...(references || [])].sort((a, b) => (b.count || 0) - (a.count || 0));
-    let junk = 0;
-    let waves = 0;
-    const real = [];
-    for (const r of rows) {
-      const nm = (r.name || '').trim().toLowerCase();
-      if (!nm || JUNK_NAMES.has(nm) || nm.length < 2) { junk++; continue; }
-      if (nm === 'waveshell' || nm.startsWith('waveshell')) { waves++; continue; }
-      real.push(r);
-    }
-    return { realRefs: real, junkCount: junk, wavesCount: waves };
-  }, [references]);
+    const sp = splitUnmatched(references);
+    const rows = older ? sp.older : [...sp.missing].sort((a, b) => (b.count || 0) - (a.count || 0));
+    return { realRefs: rows, junkCount: sp.junkCount, wavesCount: sp.wavesCount };
+  }, [references, older]);
 
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase();
     if (!q) return realRefs;
-    return realRefs.filter((r) => (r.name || '').toLowerCase().includes(q) || (r.format || '').toLowerCase().includes(q));
+    return realRefs.filter((r) => (r.name || '').toLowerCase().includes(q) || (r.format || '').toLowerCase().includes(q) || (r.olderVersionOfName || '').toLowerCase().includes(q));
   }, [realRefs, search]);
 
   return (
@@ -45,15 +36,19 @@ export default function UnmatchedReferencesList({ references, projects, onOpenEx
       <div style={{ maxWidth: 1080, margin: '0 auto' }}>
         <div style={{ marginBottom: 20 }}>
           <div style={{ fontSize: 11, letterSpacing: '0.18em', fontWeight: 600, color: 'var(--accent)', marginBottom: 6, opacity: 0.85 }}>
-            REFERENCED BUT NOT INSTALLED
+            {older ? 'OLDER VERSIONS IN YOUR PROJECTS' : 'REFERENCED BUT NOT INSTALLED'}
           </div>
           <h1 style={{ margin: '0 0 6px 0', fontSize: 24, fontWeight: 700 }}>
-            {realRefs.length} plugin{realRefs.length === 1 ? '' : 's'} you don't have
+            {older
+              ? `${realRefs.length} older version${realRefs.length === 1 ? '' : 's'} of plugins you have`
+              : `${realRefs.length} plugin${realRefs.length === 1 ? '' : 's'} you don't have`}
           </h1>
           <p style={{ fontSize: 13, opacity: 0.65, margin: 0, lineHeight: 1.5 }}>
-            Plugins referenced by your DAW projects that aren't currently on this Mac. They might be uninstalled, never imported, or installed at a path Plugr didn't scan. Sorted by how many projects use them.
+            {older
+              ? 'Your projects load these by an older name or version, and a newer one is installed. A session that uses Neutron 2 won\u2019t open Neutron 5 by itself, so these projects may need the old version, or the plugin swapped for the new one. Sorted by how many projects use them.'
+              : 'Plugins referenced by your DAW projects that aren\u2019t currently on this Mac. They might be uninstalled, never imported, or installed at a path Plugr didn\u2019t scan. Sorted by how many projects use them.'}
           </p>
-          {(junkCount > 0 || wavesCount > 0) && (
+          {!older && (junkCount > 0 || wavesCount > 0) && (
             <div style={{
               marginTop: 14,
               padding: '10px 12px',
@@ -102,7 +97,7 @@ export default function UnmatchedReferencesList({ references, projects, onOpenEx
         {filtered.length === 0 ? (
           <div style={{ padding: '60px 20px', textAlign: 'center', opacity: 0.55, fontSize: 13 }}>
             {realRefs.length === 0
-              ? 'Nothing here — every plugin your projects reference is installed (or hidden above).'
+              ? (older ? 'None of your projects use an older version of a plugin you have.' : 'Nothing here — every plugin your projects reference is installed (or hidden above).')
               : 'No matches for that filter.'}
           </div>
         ) : (
@@ -127,8 +122,8 @@ export default function UnmatchedReferencesList({ references, projects, onOpenEx
                   <div style={{ minWidth: 0 }}>
                     <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 3 }}>
                       <span style={{ fontSize: 14, fontWeight: 600 }}>{ref.name || '(unknown)'}</span>
-                      {ref.format && (
-                        <span style={{
+                      {(ref.formats || (ref.format ? [ref.format] : [])).map((f) => (
+                        <span key={f} style={{
                           fontSize: 10,
                           fontWeight: 700,
                           letterSpacing: '0.05em',
@@ -136,8 +131,8 @@ export default function UnmatchedReferencesList({ references, projects, onOpenEx
                           borderRadius: 4,
                           background: 'color-mix(in srgb, var(--accent) 14%, transparent)',
                           color: 'var(--accent)',
-                        }}>{ref.format.toUpperCase()}</span>
-                      )}
+                        }}>{String(f).toUpperCase()}</span>
+                      ))}
                     </div>
                     <div style={{ fontSize: 11.5, opacity: 0.6, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
                       {projectNames || `${ref.count || 0} reference${ref.count === 1 ? '' : 's'}`}
@@ -146,14 +141,25 @@ export default function UnmatchedReferencesList({ references, projects, onOpenEx
                   <div style={{ fontSize: 12, opacity: 0.7, whiteSpace: 'nowrap' }}>
                     {projectsUsing.length} project{projectsUsing.length === 1 ? '' : 's'}
                   </div>
-                  <button
-                    type="button"
-                    className="btn btn-small"
-                    onClick={() => onOpenExternal && onOpenExternal(`https://www.google.com/search?q=${encodeURIComponent(ref.name + ' VST plugin')}`)}
-                    title="Search the web for this plugin"
-                  >
-                    Find online
-                  </button>
+                  {older ? (
+                    <button
+                      type="button"
+                      className="btn btn-small"
+                      onClick={() => onShowItem && onShowItem(ref.olderVersionOf)}
+                      title={`Show ${ref.olderVersionOfName} in your library`}
+                    >
+                      You have {ref.olderVersionOfName}
+                    </button>
+                  ) : (
+                    <button
+                      type="button"
+                      className="btn btn-small"
+                      onClick={() => onOpenExternal && onOpenExternal(`https://www.google.com/search?q=${encodeURIComponent(ref.name + ' VST plugin')}`)}
+                      title="Search the web for this plugin"
+                    >
+                      Find online
+                    </button>
+                  )}
                 </div>
               );
             })}

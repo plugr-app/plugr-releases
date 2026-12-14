@@ -1,4 +1,5 @@
 import React, { useMemo, useState } from 'react';
+import { splitUnmatched } from '../lib/projectMatcher.js';
 import { formatBytes, naturalCompare } from '../util/format.js';
 
 const FORMAT_ORDER = ['VST3', 'AU', 'VST2', 'AAX', 'CLAP', 'App'];
@@ -160,6 +161,8 @@ export default function Sidebar({
   onClearProjects,                           // () => void
   onRemoveProjectFolder,                     // (folder) => void
   onShowUnmatchedReferences,                 // () => void  — opens a popover/list
+  trialCheckNote,                            // { cap, total } during the trial, else null
+  onUpgrade,                                 // () => void
 }) {
   // Drop helpers used by developer + category rows below.
   const acceptDrag = (e) => {
@@ -375,7 +378,8 @@ export default function Sidebar({
     let label;
     if (projectFilter.kind === 'mostUsed') label = '📊 Used in projects';
     else if (projectFilter.kind === 'unused') label = '💤 Never used in projects';
-    else if (projectFilter.kind === 'unmatched') label = '❓ Not Installed';
+    else if (projectFilter.kind === 'unmatched') label = '❓ Not installed';
+    else if (projectFilter.kind === 'older') label = '🕰 Older versions';
     else if (projectFilter.kind === 'project') {
       const projects = (projectLibrary && projectLibrary.projects) || [];
       const p = projects.find((x) => x.id === projectFilter.projectId);
@@ -515,7 +519,9 @@ export default function Sidebar({
             }
             const usedCount = used.size;
             const unusedCount = Math.max(0, all.size - usedCount);
-            const unmatchedCount = (match.unmatchedReferences || []).length;
+            const split = splitUnmatched(match.unmatchedReferences || []);
+            const unmatchedCount = split.missing.length;
+            const olderCount = split.older.length;
             const isActive = (f) => projectFilter && projectFilter.kind === f.kind &&
               (f.kind !== 'project' || projectFilter.projectId === f.projectId);
 
@@ -550,8 +556,19 @@ export default function Sidebar({
                     type="button"
                     title="Plugins referenced by your projects that aren't installed on this Mac"
                   >
-                    <span className="row-label">❓ Not Installed</span>
+                    <span className="row-label">❓ Not installed</span>
                     <span className="row-count">{unmatchedCount}</span>
+                  </button>
+                )}
+                {olderCount > 0 && (
+                  <button
+                    className={`row pickable ${isActive({ kind: 'older' }) ? 'active' : ''}`}
+                    onClick={() => onProjectFilterChange(isActive({ kind: 'older' }) ? null : { kind: 'older' })}
+                    type="button"
+                    title="Plugins your projects use in an older version than the one installed (Neutron 2 when you have Neutron 5)"
+                  >
+                    <span className="row-label">🕰 Older versions</span>
+                    <span className="row-count">{olderCount}</span>
                   </button>
                 )}
 
@@ -678,6 +695,14 @@ export default function Sidebar({
           >
             <span className="row-label">⚡ Find missing sources</span>
           </button>
+        )}
+        {trialCheckNote && (
+          <div className="sidebar-trial-note">
+            Trial checks {trialCheckNote.cap} of your {trialCheckNote.total.toLocaleString()} plugins, starting with the ones you use.
+            {onUpgrade && (
+              <> <button type="button" className="link-btn" onClick={onUpgrade}>Check all</button></>
+            )}
+          </div>
         )}
       </Section>
 

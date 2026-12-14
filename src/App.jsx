@@ -76,7 +76,7 @@ import ThemePicker from './components/ThemePicker.jsx';
 import EasterEgg from './components/EasterEgg.jsx';
 import Toasts from './components/Toasts.jsx';
 import { buildLibraryCsv } from './lib/exportCsv.js';
-import { buildProjectMatch, buildPerItemSummary } from './lib/projectMatcher.js';
+import { buildProjectMatch, buildPerItemSummary, splitUnmatched } from './lib/projectMatcher.js';
 import TabBar from './components/TabBar.jsx';
 import ProjectsView, { AudioVolumeProvider } from './components/ProjectsView.jsx';
 import DealsView from './components/DealsView.jsx';
@@ -329,6 +329,27 @@ function groupKeyOf(it) {
   if (!it) return '';
   if (it.format === 'App') return `app|${it.id}`;
   return `${String(it.developer || '').toLowerCase()}|${String(it.name || '').toLowerCase().replace(/[^a-z0-9]/g, '')}`;
+}
+
+// The trial checks `cap` PLUGINS, not files: every format of each chosen
+// plugin is checked, so 100 means 100 things the user recognizes. Plugins
+// Plugr can actually check go first (a sample of "no source" answers shows
+// nothing), then the ones the user's projects use, then favorites.
+function pickTrialSample(items, cap, usedKeys) {
+  const groups = new Map();
+  for (const it of items || []) {
+    if (it.hidden || it.notCheckable) continue;   // never worth a trial slot
+    const k = groupKeyOf(it);
+    let g = groups.get(k);
+    if (!g) { g = { k, name: String(it.name || '').toLowerCase(), checkable: false, used: false, fav: false }; groups.set(k, g); }
+    const reg = it.registry || {};
+    if ((reg.updateUrl && reg.versionRegex) || it.sparkleFeedUrl) g.checkable = true;
+    if (it.favorite) g.fav = true;
+    if (usedKeys && usedKeys.has(k)) g.used = true;
+  }
+  const ranked = [...groups.values()].sort((a, b) =>
+    (b.checkable - a.checkable) || (b.used - a.used) || (b.fav - a.fav) || a.name.localeCompare(b.name));
+  return { keys: new Set(ranked.slice(0, cap).map((g) => g.k)), total: groups.size };
 }
 
 function updateBucketOf(item, u, separateMajors = false) {
@@ -1027,7 +1048,8 @@ export default function App() {
   // null = no project filter active. Possible values:
   //   { kind: 'mostUsed' }
   //   { kind: 'unused' }
-  //   { kind: 'unmatched' }
+  //   { kind: 'unmatched' }   referenced, not installed
+  //   { kind: 'older' }       referenced in an older version than installed
   //   { kind: 'project', projectId }
   const [projectFilter, setProjectFilter] = useState(null);
   // Free-form tags per project (map: projectId → string[]).
@@ -1311,11 +1333,19 @@ export default function App() {
     const projs = (projectLibrary && projectLibrary.projects) || [];
     return buildProjectMatch(projs, displayedItems);
   }, [projectLibrary, displayedItems]);
+  const unmatchedSplit = useMemo(() => splitUnmatched(projectMatch.unmatchedReferences), [projectMatch]);
   const usedGroupKeys = useMemo(() => {
     const set = new Set();
     for (const it of displayedItems) if (projectMatch.usedItemIds.has(it.id)) set.add(groupKeyOf(it));
     return set;
   }, [displayedItems, projectMatch]);
+
+  const trialCheckNote = useMemo(() => {
+    const cap = entitlements && entitlements.features ? entitlements.features.trialUpdateChecksCap : null;
+    if (typeof cap !== 'number' || cap <= 0) return null;
+    const { total } = pickTrialSample(displayedItems, cap, null);
+    return total > cap ? { cap, total } : null;
+  }, [entitlements, displayedItems]);
 
   // Per-item summary: itemId → { projectCount, instanceCount, projects:[{id,name,…}] }.
   // Used by the 'Used in N projects' badge popover.
@@ -1799,15 +1829,13 @@ export default function App() {
     });
     if (stragglers.length === 0) return;
 
-    // Respect the trial cap: ensure the running total of checked plugins
-    // (auto-check + catch-up combined) never exceeds trialUpdateChecksCap.
+    // Respect the trial cap: catch-up only fills in the same trial sample
+    // the main check uses, so the two together never exceed it.
     const trialCap = entitlements.features ? entitlements.features.trialUpdateChecksCap : null;
-    const alreadyChecked = Object.keys(updates).length;
     let cappedStragglers = stragglers;
     if (typeof trialCap === 'number' && trialCap > 0) {
-      const remaining = Math.max(0, trialCap - alreadyChecked);
-      if (remaining === 0) return;            // trial cap already exhausted by auto-check
-      cappedStragglers = stragglers.slice(0, remaining);
+      const { keys } = pickTrialSample(displayedItems, trialCap, usedGroupKeys);
+      cappedStragglers = stragglers.filter((it) => keys.has(groupKeyOf(it)));
     }
     if (cappedStragglers.length === 0) return;
 
@@ -2055,16 +2083,12 @@ export default function App() {
     const trialCap = entitlements && entitlements.features
       ? entitlements.features.trialUpdateChecksCap
       : null;
+    // The trial limit is stated quietly under Update status in the sidebar
+    // (trialCheckNote), not in a toast on every check.
     let itemsForCheck = displayedItems;
-    if (typeof trialCap === 'number' && trialCap > 0 && displayedItems.length > trialCap) {
-      itemsForCheck = displayedItems.slice(0, trialCap);
-      pushToast({
-        kind: 'info',
-        title: `Trial check limited to ${trialCap} plugins`,
-        message: `Plugr's free trial caps update checks at ${trialCap} plugins at a time. The remaining ${displayedItems.length - trialCap} will be skipped until you subscribe.`,
-        persistent: true,
-        action: { label: 'Upgrade', onClick: () => setBuyDialogOpen(true) },
-      });
+    if (typeof trialCap === 'number' && trialCap > 0) {
+      const { keys, total } = pickTrialSample(displayedItems, trialCap, usedGroupKeys);
+      if (total > trialCap) itemsForCheck = displayedItems.filter((it) => keys.has(groupKeyOf(it)));
     }
     setChecking(true);
     setProgress({ phase: 'updates', current: 0, total: itemsForCheck.length, message: 'Starting update check…' });
@@ -3425,7 +3449,7 @@ export default function App() {
       } else if (projectFilter.kind === 'project') {
         const set = projectMatch.projectsByLibraryId.get(it.id);
         if (!set || !set.has(projectFilter.projectId)) return false;
-      } else if (projectFilter.kind === 'unmatched') {
+      } else if (projectFilter.kind === 'unmatched' || projectFilter.kind === 'older') {
         // Unmatched references aren't library items — nothing should
         // pass this filter when applied to the installed library.
         return false;
@@ -4631,7 +4655,7 @@ export default function App() {
   );
 
   const showFirstRunScreen = !cacheLoaded || (scanning && library.items.length === 0);
-  const showNoMatchScreen = !showFirstRunScreen && filteredItems.length === 0 && !(projectFilter && projectFilter.kind === 'unmatched');
+  const showNoMatchScreen = !showFirstRunScreen && filteredItems.length === 0 && !(projectFilter && (projectFilter.kind === 'unmatched' || projectFilter.kind === 'older'));
 
   // Window-level drag handlers for project files. The user can drop
   // .als / .alp / .logicx / .flp anywhere on the app shell and we'll
@@ -4996,6 +5020,8 @@ export default function App() {
       />
       <div className="body">
         <Sidebar
+          trialCheckNote={trialCheckNote}
+          onUpgrade={() => setBuyDialogOpen(true)}
           topSlot={
             <GettingStarted
               state={gettingStarted.state}
@@ -5152,20 +5178,34 @@ export default function App() {
                       {' '}across {projectLibrary.projects.length.toLocaleString()} project{projectLibrary.projects.length === 1 ? '' : 's'}
                     </span>
                   </div>
-                  {projectMatch.unmatchedReferences.length > 0 && (
+                  <div style={{ display: 'flex', gap: '8px', flexShrink: 0 }}>
+                  {unmatchedSplit.older.length > 0 && (
+                    <button
+                      type="button"
+                      onClick={() => setProjectFilter(projectFilter && projectFilter.kind === 'older' ? null : { kind: 'older' })}
+                      style={{ background: 'none', border: '1px solid var(--accent-soft, rgba(255,255,255,0.15))', borderRadius: '4px', color: 'var(--text-muted, rgba(255,255,255,0.7))', cursor: 'pointer', fontSize: '11px', padding: '3px 8px' }}
+                      title="Plugins your projects use in an older version than the one installed"
+                    >
+                      {unmatchedSplit.older.length} older version{unmatchedSplit.older.length === 1 ? '' : 's'}
+                    </button>
+                  )}
+                  {unmatchedSplit.missing.length > 0 && (
                     <button
                       type="button"
                       onClick={() => setProjectFilter(projectFilter && projectFilter.kind === 'unmatched' ? null : { kind: 'unmatched' })}
                       style={{ background: 'none', border: '1px solid var(--accent-soft, rgba(255,255,255,0.15))', borderRadius: '4px', color: 'var(--text-muted, rgba(255,255,255,0.7))', cursor: 'pointer', fontSize: '11px', padding: '3px 8px' }}
                       title="Plugins referenced by projects that aren't installed on this Mac"
                     >
-                      {projectMatch.unmatchedReferences.length} referenced but not installed
+                      {unmatchedSplit.missing.length} not installed
                     </button>
                   )}
+                  </div>
                 </div>
               )}
-              {projectFilter && projectFilter.kind === 'unmatched' ? (
+              {projectFilter && (projectFilter.kind === 'unmatched' || projectFilter.kind === 'older') ? (
                 <UnmatchedReferencesList
+                  mode={projectFilter.kind === 'older' ? 'older' : 'missing'}
+                  onShowItem={jumpToPluginInLibrary}
                   references={projectMatch.unmatchedReferences || []}
                   projects={(projectLibrary && projectLibrary.projects) || []}
                   onOpenExternal={(url) => api.openExternal(url)}
