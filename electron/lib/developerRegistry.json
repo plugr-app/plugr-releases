@@ -11008,8 +11008,10 @@
         }
       }
     },
-    "PACE Anti-Piracy": {
-      "identifierPrefix": "com.paceap.",
+    "iLok (PACE)": {
+      "identifierPrefix": [
+        "com.paceap."
+      ],
       "homepage": "https://www.ilok.com",
       "productMatchers": {
         "iLok License Manager": {

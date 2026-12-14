@@ -124,16 +124,27 @@ async function renderOnce(url, { timeoutMs = DEFAULT_TIMEOUT_MS } = {}) {
       await new Promise((r) => setTimeout(r, POLL_MS));
     }
 
-    const out = String(text || '');
-    if (CHALLENGE_RE.test(out)) throw new Error('render-challenge-unsolved');
-    if (!out.trim()) throw new Error('render-empty');
-    return out;
+    const visible = String(text || '');
+    if (CHALLENGE_RE.test(visible)) throw new Error('render-challenge-unsolved');
+    if (!visible.trim()) throw new Error('render-empty');
+    // Also hand back the rendered markup. Some sources anchor on an
+    // attribute rather than visible text (KVR's id="verosx"), and
+    // extractVersion() already tries the tag-stripped text first and the
+    // raw string second, so text-based patterns behave exactly as before.
+    let html = '';
+    try {
+      html = await win.webContents.executeJavaScript(
+        'document && document.documentElement ? document.documentElement.outerHTML : ""',
+        true,
+      );
+    } catch { /* markup is a bonus; the visible text is enough on its own */ }
+    return html ? `${visible}\n${html}` : visible;
   } finally {
     try { if (!win.isDestroyed()) win.destroy(); } catch { /* already gone */ }
   }
 }
 
-/** Queued entry point. Returns the page's rendered innerText. */
+/** Queued entry point. Returns the page's rendered innerText, then its outerHTML. */
 function renderText(url, opts) {
   return serialize(() => renderOnce(url, opts));
 }

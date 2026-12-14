@@ -73,7 +73,7 @@ function getDeveloperPrefixes() {
   const reg = loadRegistry();
   const list = [];
   for (const [devName, dev] of Object.entries(reg.developers || {})) {
-    for (const prefix of dev.identifierPrefix || []) {
+    for (const prefix of [].concat(dev.identifierPrefix || [])) { // a bare string would iterate per character
       list.push({ prefix: prefix.toLowerCase(), developer: devName });
     }
   }
@@ -81,7 +81,7 @@ function getDeveloperPrefixes() {
   // scanning so we can light up their Creative Cloud / AutoUpdate / App
   // Store companion buttons on those items.
   for (const [devName, pub] of Object.entries(reg.appPublishers || {})) {
-    for (const prefix of pub.identifierPrefix || []) {
+    for (const prefix of [].concat(pub.identifierPrefix || [])) {
       list.push({ prefix: prefix.toLowerCase(), developer: devName });
     }
   }
