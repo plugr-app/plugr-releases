@@ -363,7 +363,7 @@ export default function DetailPanel({
         )}
         {update && update.crossCheck && (
           <span className="detail-status-text muted" title="Plugr checks apps against Homebrew too, and goes with the newer answer">
-            Found via Homebrew — the usual source said {update.crossCheck.primaryLatest ? `v${update.crossCheck.primaryLatest}` : 'nothing'}
+            {update.status === 'current' ? 'Confirmed by Homebrew' : 'Found via Homebrew'} — the usual source said {update.crossCheck.primaryLatest ? `v${update.crossCheck.primaryLatest}` : 'nothing'}
           </span>
         )}
         {update && update.message && update.status !== 'outdated' && (

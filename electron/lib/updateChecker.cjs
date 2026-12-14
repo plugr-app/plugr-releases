@@ -304,6 +304,10 @@ function buildSiblingVersions(items) {
  */
 const CROSS_CHECK_OVERRIDABLE = new Set(['current', 'ahead', 'unknown', 'no-source', 'manual-check', 'parse-failed', 'error', 'outdated']);
 function majorOf(v) { const c = semver.coerce(String(v || '')); return c ? c.major : null; }
+// Statuses with no real answer, which a matching Homebrew version can turn
+// into a confirmed "current".
+const CONFIRMABLE = new Set(['no-source', 'manual-check', 'unknown', 'parse-failed', 'error']);
+
 function applyCrossCheck(items, results, index) {
   if (!index) return;
   const byId = new Map(items.map((it) => [it.id, it]));
@@ -313,8 +317,20 @@ function applyCrossCheck(items, results, index) {
     if (!item || isNonInformativeVersion(item.registry || {}, item.version)) continue;
     const hit = homebrew.lookup(index, item);
     if (!hit || !hit.version) continue;
-    if (compareVersions(item.version, hit.version) !== 'outdated') continue;
     if (majorOf(item.version) !== majorOf(hit.version)) continue;
+    const cmp = compareVersions(item.version, hit.version);
+    // No answer from the usual source, and Homebrew's version is the one
+    // installed (or older): that is a confirmed "up to date", not a gap.
+    if ((cmp === 'current' || cmp === 'ahead') && CONFIRMABLE.has(r.status)) {
+      r.crossCheck = { source: 'homebrew', token: hit.token, version: hit.version, primaryStatus: r.status, primaryLatest: r.latestVersion || null };
+      r.status = 'current';
+      r.latestVersion = hit.version;
+      r.installedVersion = r.installedVersion || item.version;
+      if (!r.updateUrl) r.updateUrl = `https://formulae.brew.sh/cask/${hit.token}`;
+      delete r.message;
+      continue;
+    }
+    if (cmp !== 'outdated') continue;
     if (r.status === 'outdated') {
       if (r.latestVersion && compareVersions(r.latestVersion, hit.version) !== 'outdated') continue;
     }
