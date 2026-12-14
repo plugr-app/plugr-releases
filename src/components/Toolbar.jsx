@@ -23,46 +23,39 @@ export default function Toolbar({
   // — they're always-on globals, not Library-specific actions). The
   // Toolbar is just the Library-tab control surface: scan, check,
   // search, sort, view-mode toggle.
-  const subBits = [];
-  if (totalCount > 0) subBits.push(`${totalCount.toLocaleString()} plugins and apps`);
-  if (totalBytes) subBits.push(formatBytes(totalBytes));
-  if (outdatedCount > 0) subBits.push(`${outdatedCount} update${outdatedCount === 1 ? '' : 's'}`);
-  // Coverage, stated positively. The sidebar used to show a single
-  // "Unknown" row in the four figures, which read as "Plugr has no idea
-  // about a quarter of your library" when in fact it had a page for all
-  // but a couple of hundred. Leading with the share it can check
-  // automatically is the honest headline.
-  if (coverage && coverage.total > 0) subBits.push(`${coverage.pct}% auto-checked`);
-  if (scannedAt) subBits.push(`scanned ${formatRelativeTime(scannedAt)}`);
   // NOTE: the progress strip used to render here, but that meant it
   // only showed when the Library tab was mounted — invisible during
   // project/deal scans from any other tab. It now lives in App.jsx at
   // the app-shell level so it's always visible regardless of tab.
+  // Library summary, as a card in the corner rather than three lines of
+  // figures squeezed into the toolbar (Josh, 2026-12-14). It appears when
+  // a scan or an update check finishes and stays until it's closed.
+  const [summaryOpen, setSummaryOpen] = useState(false);
+  const busy = !!(scanning || checking);
+  const wasBusyRef = useRef(busy);
+  useEffect(() => {
+    if (wasBusyRef.current && !busy && totalCount > 0) setSummaryOpen(true);
+    wasBusyRef.current = busy;
+  }, [busy, totalCount]);
+  useEffect(() => { if (busy) setSummaryOpen(false); }, [busy]);
+  const summaryLines = [
+    [totalCount > 0 ? `${totalCount.toLocaleString()} plugins and apps` : null, totalBytes ? formatBytes(totalBytes) : null],
+    [outdatedCount > 0 ? `${outdatedCount} update${outdatedCount === 1 ? '' : 's'}` : 'All up to date', coverage && coverage.total > 0 ? `${coverage.pct}% auto-checked` : null],
+    [scannedAt ? `Scanned ${formatRelativeTime(scannedAt)}` : null],
+  ].map((l) => l.filter(Boolean).join(' · ')).filter(Boolean);
   return (
     <>
+    {summaryOpen && summaryLines.length > 0 && (
+      <div className="library-summary" role="status">
+        <button type="button" className="library-summary-close" aria-label="Close" onClick={() => setSummaryOpen(false)}>×</button>
+        <div className="library-summary-title">Your library</div>
+        {summaryLines.map((l, i) => <div key={i} className={i === summaryLines.length - 1 ? 'library-summary-meta' : undefined}>{l}</div>)}
+      </div>
+    )}
     <header className="toolbar">
       {/* Brand block moved to TabBar (always-visible across tabs).
        *  Library-stats summary kept here, but in a slimmer form so the
        *  empty space doesn't read as a missing header. */}
-      <div
-        className="toolbar-meta"
-        title={[
-          coverage && coverage.total > 0
-            ? `Plugr checks ${coverage.auto} of ${coverage.total} plugins automatically. The rest either publish no machine-readable version (open their page to check by hand) or publish none at all.`
-            : null,
-          updatesCheckedAt ? `Updates checked ${formatRelativeTime(updatesCheckedAt)}` : null,
-        ].filter(Boolean).join('\n')}
-      >
-        {subBits.length > 0
-          ? subBits.map((b, i) => (
-              // Each figure stays on one line, so a narrow window breaks
-              // between figures ("73 updates ·" / "69% auto-checked")
-              // instead of mid-phrase ("11" / "MB").
-              <span key={i}>{i > 0 ? ' · ' : ''}<span className="toolbar-meta-bit">{b}</span></span>
-            ))
-          : 'Library empty'}
-      </div>
-
       <div className="toolbar-search">
         <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
           <circle cx="11" cy="11" r="7" />

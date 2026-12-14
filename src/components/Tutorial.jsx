@@ -343,7 +343,7 @@ const STEPS = [
 
 // First-run tour: three slides, then the "Get to know Plugr" checklist in
 // the sidebar takes over and teaches the rest by doing. The full tour is
-// still one click away under Help → Tips & shortcuts → Show tutorial.
+// one click away from the last slide ("Full tour") or Help → Show tutorial.
 const SHORT_STEPS = [
   STEPS[0],
   STEPS.find((st) => st.title === 'Check for updates'),
@@ -354,7 +354,7 @@ const SHORT_STEPS = [
       <>
         <p>There's a lot more here: your DAW projects and which plugins they use, every update manager on your Mac, deals on plugins you own or watch, cleanup for old versions, and producer tools.</p>
         <p>Rather than walk you through all of it now, the <strong>Get to know Plugr</strong> list at the top of the sidebar ticks itself off as you try each part. Click any item to jump straight to it.</p>
-        <p className="muted">Want the full tour later? Help → Tips &amp; shortcuts → Show tutorial.</p>
+        <p className="muted">Prefer to see everything now? Take the full tour.</p>
       </>
     ),
   },
@@ -369,7 +369,7 @@ const TAB_FIRST_STEP = {
   'Plugins & Apps': 1, 'Projects': 6, 'Update Managers': 7, 'Deals': 8, 'Tools': 9,
 };
 
-export default function Tutorial({ onClose, onDismissForever, short = false }) {
+export default function Tutorial({ onClose, onDismissForever, onShowFull, short = false }) {
   const [step, setStep] = useState(0);
   const [dontShowAgain, setDontShowAgain] = useState(false);
 
@@ -447,7 +447,12 @@ export default function Tutorial({ onClose, onDismissForever, short = false }) {
                 >Next</button>
               </>
             ) : (
-              <button className="btn primary" onClick={close}>Get started</button>
+              <>
+                {short && onShowFull && (
+                  <button className="btn" onClick={onShowFull}>Full tour</button>
+                )}
+                <button className="btn primary" onClick={close}>Get started</button>
+              </>
             )}
           </div>
         </div>

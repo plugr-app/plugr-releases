@@ -1269,7 +1269,7 @@ function enrichAllRegistryByDeveloperName(items) {
     // — Splice's Astra/Beatmaker/Bridge carry Brainworx metadata — therefore
     // kept the WRONG name unless developerByName happened to list it by name,
     // which is why "Bridge" stayed under Plugin Alliance while "Splice Bridge"
-    // was corrected. Honour the documented order: a bundle identifier that
+    // was corrected. Honor the documented order: a bundle identifier that
     // resolves to a registered developer beats a metadata string.
     // Measured on Josh's 4498-item library before shipping: exactly 17 items
     // change, ALL "Plugin Alliance" -> "Splice"; nothing else in the library

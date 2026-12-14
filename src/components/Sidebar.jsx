@@ -184,7 +184,12 @@ export default function Sidebar({
   // 'favorites' is the combined Favorites + Hidden pill row. The old
   // standalone 'hidden' id is filtered out of saved orders below for
   // back-compat with users who reordered the sidebar before the merge.
-  const DEFAULT_SECTION_ORDER = ['favorites', 'projects', 'formats', 'updates', 'cleanup', 'compat', 'categories', 'developers', 'tags'];
+  // Order (2026-12-14): the thing Plugr is for first (update status), then
+  // the filters people browse by (what kind of plugin, who makes it, which
+  // format, their own tags), then project usage, then housekeeping
+  // (cleanup, macOS compatibility). Favorites/Hidden is a small pill row,
+  // not a list, so it stays on top.
+  const DEFAULT_SECTION_ORDER = ['favorites', 'updates', 'categories', 'developers', 'formats', 'tags', 'projects', 'cleanup', 'compat'];
   const effectiveOrder = useMemo(() => {
     const allowed = new Set(DEFAULT_SECTION_ORDER);
     const fromPref = Array.isArray(sectionOrder) ? sectionOrder.filter((id) => allowed.has(id)) : [];

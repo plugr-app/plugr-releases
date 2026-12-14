@@ -72,7 +72,7 @@ function versionFromMatch(m) {
   // Lets a source read versions a vendor writes without separators, e.g.
   // Xfer's download names "OTT_137" / "DimensionExpander_124", via
   // `DimensionExpander_(\d)(\d)(\d)` → "1.2.4". No existing source has
-  // more than one capture group, so single-group behaviour is unchanged.
+  // more than one capture group, so single-group behavior is unchanged.
   const parts = m.slice(1).filter((g) => g != null && g !== '');
   if (parts.length > 1) return parts.map((g) => g.trim()).join('.');
   // One non-empty group: return it even when it isn't group 1, so an

@@ -722,7 +722,7 @@ export default function App() {
     // ── "Installed the latest, it still reports the old number" ─────
     // Some vendors ship a current build whose bundle still carries the
     // previous version (Polyverse I Wish "v1.2.12" installs as 1.2.11;
-    // AAS 4.4.5 reinstalls an AAX labelled 4.4.2). The user confirms it
+    // AAS 4.4.5 reinstalls an AAX labeled 4.4.2). The user confirms it
     // once; we store the EXACT pair. It only applies while both strings
     // still match — a newer vendor release (latest moves) or a real
     // update landing (installed moves) brings the normal verdict back,
@@ -1252,7 +1252,7 @@ export default function App() {
   // Items Plugr declared not update-checkable (uninstallers, format shells,
   // helper binaries — see registryLookup.notCheckable) are hidden by
   // default. They are not products, so counting them anywhere implies a
-  // judgement Plugr cannot make and the user cannot act on. This setting
+  // judgment Plugr cannot make and the user cannot act on. This setting
   // brings them back into the library for anyone who wants to see them.
   const [showNonCheckable, setShowNonCheckable] = useState(false);
   const [sortBy, setSortBy] = useState('name');
@@ -1895,7 +1895,7 @@ export default function App() {
           if (searchRef.current) searchRef.current.focus();
           break;
         case 'menu:showTutorial':
-          setTutorialShort(false);
+          setTutorialShort(true);
           setShowTutorial(true);
           break;
         case 'menu:openAlerts':
@@ -3523,7 +3523,7 @@ export default function App() {
   // main view: when Hidden is off (the normal case), hidden plugins are
   // gone from those counts too.
   // One predicate for "effectively hidden", used by the main filter, the
-  // sidebar totals, the favourites count and the Hidden row's badge — they
+  // sidebar totals, the favorites count and the Hidden row's badge — they
   // used to each test `it.hidden` directly, which would have left the
   // auto-hidden non-checkable items counted in some places and not others.
   const isHidden = useCallback(
@@ -3703,7 +3703,7 @@ export default function App() {
         if (selectedIds.size) { setSelectedIds(new Set()); setLastSelectedId(null); }
         return;
       }
-      // F stars or unstars the selection, so favourites don't need the
+      // F stars or unstars the selection, so favorites don't need the
       // mouse (the star inside each row isn't reachable by Tab).
       if ((e.key === 'f' || e.key === 'F') && selectedIds.size) {
         e.preventDefault();
@@ -3907,7 +3907,7 @@ export default function App() {
         },
         { divider: true },
         {
-          label: `Move ${sel.length} plugins to Trash…`,
+          label: `Move ${sel.length} plugins to Trash`,
           danger: true,
           action: async () => {
             const preview = sel.slice(0, 5).map((it) => `• ${it.name}`).join('\n');
@@ -3967,7 +3967,7 @@ export default function App() {
       const updIsMajor = updOutdated && isMajorUpgrade(item, upd);
 
       // With "One per plugin" on, this row stands for every format of the
-      // plugin. Ignore, favourite, hide and rescan act on all of them, as
+      // plugin. Ignore, favorite, hide and rescan act on all of them, as
       // the row suggests; Show in Finder and Trash stay on the one file.
       const fam = (groupMembers && groupMembers.get(item.id)) || [item];
       const setFam = (patch) => fam.forEach((m) => setItemOverride(m.id, typeof patch === 'function' ? patch(m) : patch));
@@ -4061,7 +4061,7 @@ export default function App() {
         },
         { divider: true },
         {
-          label: famFormat ? `Move this${famFormat} to Trash…` : 'Move to Trash…',
+          label: famFormat ? `Move this${famFormat} to Trash` : 'Move to Trash',
           danger: true,
           action: () => trashItem(item),
         },
@@ -5312,8 +5312,10 @@ export default function App() {
 
       {showTutorial && (
         <Tutorial
+          key={tutorialShort ? 'short' : 'full'}
           short={tutorialShort}
-          onClose={() => { setShowTutorial(false); setTutorialShort(false); }}
+          onShowFull={() => setTutorialShort(false)}
+          onClose={() => { setShowTutorial(false); setTutorialShort(true); }}
           onDismissForever={dismissTutorialForever}
         />
       )}
@@ -5330,7 +5332,7 @@ export default function App() {
           initialTab={helpInitialTab}
           onClose={() => setShowHelp(false)}
           openExternal={(u) => api.openExternal(u)}
-          onShowTutorial={() => { setShowHelp(false); setTutorialShort(false); setShowTutorial(true); }}
+          onShowTutorial={() => { setShowHelp(false); setTutorialShort(true); setShowTutorial(true); }}
           customFolders={customFolders}
           onAddCustomFolder={addCustomFolder}
           onRemoveCustomFolder={removeCustomFolder}

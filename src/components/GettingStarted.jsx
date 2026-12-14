@@ -13,7 +13,7 @@ export const GETTING_STARTED_ITEMS = [
   { id: 'check',     label: 'Check for updates' },
   { id: 'details',   label: 'Open a plugin’s details' },
   { id: 'filter',    label: 'Filter by update status' },
-  { id: 'favorite',  label: 'Star a favourite' },
+  { id: 'favorite',  label: 'Star a favorite' },
   { id: 'projects',  label: 'Look at your projects' },
   { id: 'managers',  label: 'Open Update Managers' },
   { id: 'deals',     label: 'Browse deals' },

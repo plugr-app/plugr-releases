@@ -48,7 +48,7 @@ function iCloudPlugrDir() {
 }
 
 // Returns true iff the user has an iCloud Drive folder configured.
-// Useful to gate the UI ("Sync via iCloud" toggle is grey-disabled
+// Useful to gate the UI ("Sync via iCloud" toggle is gray-disabled
 // when iCloud Drive isn't available on this Mac).
 function iCloudAvailable() {
   const root = path.join(os.homedir(), 'Library', 'Mobile Documents', 'com~apple~CloudDocs');

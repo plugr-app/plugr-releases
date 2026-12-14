@@ -442,14 +442,17 @@ code {
 /* ---------- Toolbar ---------- */
 .toolbar {
   display: grid;
-  grid-template-columns: 240px 1fr auto;
+  /* Search, then the actions on the right. The library figures that used
+   * to fill a 240px first column now appear in a corner card after each
+   * scan or check (.library-summary). */
+  grid-template-columns: minmax(200px, 420px) 1fr;
+  gap: 16px;
   align-items: center;
   background: var(--bg-1);
   border-bottom: 1px solid var(--line);
   padding: 0 16px;
   height: 56px;
   -webkit-app-region: drag;
-  padding-left: 78px; /* leave room for traffic lights */
 }
 
 /* ---------- Progress bar (bottom of viewport, fixed position) ---------- */
@@ -610,6 +613,9 @@ code {
   background: var(--bg-1);
   border-right: 1px solid var(--line);
   overflow-y: auto;
+  /* Never sideways: anything too wide wraps or truncates instead. */
+  overflow-x: hidden;
+  min-width: 0;
   padding: 6px 0 24px;
   font-size: 12px;
   /* Flex layout lets us reorder sections by CSS `order` without rebuilding
@@ -3221,3 +3227,55 @@ select:focus-visible,
 .getting-started-list li.done { color: var(--muted); text-decoration: line-through; }
 .getting-started-mark { width: 12px; color: var(--accent); }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* ---------- Detail panel header + actions (2026-12-14) ---------- */
+.detail-title-row { justify-content: flex-start; }
+.detail-title-row h2 { flex: 0 1 auto; min-width: 0; }
+.detail-title-icons { display: inline-flex; align-items: center; gap: 2px; margin: 0 0 4px 2px; flex-shrink: 0; }
+.icon-toggle {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 26px; height: 26px; padding: 0;
+  background: transparent; border: 0; border-radius: 6px;
+  color: var(--muted); cursor: pointer;
+}
+.icon-toggle:hover { background: var(--bg-3); color: var(--text); }
+.icon-toggle.detail-fav.on { color: #f5b301; }
+.icon-toggle.detail-watch.on { color: var(--accent); }
+.detail-sub .developer-edit {
+  display: inline-flex; align-items: center; gap: 4px;
+  background: transparent; border: 0; padding: 1px 4px; margin-left: -4px;
+  border-radius: 5px; font: inherit; color: var(--text); cursor: text;
+}
+.detail-sub .developer-edit .pencil { width: 0; opacity: 0; margin-left: -4px; color: var(--muted); transition: opacity .12s, width .12s, margin .12s; }
+.detail-sub .developer-edit:hover { background: var(--bg-3); }
+.detail-sub .developer-edit:hover .pencil,
+.detail-sub .developer-edit:focus-visible .pencil { width: 12px; opacity: 1; margin-left: 0; }
+.dev-input.dev-input-inline { width: auto; min-width: 160px; padding: 2px 6px; font-size: 12px; }
+.btn.detail-primary { display: block; width: 100%; margin: 0 0 10px; padding: 8px 12px; font-size: 13px; }
+.detail-quiet-actions { display: flex; flex-wrap: wrap; gap: 4px 14px; margin: -6px 0 18px; font-size: 12px; }
+.detail-quiet-actions .linkish { color: var(--muted); }
+.detail-quiet-actions .linkish:hover { color: var(--text); }
+.detail-quiet-actions .linkish.danger { color: var(--bad); }
+
+.sidebar .pill-row-section { flex-wrap: wrap; min-width: 0; }
+.sidebar .pill-row-section > * { min-width: 0; }
+
+/* Library summary card (bottom-left, over the sidebar's foot). */
+.library-summary {
+  position: fixed; left: 16px; bottom: 20px; z-index: 60;
+  width: 270px; padding: 12px 30px 12px 14px;
+  background: var(--bg-2); color: var(--text);
+  border: 1px solid var(--line); border-radius: 10px;
+  box-shadow: 0 8px 28px rgba(0,0,0,.28);
+  font-size: 12px; line-height: 1.55;
+}
+.library-summary-title { font-weight: 600; margin-bottom: 2px; }
+.library-summary-meta { color: var(--muted); }
+.library-summary-close {
+  position: absolute; top: 6px; right: 6px;
+  width: 22px; height: 22px; border: 0; border-radius: 5px;
+  background: transparent; color: var(--muted); font-size: 16px; line-height: 1; cursor: pointer;
+}
+.library-summary-close:hover { background: var(--bg-3); color: var(--text); }
+.toolbar > .toolbar-search { margin: 0; }
+.toolbar > .toolbar-actions { justify-self: end; }

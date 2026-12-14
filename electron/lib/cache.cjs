@@ -93,7 +93,7 @@ async function saveCache(userDataDir, payload) {
     //   'library'   — always start on Plugins & Apps (default for new installs)
     //   'projects'  — always start on Projects
     //   'deals'     — always start on Deals
-    //   'remember'  — use the last appView the user was on (legacy behaviour)
+    //   'remember'  — use the last appView the user was on (legacy behavior)
     defaultTab: payload.defaultTab || 'library',
     communityShareConsent: payload.communityShareConsent || 'unknown',
     communityAdditions: payload.communityAdditions || null,

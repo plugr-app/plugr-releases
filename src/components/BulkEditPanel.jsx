@@ -591,7 +591,7 @@ export default function BulkEditPanel({
             onClick={() => onBulkTrash(items)}
             style={{ width: '100%' }}
           >
-            Move {items.length} plugin{items.length === 1 ? '' : 's'} to Trash…
+            Move {items.length} plugin{items.length === 1 ? '' : 's'} to Trash
           </button>
           <div className="muted micro" style={{ marginTop: 4 }}>
             Reversible — files go to your Mac's Trash, not deleted permanently.

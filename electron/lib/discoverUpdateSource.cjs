@@ -60,7 +60,7 @@ function collectCandidateUrls(item) {
   const reg = item.registry || {};
 
   // When the user has explicitly entered a URL to test (manualHomepage),
-  // honour ONLY that URL and its slug-derived children. Skip reg.updateUrl
+  // honor ONLY that URL and its slug-derived children. Skip reg.updateUrl
   // and reg.downloadsUrl entirely — they represent the OLD (possibly wrong)
   // source and must not win over what the user typed. This is what makes
   // "Re-test" actually test the URL the user entered rather than

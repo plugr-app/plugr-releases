@@ -191,7 +191,15 @@ export default function DetailPanel({
   const subOptionsForDraft = (knownCategories.find((c) => c.category === catDraftCategory) || {}).subcategories || [];
   const subOptionsForExtra = (knownCategories.find((c) => c.category === extraCatCategory) || {}).subcategories || [];
 
+  // Enter and click-away both save. The guard stops the blur that follows
+  // Enter (or the confirm dialog taking focus) from saving a second time.
+  const devCommitRef = useRef(false);
   async function commitDeveloperEdit() {
+    if (devCommitRef.current) return;
+    devCommitRef.current = true;
+    try { await commitDeveloperEditInner(); } finally { setTimeout(() => { devCommitRef.current = false; }, 100); }
+  }
+  async function commitDeveloperEditInner() {
     const trimmed = (devDraft || '').trim();
     if (!trimmed || trimmed === item.developer) {
       setEditingDev(false);
@@ -286,50 +294,63 @@ export default function DetailPanel({
         <div className="detail-title">
           <div className="detail-title-row">
             <h2>{item.name}</h2>
-            <button
-              type="button"
-              className={`fav-star detail-fav ${item.favorite ? 'on' : ''}`}
-              onClick={() => onSetOverride({ favorite: !item.favorite })}
-              title={item.favorite ? 'Remove from favorites' : 'Add to favorites'}
-            >
-              {item.favorite ? '★' : '☆'}
-            </button>
-            {/* Deal-alert bell for this specific plugin. Filled when
-             *  there's an active watch, hollow otherwise. Clicking
-             *  toggles the watch on/off — the user gets a toast
-             *  confirming what happened. */}
-            {onToggleWatchPlugin && (
+            <span className="detail-title-icons">
               <button
                 type="button"
-                className={`watch-bell detail-watch ${isWatchingPlugin ? 'on' : ''}`}
-                onClick={onToggleWatchPlugin}
-                title={isWatchingPlugin
-                  ? `Stop watching ${item.name} for deals`
-                  : `Notify me when ${item.name} goes on sale`}
-                aria-pressed={isWatchingPlugin}
-                aria-label={isWatchingPlugin ? 'Stop watching for deals' : 'Watch for deals'}
+                className={`icon-toggle detail-fav ${item.favorite ? 'on' : ''}`}
+                onClick={() => onSetOverride({ favorite: !item.favorite })}
+                title={item.favorite ? 'Remove from favorites' : 'Add to favorites'}
+                aria-pressed={!!item.favorite}
               >
-                {isWatchingPlugin ? '🔔' : '🔕'}
+                <StarIcon filled={!!item.favorite} />
               </button>
-            )}
+              {/* One bell for deal alerts, with a menu for the two kinds:
+               *  this plugin, or anything from its developer. Used to be
+               *  two emoji bells (one by the name, one by the developer),
+               *  which rendered as gray bitmaps and read as clutter. */}
+              {(onToggleWatchPlugin || (onToggleWatchDeveloper && item.developer)) && (
+                <DealBell
+                  on={isWatchingPlugin || isWatchingDeveloper}
+                  items={[
+                    onToggleWatchPlugin && {
+                      label: `${isWatchingPlugin ? '✓ ' : ''}Deals on ${item.name}`,
+                      action: onToggleWatchPlugin,
+                    },
+                    onToggleWatchDeveloper && item.developer && item.developer !== 'Unknown' && {
+                      label: `${isWatchingDeveloper ? '✓ ' : ''}Any ${item.developer} deal`,
+                      action: onToggleWatchDeveloper,
+                    },
+                  ]}
+                />
+              )}
+            </span>
           </div>
           <div className="detail-sub">
-            <span className="developer">{item.developer}{item.developerOverridden && <span className="badge-mini" title="Custom developer name">edited</span>}</span>
-            {/* Developer-level deal-alert bell. Catches sales,
-             *  bundles, or new releases from this maker — even for
-             *  products the user doesn't own yet. */}
-            {onToggleWatchDeveloper && item.developer && (
+            {editingDev ? (
+              <input
+                className="dev-input dev-input-inline"
+                type="text"
+                list="known-developers-dl"
+                value={devDraft}
+                aria-label="Developer"
+                onChange={(e) => setDevDraft(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter') commitDeveloperEdit();
+                  if (e.key === 'Escape') { devCommitRef.current = true; setDevDraft(item.developer || ''); setEditingDev(false); setTimeout(() => { devCommitRef.current = false; }, 100); }
+                }}
+                onBlur={commitDeveloperEdit}
+                autoFocus
+              />
+            ) : (
               <button
                 type="button"
-                className={`watch-bell detail-watch-dev ${isWatchingDeveloper ? 'on' : ''}`}
-                onClick={onToggleWatchDeveloper}
-                title={isWatchingDeveloper
-                  ? `Stop watching ${item.developer} for deals`
-                  : `Notify me about any ${item.developer} deal`}
-                aria-pressed={isWatchingDeveloper}
-                aria-label={isWatchingDeveloper ? 'Stop watching developer for deals' : 'Watch developer for deals'}
+                className="developer developer-edit"
+                onClick={() => setEditingDev(true)}
+                title="Click to change the developer"
               >
-                {isWatchingDeveloper ? '🔔' : '🔕'}
+                {item.developer || 'Unknown'}
+                {item.developerOverridden && <span className="badge-mini" title="Custom developer name">edited</span>}
+                <PencilIcon />
               </button>
             )}
             <span className="dot-sep">·</span>
@@ -713,121 +734,86 @@ export default function DetailPanel({
         </div>
       )}
 
-      <div className="detail-actions">
-        <button className="btn" onClick={() => onOpenInFinder(item.path)} title="Reveal in Finder">Show in Finder</button>
-        {item.format === 'App' && onOpenApp && (
-          <button className="btn" onClick={() => onOpenApp(item.path)}>Open app</button>
-        )}
-
-        {/* When an update is available AND the developer has a companion
-         * app, promote that companion app as the primary CTA — that's
-         * almost always where the user actually applies the update. */}
-        {reg.companionApp && update && update.status === 'outdated' && !formatLagAcknowledged && !updateDismissed && !isIgnored ? (
-          <button
-            className="btn primary companion-btn update-cta"
-            onClick={() => onOpenCompanionApp && onOpenCompanionApp(reg.companionApp)}
-            title={`Update available (v${update.latestVersion}). Open ${reg.companionApp.displayName || reg.companionApp.name} to install.`}
-          >
-            Update available — Open {reg.companionApp.displayName || reg.companionApp.name}
-          </button>
-        ) : reg.companionApp ? (
-          <button
-            className="btn primary companion-btn"
-            onClick={() => onOpenCompanionApp && onOpenCompanionApp(reg.companionApp)}
-            title={`Open ${reg.companionApp.displayName || reg.companionApp.name} — the manager app for ${item.developer} plugins`}
-          >
-            Open {reg.companionApp.displayName || reg.companionApp.name}
-          </button>
-        ) : (
-          /* No companion app on file. Offer to let the user point Plugr
-           * at one — useful for developers Plugr doesn't yet know about. */
-          onPickCompanion && item.developer && item.developer !== 'Unknown' ? (
-            <button
-              className="btn"
-              onClick={onPickCompanion}
-              title={`Tell Plugr which app manages ${item.developer} plugins. Applies to all plugins from this developer.`}
-            >
-              + Add companion app
-            </button>
-          ) : null
-        )}
-        {/* Allow the user to clear a custom companion they previously set */}
-        {item.companionFromUser && onClearCompanion && (
-          <button
-            className="btn"
-            onClick={onClearCompanion}
-            title="Forget the custom companion app for this developer"
-          >
-            Clear companion
-          </button>
-        )}
-
-        {reg.homepage && (
-          <button className="btn" onClick={() => onOpenHomepage(reg.homepage)}>Developer site</button>
-        )}
-        {reg.supportUrl && (
-          <button className="btn" onClick={() => onOpenHomepage(reg.supportUrl)}>Support</button>
-        )}
-        {reg.downloadsUrl && (
-          <button className="btn" onClick={() => onOpenHomepage(reg.downloadsUrl)}>Downloads</button>
-        )}
-
-        {/* Some updates don't come from a download at all: the plug-in offers
-         * it when opened in a DAW, or the app updates itself on launch. Say
-         * so (and for apps, open it) instead of sending people to a web page. */}
-        {updateWaitingInPlugin && (
-          <div className="muted" style={{ fontSize: 12, marginTop: 6 }}>
-            v{update.latestVersion} is out. Open {item.name} in your DAW — it offers the update itself.
-          </div>
-        )}
-        {updateWaitingInApp && (
-          <button
-            className="btn primary update-cta"
-            onClick={() => onOpenCompanionApp && onOpenCompanionApp({ bundleId: item.identifier, path: item.path, name: item.name })}
-            title="This app updates itself when it starts"
-          >
-            Open {item.name} to update
-          </button>
-        )}
-
-        {/* If there's no companion app and we have a direct update URL, that
-         * becomes the primary update CTA when an update is available. */}
-        {hasUpdateSource && reg.updateUrl && (
-          update && update.status === 'outdated' && !reg.companionApp && !formatLagAcknowledged && !updateDismissed && !isIgnored && !updateWaitingInPlugin && !updateWaitingInApp ? (
-            <button className="btn primary update-cta" onClick={() => onOpenHomepage(ctaUrl)}>
-              {majorUpgradeAvailable ? `View upgrade — v${update.latestVersion}` : `Get update — v${update.latestVersion}`}
-            </button>
-          ) : (
-            <button className="btn" onClick={() => onOpenHomepage(ctaUrl)}>{hasSeparateDownload ? 'Open download page' : 'Open update page'}</button>
-          )
-        )}
-
-        {/* Hide / Unhide. Hidden plugins are stripped from every normal
-         * sidebar bucket + the main library view; the user can find
-         * them again under the "⊘ Hidden" row in the sidebar and use
-         * this same button to bring them back. Useful for uninstallers,
-         * developer helper apps, demo plugins they don't want cluttering
-         * the regular view. */}
-        {item.hidden ? (
-          <button
-            className="btn"
-            onClick={() => onSetOverride({ hidden: false })}
-            title="Show this plugin in the normal lists again"
-          >Unhide</button>
-        ) : (
-          <button
-            className="btn"
-            onClick={() => onSetOverride({ hidden: true })}
-            title="Hide from the normal lists (you can unhide later from the Hidden sidebar bucket)"
-          >Hide…</button>
-        )}
-
-        {/* Trash sits inline with the other actions — the .btn.danger
-         * red color and the confirm dialog already telegraph it's the
-         * dangerous one, so a separate "DANGER ZONE" row was just
-         * eating space. */}
-        <button className="btn danger" onClick={onTrash} title="Move to Trash (reversible)">Move to Trash…</button>
-      </div>
+      {/* Actions, in three tiers (Josh, 2026-12-14: six equal buttons
+       *  didn't say which one mattered):
+       *  1. the one thing to do now, full width: get the update, or open
+       *     the update manager / app that installs it;
+       *  2. small secondary buttons for looking things up;
+       *  3. quiet text links for housekeeping (update manager, Hide,
+       *     Move to Trash), which are rare and, for Trash, destructive. */}
+      {(() => {
+        const managerName = reg.companionApp && (reg.companionApp.displayName || reg.companionApp.name);
+        const liveUpdate = update && update.status === 'outdated' && !formatLagAcknowledged && !updateDismissed && !isIgnored;
+        let primary = null;
+        if (reg.companionApp && liveUpdate) {
+          primary = { label: `Update in ${managerName}`, title: `v${update.latestVersion} is available. ${managerName} installs it.`, onClick: () => onOpenCompanionApp && onOpenCompanionApp(reg.companionApp) };
+        } else if (updateWaitingInApp) {
+          primary = { label: `Open ${item.name} to update`, title: 'This app updates itself when it starts', onClick: () => onOpenCompanionApp && onOpenCompanionApp({ bundleId: item.identifier, path: item.path, name: item.name }) };
+        } else if (hasUpdateSource && reg.updateUrl && liveUpdate && !reg.companionApp && !updateWaitingInPlugin) {
+          primary = { label: majorUpgradeAvailable ? `View upgrade — v${update.latestVersion}` : `Get update — v${update.latestVersion}`, onClick: () => onOpenHomepage(ctaUrl) };
+        }
+        const showPageButton = hasUpdateSource && reg.updateUrl && !(primary && !reg.companionApp && !updateWaitingInApp);
+        return (
+          <>
+            {primary && (
+              <button className="btn primary update-cta detail-primary" onClick={primary.onClick} title={primary.title}>
+                {primary.label}
+              </button>
+            )}
+            {updateWaitingInPlugin && (
+              <div className="muted" style={{ fontSize: 12, margin: '0 0 10px' }}>
+                v{update.latestVersion} is out. Open {item.name} in your DAW — it offers the update itself.
+              </div>
+            )}
+            <div className="detail-actions">
+              <button className="btn" onClick={() => onOpenInFinder(item.path)} title="Reveal in Finder">Show in Finder</button>
+              {item.format === 'App' && onOpenApp && !updateWaitingInApp && (
+                <button className="btn" onClick={() => onOpenApp(item.path)}>Open app</button>
+              )}
+              {reg.companionApp && !(primary && liveUpdate) && (
+                <button
+                  className="btn"
+                  onClick={() => onOpenCompanionApp && onOpenCompanionApp(reg.companionApp)}
+                  title={`Open ${managerName}, the update manager for ${item.developer} plugins`}
+                >
+                  Open {managerName}
+                </button>
+              )}
+              {reg.homepage && (
+                <button className="btn" onClick={() => onOpenHomepage(reg.homepage)}>Developer site</button>
+              )}
+              {reg.supportUrl && (
+                <button className="btn" onClick={() => onOpenHomepage(reg.supportUrl)}>Support</button>
+              )}
+              {reg.downloadsUrl && (
+                <button className="btn" onClick={() => onOpenHomepage(reg.downloadsUrl)}>Downloads</button>
+              )}
+              {showPageButton && (
+                <button className="btn" onClick={() => onOpenHomepage(ctaUrl)}>{hasSeparateDownload ? 'Download page' : 'Update page'}</button>
+              )}
+            </div>
+            <div className="detail-quiet-actions">
+              {!reg.companionApp && onPickCompanion && item.developer && item.developer !== 'Unknown' && (
+                <button
+                  type="button"
+                  className="linkish"
+                  onClick={onPickCompanion}
+                  title={`Tell Plugr which app installs ${item.developer} updates (like Native Access or Waves Central)`}
+                >Set update manager</button>
+              )}
+              {item.companionFromUser && onClearCompanion && (
+                <button type="button" className="linkish" onClick={onClearCompanion} title="Forget the update manager you set">Remove update manager</button>
+              )}
+              {item.hidden ? (
+                <button type="button" className="linkish" onClick={() => onSetOverride({ hidden: false })} title="Show this plugin in the normal lists again">Unhide</button>
+              ) : (
+                <button type="button" className="linkish" onClick={() => onSetOverride({ hidden: true })} title="Hide from the normal lists. Find it again under Hidden in the sidebar.">Hide</button>
+              )}
+              <button type="button" className="linkish danger" onClick={onTrash} title="Move to the Trash (you can put it back)">Move to Trash</button>
+            </div>
+          </>
+        );
+      })()}
 
       {/* Editable Category */}
       <div className="detail-section">
@@ -926,34 +912,6 @@ export default function DetailPanel({
               <span key={i} className="candidate">{displayCategory(c)} <span className="muted">({c.sourceFormat})</span></span>
             ))}
           </div>
-        )}
-      </div>
-
-      {/* Editable Developer */}
-      <div className="detail-section">
-        <div className="section-title-row">
-          <span className="section-title">Developer</span>
-          {!editingDev ? (
-            <button className="link-btn" onClick={() => setEditingDev(true)}>edit</button>
-          ) : (
-            <div className="link-btn-row">
-              <button className="link-btn" onClick={commitDeveloperEdit}>save</button>
-              <button className="link-btn muted" onClick={() => { setDevDraft(item.developer || ''); setEditingDev(false); }}>cancel</button>
-            </div>
-          )}
-        </div>
-        {!editingDev ? (
-          <div className="dev-display">{item.developer}</div>
-        ) : (
-          <input
-            className="dev-input"
-            type="text"
-            list="known-developers-dl"
-            value={devDraft}
-            onChange={(e) => setDevDraft(e.target.value)}
-            onKeyDown={(e) => { if (e.key === 'Enter') commitDeveloperEdit(); if (e.key === 'Escape') setEditingDev(false); }}
-            autoFocus
-          />
         )}
       </div>
 
@@ -1301,6 +1259,76 @@ function MenuLink({ label, items, title, prefix }) {
         {label} ▾
       </button>
       {pos && <ContextMenu x={pos.x} y={pos.y} items={visible} onClose={() => setPos(null)} />}
+    </>
+  );
+}
+
+function StarIcon({ filled }) {
+  return (
+    <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
+      <path
+        d="M12 3.6l2.6 5.3 5.8.8-4.2 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.2-4.1 5.8-.8z"
+        fill={filled ? 'currentColor' : 'none'}
+        stroke="currentColor"
+        strokeWidth="1.7"
+        strokeLinejoin="round"
+      />
+    </svg>
+  );
+}
+
+function BellIcon({ filled }) {
+  return (
+    <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
+      <path
+        d="M6 16.5V11a6 6 0 1 1 12 0v5.5l1.5 1.5h-15zM10 20.5a2 2 0 0 0 4 0"
+        fill={filled ? 'currentColor' : 'none'}
+        stroke="currentColor"
+        strokeWidth="1.7"
+        strokeLinejoin="round"
+        strokeLinecap="round"
+      />
+    </svg>
+  );
+}
+
+function PencilIcon() {
+  return (
+    <svg className="pencil" viewBox="0 0 24 24" width="12" height="12" aria-hidden="true">
+      <path d="M4 20h4L19 9l-4-4L4 16zM13.5 6.5l4 4" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" strokeLinecap="round" />
+    </svg>
+  );
+}
+
+function DealBell({ on, items }) {
+  const ref = useRef(null);
+  const [pos, setPos] = useState(null);
+  const visible = (items || []).filter(Boolean);
+  if (visible.length === 0) return null;
+  return (
+    <>
+      <button
+        ref={ref}
+        type="button"
+        className={`icon-toggle detail-watch ${on ? 'on' : ''}`}
+        title={on ? 'Deal alerts are on — click to change' : 'Get notified when this goes on sale'}
+        aria-haspopup="menu"
+        aria-expanded={!!pos}
+        onClick={() => {
+          const r = ref.current && ref.current.getBoundingClientRect();
+          setPos(pos ? null : { x: r ? r.left : 0, y: r ? r.bottom + 4 : 0 });
+        }}
+      >
+        <BellIcon filled={on} />
+      </button>
+      {pos && (
+        <ContextMenu
+          x={pos.x}
+          y={pos.y}
+          items={[{ group: true, label: 'Notify me about' }, ...visible]}
+          onClose={() => setPos(null)}
+        />
+      )}
     </>
   );
 }
