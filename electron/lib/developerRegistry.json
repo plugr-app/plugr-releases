@@ -10612,7 +10612,7 @@
       "productMatchers": {
         "CapCut": {
           "updateUrl": "https://formulae.brew.sh/api/cask/capcut.json",
-          "versionRegex": "\"version\"\\s*:\\s*\"([^\",]+)",
+          "versionRegex": "\"version\"\\s*:\\s*\"(\\d+\\.\\d+\\.\\d+)",
           "downloadUrl": "https://www.capcut.com/tools/desktop-video-editor",
           "category": "Application"
         }
