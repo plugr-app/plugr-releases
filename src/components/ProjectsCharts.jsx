@@ -278,6 +278,8 @@ export function TopPluginsChart({ projectMatch, libraryItems, projects, maxRows 
     for (const entry of projectMatch.mostUsed) {
       const it = byId.get(entry.itemId);
       if (!it) continue;
+      // A shell bundle (Waves' WaveShell) hosts plugins; it isn't one.
+      if (/^waveshell/i.test(String(it.name || ''))) continue;
       const label = it.name;
       const familyKey = String(label).toLowerCase().replace(/[^a-z0-9]+/g, '');
       if (!familyKey) continue;

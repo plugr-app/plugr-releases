@@ -52,6 +52,20 @@ const { detectDuplicates } = require('./duplicates.cjs');
 // Shells keep their on-disk bundle name instead of borrowing the first
 // component's name.
 const SHELL_COMPONENT_THRESHOLD = 5;
+
+// A shell's components each name a real plugin ("Waves: CLA-2A Stereo").
+// Kept per AU key so the project matcher can credit a project's use of a
+// shell component to that plugin instead of to the shell itself.
+function shellComponentNames(components) {
+  const out = {};
+  for (const c of components || []) {
+    const key = buildAuKey(c.type, c.subtype, c.manufacturer);
+    if (!key || !c.name) continue;
+    const parts = String(c.name).split(':').map((x) => x.trim());
+    out[key] = parts[parts.length - 1] || String(c.name);
+  }
+  return out;
+}
 const { detectArchitecturesBatch } = require('./archUtil.cjs');
 
 const HOME = os.homedir();
@@ -239,6 +253,7 @@ async function scanFormat(format) {
         // more user-friendly than the bundle file name).
         let displayName = info.name;
         let auKeys = null;
+        let auComponentNames = null;
         if (format === 'AU' && info.auComponents && info.auComponents.length > 0) {
           if (info.auComponents.length >= SHELL_COMPONENT_THRESHOLD) {
             // Multi-plugin shell (Waves WaveShell registers EVERY owned
@@ -250,6 +265,7 @@ async function scanFormat(format) {
             // on-disk bundle name instead; it's what Finder shows and is
             // guaranteed distinct per shell generation.
             displayName = info.bundleName.replace(/\.[^.]+$/, '');
+            auComponentNames = shellComponentNames(info.auComponents);
           } else {
           const auName = info.auComponents[0].name;
           if (auName) {
@@ -296,6 +312,7 @@ async function scanFormat(format) {
           path: found.path,
           identifier: info.identifier,
           auKeys,
+          auComponentNames: auComponentNames || undefined,
           version: info.version,
           buildVersion: info.buildVersion,
           developer,
@@ -361,10 +378,12 @@ async function scanCustomFolder(rootDir, format, extensions, maxDepth) {
       const developer = inferDeveloper({ bundleInfo: info, registryEntry });
       let displayName = info.name;
       let auKeys = null;
+      let auComponentNames = null;
       if (format === 'AU' && info.auComponents && info.auComponents.length > 0) {
         if (info.auComponents.length >= SHELL_COMPONENT_THRESHOLD) {
           // Multi-plugin shell — see the comment on the main scan path.
           displayName = info.bundleName.replace(/\.[^.]+$/, '');
+          auComponentNames = shellComponentNames(info.auComponents);
         } else {
         const auName = info.auComponents[0].name;
         if (auName) {
@@ -384,6 +403,7 @@ async function scanCustomFolder(rootDir, format, extensions, maxDepth) {
         path: found.path,
         identifier: info.identifier,
         auKeys,
+        auComponentNames: auComponentNames || undefined,
         version: info.version,
         buildVersion: info.buildVersion,
         developer,

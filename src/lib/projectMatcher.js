@@ -98,6 +98,27 @@ function normalizeFormat(s) {
   return f || null;
 }
 
+// The plugin name a shell bundle gives the component a reference points
+// at, from the auComponentNames the scanner records for shells. AU refs
+// match on the full key (or type + subtype); VST2 refs carry the
+// component's subtype as their four-character code.
+function shellComponentName(item, refId) {
+  const names = item && item.auComponentNames;
+  if (!names || !refId) return null;
+  const want = String(refId).toLowerCase();
+  const parts = want.split(':');
+  const sub = parts[0] === 'vst2' ? fourCC(want.slice(5)).toLowerCase() : parts[2];
+  let best = null;
+  for (const [k, v] of Object.entries(names)) {
+    const kl = k.toLowerCase();
+    if (kl === want) return v;
+    const kp = kl.split(':');
+    if (parts[0] === 'au' && parts.length >= 3 && kp[1] === parts[1] && kp[2] === parts[2]) best = best || v;
+    else if (sub && kp[2] === sub) best = best || v;
+  }
+  return best;
+}
+
 /**
  * Build the cross-reference between projects and library items.
  */
@@ -205,11 +226,17 @@ export function buildProjectMatch(projects, libraryItems) {
       // decorations. When several developers share a name ("DeEsser"
       // from Waves and Softube), the one the code points at wins.
       const devHint = (codeHit || vst2Code) ? (codeHit || vst2Code).developer : null;
-      const variants = nameVariants(ref.name, devList);
+      // A code that lands on a shell bundle (WaveShell) names one of its
+      // components; the component's own name ("CLA-2A Stereo") says which
+      // plugin it really is, which matters most when the DAW saved the
+      // reference without a usable name ("Default").
+      const compName = shellComponentName(codeHit, refId) || shellComponentName(vst2Code, refId);
+      const matchName = compName || ref.name;
+      const variants = nameVariants(matchName, devList);
       const fmt = normalizeFormat(ref.format);
       // "Stereo"/"Mono" in the stored name is Waves' naming for its
       // components, so it breaks a tie toward Waves.
-      const hadLayout = LAYOUT_SUFFIX.test(String(ref.name || ''));
+      const hadLayout = LAYOUT_SUFFIX.test(String(matchName || ''));
       let nameHit = null;
       for (const v of variants) {
         const all = byNameAll.get(v);
