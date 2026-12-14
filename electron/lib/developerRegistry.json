@@ -3821,9 +3821,9 @@
         "FL Studio": {
           "category": "Application",
           "subcategory": "DAW",
-          "updateUrl": "https://www.image-line.com/fl-studio-learning/fl-studio-online-manual/html/WhatsNew.htm",
+          "updateUrl": "https://www.image-line.com/fl-studio-download/",
           "downloadUrl": "https://www.image-line.com/fl-studio-download/",
-          "versionRegex": "in\\s+FL\\s+Studio\\s+\\.\\s*v?(\\d+\\.\\d+(?:\\.\\d+)?(?:[._\\-][a-z]?\\d+|[a-z]\\d+)?)"
+          "versionRegex": "versionInfo\\?\\.mac\\?\\.version\\s*\\|\\|\\s*'(\\d+\\.\\d+\\.\\d+(?:\\.\\d+)?)'"
         },
         "Sytrus": {
           "category": "Instrument",
@@ -9106,13 +9106,19 @@
           "updateUrl": "https://www.applied-acoustics.com/support/",
           "versionRegex": "AAS[\\s\\-_:.]*Player[\\s\\S]{0,120}?(\\d+\\.\\d+(?:\\.\\d+)?(?:[._\\-][a-z]?\\d+|[a-z]\\d+)?)",
           "category": "Instrument",
-          "subcategory": "Sampler"
+          "subcategory": "Sampler",
+          "versionReportsAs": {
+            "2.0.2": "2.0.0"
+          }
         },
         "Lounge Lizard Session 4": {
           "updateUrl": "https://www.applied-acoustics.com/support/",
           "versionRegex": "Lounge[\\s\\-_:.]*Lizard[\\s\\-_:.]*Session[\\s\\-_:.]*4[\\s\\S]{0,120}?(\\d+\\.\\d+(?:\\.\\d+)?(?:[._\\-][a-z]?\\d+|[a-z]\\d+)?)",
           "category": "Instrument",
-          "subcategory": "Keys"
+          "subcategory": "Keys",
+          "versionReportsAs": {
+            "4.4.5": "4.4.2"
+          }
         },
         "Lounge Lizard Session 4 v4.4.1": {
           "updateUrl": "https://www.applied-acoustics.com/support/",
@@ -9124,7 +9130,10 @@
           "updateUrl": "https://www.applied-acoustics.com/support/",
           "versionRegex": "Strum[\\s\\-_:.]*Session[\\s\\-_:.]*2[\\s\\S]{0,120}?(\\d+\\.\\d+(?:\\.\\d+)?(?:[._\\-][a-z]?\\d+|[a-z]\\d+)?)",
           "category": "Instrument",
-          "subcategory": "Guitar/Bass"
+          "subcategory": "Guitar/Bass",
+          "versionReportsAs": {
+            "2.4.5": "2.4.2"
+          }
         },
         "Lounge Lizard": {
           "category": "Instrument",
@@ -9142,7 +9151,10 @@
           "updateUrl": "https://www.applied-acoustics.com/support/",
           "versionRegex": "Ultra[\\s\\-_:.]*Analog[\\s\\-_:.]*Session[\\s\\-_:.]*2[\\s\\S]{0,120}?(\\d+\\.\\d+(?:\\.\\d+)?(?:[._\\-][a-z]?\\d+|[a-z]\\d+)?)",
           "category": "Instrument",
-          "subcategory": "Synth"
+          "subcategory": "Synth",
+          "versionReportsAs": {
+            "2.3.5": "2.3.2"
+          }
         }
       }
     },
@@ -10347,9 +10359,10 @@
       "_comment": "Only Chrome gets a version source. Docs/Sheets/Slides/Chat/Copper/Password Manager are Chrome PWA shims with their own shim versions - a developer-level source here would report Chrome's number for all of them.",
       "productMatchers": {
         "Chrome": {
-          "updateUrl": "https://versionhistory.googleapis.com/v1/chrome/platforms/mac/channels/stable/versions",
+          "updateUrl": "https://versionhistory.googleapis.com/v1/chrome/platforms/mac/channels/stable/versions/all/releases?filter=endtime=none",
           "versionRegex": "\"version\"\\s*:\\s*\"(\\d+\\.\\d+\\.\\d+\\.\\d+)\"",
-          "downloadUrl": "https://www.google.com/chrome/"
+          "downloadUrl": "https://www.google.com/chrome/",
+          "versionPick": "max"
         },
         "Docs": {
           "notCheckable": true

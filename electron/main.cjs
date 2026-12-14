@@ -914,7 +914,14 @@ ipcMain.handle('library:rescanItems', async (_event, ids) => {
 ipcMain.handle('updates:check', async (_event, items) => {
   try {
     const onProgress = (p) => sendToRenderer('progress:updates', p);
-    const result = await checkUpdatesForItems(items || [], { onProgress });
+    // A targeted check (rescan-selected) still needs the rest of the library
+    // so a format with a placeholder version can borrow its sibling's.
+    let allItems = null;
+    try {
+      const c = (await loadCache(userDataDir())) || {};
+      allItems = (c.library && Array.isArray(c.library.items)) ? c.library.items : null;
+    } catch { /* fall back to the batch itself */ }
+    const result = await checkUpdatesForItems(items || [], { onProgress, allItems });
     // Persist updates results so they survive a restart.
     try {
       const existing = (await loadCache(userDataDir())) || {};

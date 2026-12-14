@@ -262,7 +262,51 @@ async function runWithConcurrency(tasks, n) {
  *                   each time an item is checked
  * @returns {Array} status records, one per item
  */
+
+// Some formats ship a wrapper whose plist version says nothing about the
+// product (every Arturia AAX reports the wrapper's 1.4.6; Focusrite's VST3s
+// report 0.0.0). When that happens and another format of the SAME product
+// reports a real version, compare that instead of giving up with "unknown".
+// Vendors in this situation install every format from one installer, so the
+// sibling's version is the best evidence there is; the result says so.
+function familyKeyForVersion(item) {
+  const strip = (x) => String(x || '').toLowerCase()
+    .replace(/\b(vst3|vst2|vst|aax|audiounit|au|clap)\b/g, '')
+    .replace(/[^a-z0-9]/g, '');
+  return `${strip(item.developer)}|${strip(item.name)}`;
+}
+
+function buildSiblingVersions(items) {
+  const map = new Map();
+  for (const it of items) {
+    if (!it || isNonInformativeVersion(it.registry || {}, it.version)) continue;
+    const k = familyKeyForVersion(it);
+    const prev = map.get(k);
+    if (!prev || compareVersions(prev.version, String(it.version)) === 'outdated') {
+      map.set(k, { version: String(it.version), format: it.format || null });
+    }
+  }
+  return map;
+}
+
 async function checkUpdatesForItems(items, opts = {}) {
+  const siblingVersions = buildSiblingVersions(Array.isArray(opts.allItems) ? opts.allItems : items);
+  function siblingFor(item, reg) {
+    if (!isNonInformativeVersion(reg, item.version)) return null;
+    return siblingVersions.get(familyKeyForVersion(item)) || null;
+  }
+  function compareVersionFor(item, reg) {
+    const sib = siblingFor(item, reg);
+    return sib ? sib.version : item.version;
+  }
+  function siblingNote(item, reg) {
+    const sib = siblingFor(item, reg);
+    if (!sib) return {};
+    return {
+      installedFromSibling: sib,
+      message: `This ${item.format || 'copy'} doesn't report a real version, so Plugr compared the ${sib.format || 'other format'}'s ${sib.version}.`,
+    };
+  }
   const onProgress = typeof opts.onProgress === 'function' ? opts.onProgress : () => {};
   const total = items.length;
   let done = 0;
@@ -304,13 +348,14 @@ async function checkUpdatesForItems(items, opts = {}) {
         const sp = await checkSparkleFeed(sparkleUrl);
         if (sp && sp.latest && sp.latest.version) {
           const latest = sp.latest.version;
-          const cmp = verdictFor(reg, item.version, latest);
+          const cmp = verdictFor(reg, compareVersionFor(item, reg), latest);
           emitProgress(item);
           return {
             id: item.id,
             status: cmp,
             message: cmp === 'unknown' ? NONINFORMATIVE_MESSAGE : undefined,
             ...reportsAsNote(reg, item.version, latest),
+            ...siblingNote(item, reg),
             latestVersion: latest,
             installedVersion: item.version,
             homepage: reg.homepage,
@@ -396,13 +441,14 @@ async function checkUpdatesForItems(items, opts = {}) {
           via: viaRender ? 'render' : undefined,
         };
       }
-      const cmp = verdictFor(reg, item.version, latest);
+      const cmp = verdictFor(reg, compareVersionFor(item, reg), latest);
       emitProgress(item);
       return {
         id: item.id,
         status: cmp,
         message: cmp === 'unknown' ? NONINFORMATIVE_MESSAGE : undefined,
         ...reportsAsNote(reg, item.version, latest),
+            ...siblingNote(item, reg),
         latestVersion: latest,
         installedVersion: item.version,
         // Marks a result that only exists because the page was rendered in
@@ -424,13 +470,14 @@ async function checkUpdatesForItems(items, opts = {}) {
           const rendered = await renderOnce(reg.updateUrl);
           const latest = extractVersion(rendered, reg.versionRegex, reg.versionPick);
           if (latest) {
-            const cmp = verdictFor(reg, item.version, latest);
+            const cmp = verdictFor(reg, compareVersionFor(item, reg), latest);
             emitProgress(item);
             return {
               id: item.id,
               status: cmp,
             message: cmp === 'unknown' ? NONINFORMATIVE_MESSAGE : undefined,
             ...reportsAsNote(reg, item.version, latest),
+            ...siblingNote(item, reg),
               latestVersion: latest,
               installedVersion: item.version,
               via: 'render',
