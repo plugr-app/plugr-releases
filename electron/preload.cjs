@@ -180,7 +180,7 @@ contextBridge.exposeInMainWorld('pluginHub', {
   activateLicense: (licenseKey) => ipcRenderer.invoke('license:activate', { licenseKey }),
   validateLicense: () => ipcRenderer.invoke('license:validate'),
   deactivateLicense: () => ipcRenderer.invoke('license:deactivate'),
-  // `openCheckout(url)` opens the LemonSqueezy hosted checkout page in
+  // `openCheckout(url)` opens the Polar hosted checkout page in
   // the user's default browser. The renderer composes the URL based on
   // which tier the user picked.
   openCheckout: (url) => ipcRenderer.invoke('license:openCheckout', { url }),

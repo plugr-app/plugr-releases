@@ -7,12 +7,12 @@ import { CHECKOUT_TIERS, LIFETIME_LAUNCH_DISCOUNT } from '../lib/checkoutConfig.
 //   - User opens it from Help → License → "Upgrade".
 //
 // Three tier cards side-by-side: Monthly / Annual / Lifetime. Each
-// opens its LemonSqueezy checkout URL in the user's default browser
+// opens its Polar checkout URL in the user's default browser
 // via the IPC bridge (`window.pluginHub.openCheckout(url)`).
 //
 // If the checkout URLs aren't set up yet (CHECKOUT_TIERS[*].checkoutUrl
 // is empty), we show a clear "Setup pending" state instead of broken
-// buttons — Josh can ship the binary before LemonSqueezy is configured
+// buttons — Josh can ship the binary before checkout is configured
 // and the UI still reads sensibly.
 //
 // Props:
@@ -100,7 +100,7 @@ export default function BuyDialog({ onClose, onOpenCheckout }) {
           opacity: 0.65,
           lineHeight: 1.5,
         }}>
-          Payment handled by LemonSqueezy (merchant of record). All plans
+          Payment handled by Polar (merchant of record). All plans
           come with a 14-day refund window — email{' '}
           <strong>support@plugr.co</strong> within 14 days and we'll
           refund, no questions. The Deals tab and read-only library

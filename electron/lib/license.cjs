@@ -1,39 +1,30 @@
-// License management for Plugr (LemonSqueezy integration).
+// License management for Plugr (Polar integration).
 //
-// Architecture (per TODO.md monetization spec):
-//   1. User buys via LemonSqueezy → receives license key by email,
-//      format roughly `XXXXX-XXXXX-XXXXX-XXXXX` (LemonSqueezy default).
-//   2. User pastes key into Preferences → License → "Activate".
-//   3. We POST to LemonSqueezy's `/v1/licenses/activate` endpoint with
-//      the key + an `instance_name` (we use the device fingerprint).
-//      Response carries: tier (from product variant), expiry, seat
-//      counter, instance ID.
-//   4. We sign the response payload locally with HMAC + store at
-//      `userData/license.json`. Subsequent app launches read this
-//      locally without a network call.
-//   5. Every 7 days we re-validate via `/v1/licenses/validate`. On
-//      success, refresh the local token. On network failure, fall
-//      into the 30-day offline grace window.
-//   6. Beyond the grace window: enter "expired" mode (same UX as a
-//      lapsed trial — read-only library + projects, deals still
-//      open, paid features locked).
+// Lemon Squeezy, the original processor, stops processing on March 31,
+// 2027 and its license keys stop working with it, so Plugr sells through
+// Polar (merchant of record, built-in license keys). Polar's license-key
+// endpoints under /v1/customer-portal/ need NO secret token, so the app
+// talks to Polar directly and Plugr still needs no server of its own.
 //
-// Device fingerprint:
-//   - SHA-256 of `IOPlatformUUID` (read via `ioreg`) concatenated with
-//     hardware model name.
-//   - Never sent in raw form. We always send the hash.
+//   1. User buys on Polar's checkout and gets a key by email (and in
+//      Polar's customer portal).
+//   2. User pastes the key into Preferences -> License -> Activate.
+//   3. We POST /license-keys/activate with the key, our organization id,
+//      a label the user sees in their portal, and a `conditions` object
+//      holding this Mac's fingerprint hash. Polar enforces the 3-Mac
+//      limit and returns an activation id.
+//   4. We immediately validate with that activation id, which tells us
+//      the key's benefit (one benefit per plan, mapped to a tier below)
+//      and its expiry. The result is HMAC-signed into userData/license.json
+//      so later launches need no network.
+//   5. Every 7 days we validate again. A 404 means the key was revoked,
+//      refunded, expired, or the subscription ended: drop it. A network
+//      failure starts the 30-day offline grace window.
+//   6. Deactivate frees this Mac's slot (activation id).
 //
-// Configuration:
-//   - LEMONSQUEEZY_API_BASE: production endpoint
-//   - PRODUCT_VARIANT_TO_TIER: maps LemonSqueezy variant IDs to our
-//     tier strings. **YOU MUST FILL THIS IN** before going live, with
-//     the variant IDs from your LemonSqueezy dashboard. The skeleton
-//     here is annotated with the expected shape.
-//
-// Future hardening:
-//   - Add a signed-public-key bundle so we can verify tokens without
-//     hitting the network at all (Ed25519 from a key only the
-//     processor knows). Out of scope for v1.
+// The organization id and benefit ids are identifiers, not secrets:
+// Polar's docs describe these endpoints as safe for "a desktop
+// application". Never put a Polar ACCESS TOKEN in this file.
 
 const fs = require('node:fs/promises');
 const path = require('node:path');
@@ -42,17 +33,22 @@ const { execFileSync } = require('node:child_process');
 
 // ---------- Configuration (fill in before production) ----------
 
-const LEMONSQUEEZY_API_BASE = 'https://api.lemonsqueezy.com/v1';
+// PLUGR_POLAR_SANDBOX=1 points a dev build at Polar's sandbox, whose
+// organization and benefits are separate objects with their own ids.
+const USE_SANDBOX = process.env.PLUGR_POLAR_SANDBOX === '1';
+const POLAR_API_BASE = USE_SANDBOX ? 'https://sandbox-api.polar.sh' : 'https://api.polar.sh';
+const POLAR_API_VERSION = '2026-10';
 
-// Map your LemonSqueezy product/variant IDs → Plugr tier.
-// Find these in LemonSqueezy → Products → Variants → URL contains the
-// variant ID. Until you fill these in, every successful activation
-// returns the safe default tier 'monthly'.
-const PRODUCT_VARIANT_TO_TIER = {
-  '1851090': 'monthly',
-  '1851103': 'annual',
-  '1851105': 'lifetime',
-};
+const POLAR = USE_SANDBOX
+  ? {
+      organizationId: '',          // TODO: sandbox org id
+      benefitToTier: {},           // TODO: sandbox benefit id -> tier
+    }
+  : {
+      organizationId: '',          // TODO: production org id
+      // One License Keys benefit per plan, so a key says which plan it is.
+      benefitToTier: {},           // e.g. { '<benefit uuid>': 'monthly', … 'annual', … 'lifetime' }
+    };
 
 // HMAC secret for signing the locally-cached license token. Same
 // rationale as the trial-signing secret — defeats trivial JSON edits,
@@ -143,27 +139,43 @@ async function deleteToken(userDataDir) {
   catch (err) { if (err.code === 'ENOENT') return true; throw err; }
 }
 
-// ---------- LemonSqueezy API (uses Node's global fetch, Node 18+) ----------
+// ---------- Polar API (uses Node's global fetch, Node 18+) ----------
 
-async function lemonSqueezyPost(endpoint, body) {
-  // LemonSqueezy's license endpoints accept form-encoded bodies (not
-  // JSON). They live under `/v1/licenses/...`. No auth header required
-  // for activate/validate/deactivate — the license key IS the auth.
-  const url = `${LEMONSQUEEZY_API_BASE}${endpoint}`;
-  const formBody = new URLSearchParams(body).toString();
+async function polarPost(endpoint, body) {
+  const url = `${POLAR_API_BASE}/v1/customer-portal/license-keys${endpoint}`;
   const res = await fetch(url, {
     method: 'POST',
     headers: {
-      'Accept':       'application/json',
-      'Content-Type': 'application/x-www-form-urlencoded',
+      'Accept':        'application/json',
+      'Content-Type':  'application/json',
+      'Polar-Version': POLAR_API_VERSION,
     },
-    body: formBody,
-    // 15s timeout — LemonSqueezy normally responds in <500ms but
-    // we want a hard ceiling so the UI never sticks forever.
+    body: JSON.stringify({ organization_id: POLAR.organizationId, ...body }),
+    // Hard ceiling so the UI never sticks forever.
     signal: AbortSignal.timeout(15000),
   });
-  const data = await res.json().catch(() => ({}));
+  const data = res.status === 204 ? {} : await res.json().catch(() => ({}));
   return { ok: res.ok, status: res.status, data };
+}
+
+function errorDetail(data) {
+  if (!data) return '';
+  if (typeof data.detail === 'string') return data.detail;
+  if (Array.isArray(data.detail)) return data.detail.map((d) => d && d.msg).filter(Boolean).join('; ');
+  return data.error || data.message || '';
+}
+
+// Conditions are sent on activate and again on every validate: Polar
+// only validates an activation when they match, so a key's activation
+// can't be copied to another Mac along with license.json.
+function deviceConditions(fingerprint) {
+  return { device: fingerprint.slice(0, 32) };
+}
+
+function deviceLabel() {
+  let model = '';
+  try { model = execFileSync('sysctl', ['-n', 'hw.model'], { encoding: 'utf8', timeout: 2000 }).trim(); } catch { /* tolerate */ }
+  return model ? `Plugr on ${model}` : 'Plugr on a Mac';
 }
 
 // ---------- Public API ----------
@@ -176,44 +188,56 @@ async function lemonSqueezyPost(endpoint, body) {
  *   - 'invalid'   — wrong/disabled key
  *   - 'seats'     — license is at its seat limit; user must deactivate
  *                   a previous device first via the customer portal
- *   - 'network'   — couldn't reach LemonSqueezy; try again later
+ *   - 'network'   — couldn't reach Polar; try again later
  *   - 'unknown'   — anything else (with the raw status code attached)
  */
 async function activate(userDataDir, licenseKey) {
   if (!licenseKey || typeof licenseKey !== 'string') {
     return { ok: false, error: 'invalid', message: 'Enter your license key.' };
   }
+  if (!POLAR.organizationId) {
+    return { ok: false, error: 'unknown', message: 'Licensing isn\u2019t configured in this build.' };
+  }
+  const key = licenseKey.trim();
   const fingerprint = getDeviceFingerprint();
+  const conditions = deviceConditions(fingerprint);
   let res;
   try {
-    res = await lemonSqueezyPost('/licenses/activate', {
-      license_key: licenseKey.trim(),
-      instance_name: `plugr:${fingerprint.slice(0, 16)}`,
-    });
+    res = await polarPost('/activate', { key, label: deviceLabel(), conditions });
   } catch (err) {
     return { ok: false, error: 'network', message: 'Could not reach the licensing server. Check your internet and try again.' };
   }
-  if (!res.ok || !res.data || res.data.activated === false) {
-    const msg = res.data && (res.data.error || res.data.message);
-    if (res.status === 404)        return { ok: false, error: 'invalid', message: 'That license key wasn’t recognized.' };
-    if (msg && /seat/i.test(msg))  return { ok: false, error: 'seats',   message: 'This license has reached its device limit. Deactivate an older device first.' };
-    if (msg && /invalid/i.test(msg))return { ok: false, error: 'invalid', message: msg };
+  if (!res.ok) {
+    const msg = errorDetail(res.data);
+    if (res.status === 404) return { ok: false, error: 'invalid', message: 'That license key wasn\u2019t recognized.' };
+    if (res.status === 403) {
+      if (/limit/i.test(msg)) return { ok: false, error: 'seats', message: 'This license is already in use on 3 Macs. Deactivate it on one of them first (Preferences \u2192 License), or from your Polar customer portal.' };
+      return { ok: false, error: 'invalid', message: 'This license key has been revoked or has expired.' };
+    }
     return { ok: false, error: 'unknown', message: msg || `Activation failed (HTTP ${res.status}).` };
   }
-  // Successful activation. Build our local token.
-  const ls = res.data;
-  const variantId = ls.meta && ls.meta.variant_id != null ? String(ls.meta.variant_id) : null;
-  const tier = (variantId && PRODUCT_VARIANT_TO_TIER[variantId]) || 'monthly';
-  const expiresAt = ls.license_key && ls.license_key.expires_at;  // null for lifetime
+  const activationId = res.data && res.data.id;
+  // Validate straight away: the activation response doesn't say which
+  // plan the key is for; validate returns benefit_id and expires_at.
+  let v;
+  try {
+    v = await polarPost('/validate', { key, activation_id: activationId, conditions });
+  } catch (err) {
+    v = null;
+  }
+  const info = (v && v.ok && v.data) || (res.data && res.data.license_key) || {};
+  const benefitId = info.benefit_id != null ? String(info.benefit_id) : null;
+  const tier = (benefitId && POLAR.benefitToTier[benefitId]) || 'monthly';
   const token = {
-    version:        1,
-    licenseKey:     licenseKey.trim(),
-    instanceId:     ls.instance && ls.instance.id,
+    version:        2,
+    provider:       'polar',
+    licenseKey:     key,
+    instanceId:     activationId,
     fingerprint,
     tier,
-    variantId,
+    benefitId,
     activatedAt:    new Date().toISOString(),
-    expiresAt:      expiresAt || null,
+    expiresAt:      info.expires_at || null,
     lastValidated:  new Date().toISOString(),
     inOfflineGrace: false,
   };
@@ -222,7 +246,7 @@ async function activate(userDataDir, licenseKey) {
 }
 
 /**
- * Validate the cached license against LemonSqueezy. Called periodically
+ * Validate the cached license against Polar. Called periodically
  * (every 7 days) and on demand from the Preferences "Refresh" button.
  *
  * On network failure, marks the token as `inOfflineGrace: true` (UI
@@ -234,19 +258,33 @@ async function validate(userDataDir) {
   if (!token) return { ok: false, error: 'no-license' };
   let res;
   try {
-    res = await lemonSqueezyPost('/licenses/validate', { license_key: token.licenseKey });
+    // A token from the Lemon Squeezy era can't be checked any more.
+    if (token.provider !== 'polar') {
+      await deleteToken(userDataDir);
+      return { ok: false, error: 'revoked' };
+    }
+    res = await polarPost('/validate', {
+      key: token.licenseKey,
+      activation_id: token.instanceId,
+      conditions: deviceConditions(token.fingerprint),
+    });
   } catch (err) {
     return handleValidationNetworkFailure(userDataDir, token);
   }
-  if (!res.ok || !res.data) return handleValidationNetworkFailure(userDataDir, token);
-  if (res.data.valid === false) {
-    // License was revoked or refunded — drop it and force re-entry.
+  // Polar: "Treat any 404 from validate as 'no access'." That covers a
+  // revoked, refunded, expired or ended-subscription key.
+  if (res.status === 404) {
     await deleteToken(userDataDir);
     return { ok: false, error: 'revoked' };
   }
-  // Success — refresh the local token.
+  if (!res.ok || !res.data) return handleValidationNetworkFailure(userDataDir, token);
+  // Success — refresh the local token (expiry and plan can change).
+  const benefitId = res.data.benefit_id != null ? String(res.data.benefit_id) : token.benefitId;
   const updated = {
     ...token,
+    benefitId,
+    tier:           (benefitId && POLAR.benefitToTier[benefitId]) || token.tier,
+    expiresAt:      res.data.expires_at || null,
     lastValidated:  new Date().toISOString(),
     inOfflineGrace: false,
   };
@@ -272,17 +310,16 @@ async function handleValidationNetworkFailure(userDataDir, token) {
 
 /**
  * Deactivate this device's seat. Used when the user clicks "Sign out"
- * from the Preferences → License section. LemonSqueezy frees the seat
+ * from the Preferences → License section. Polar frees the slot
  * so they can activate on a different Mac.
  */
 async function deactivate(userDataDir) {
   const token = await readToken(userDataDir);
   if (!token) return { ok: true };   // already gone
   try {
-    await lemonSqueezyPost('/licenses/deactivate', {
-      license_key:  token.licenseKey,
-      instance_id:  token.instanceId,
-    });
+    if (token.provider === 'polar' && token.instanceId) {
+      await polarPost('/deactivate', { key: token.licenseKey, activation_id: token.instanceId });
+    }
   } catch (err) {
     // We still drop the local token even if the remote call failed —
     // worst case, the user has to email support to free the seat,

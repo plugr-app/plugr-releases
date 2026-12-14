@@ -38,7 +38,7 @@ function isDevMode() {
   // app.isPackaged is the canonical signal: true in a built .app / DMG,
   // false when running via `npm run dev` (Electron loads from source).
   // The PLUGR_FORCE_LICENSE_CHECK env var disables the bypass so we
-  // can test real activation/validation against LemonSqueezy from
+  // can test real activation/validation against Polar from
   // within `npm run dev` (otherwise the dev-mode shortcut returns
   // tier='dev' before the license module is ever consulted).
   if (process.env.PLUGR_FORCE_LICENSE_CHECK === '1') return false;

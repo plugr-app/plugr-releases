@@ -8,8 +8,8 @@ import { CUSTOMER_PORTAL_URL } from '../lib/checkoutConfig.js';
 //   - Active-device details (which Mac, when activated, when last
 //     re-validated, masked key)
 //   - Deactivate this device (frees the seat so user can use another Mac)
-//   - Refresh validation (manual check against LemonSqueezy)
-//   - Manage at LemonSqueezy customer portal (web link)
+//   - Refresh validation (manual check against Polar)
+//   - Manage at Polar's customer portal (web link)
 //   - Upgrade CTA (opens BuyDialog) when not licensed
 //
 // Props:
@@ -115,7 +115,7 @@ export default function LicenseSection({ api, entitlements, onChanged, onUpgrade
                   ? formatDate(entitlements.license.expiresAt)
                   : 'Never (lifetime)';
               }
-              // Monthly / annual: LemonSqueezy ties the license to
+              // Monthly / annual: Polar ties the license to
               // subscription status, not a hard expiry date. Show the
               // renewal cadence instead of a fake "Never" date.
               if (entitlements.license.expiresAt) return formatDate(entitlements.license.expiresAt);
@@ -232,7 +232,7 @@ export default function LicenseSection({ api, entitlements, onChanged, onUpgrade
       </p>
       <ul style={{ fontSize: '13px', lineHeight: 1.7, paddingLeft: '20px' }}>
         <li><strong>Still have the old Mac?</strong> Open Plugr there → Help → License → <em>Sign out this device</em>. The seat frees up immediately.</li>
-        <li><strong>Don't have access to it?</strong> Click <em>Manage subscription</em> above to open your LemonSqueezy customer portal in a browser. You can see every active device on your license and deactivate any of them remotely.</li>
+        <li><strong>Don't have access to it?</strong> Click <em>Manage subscription</em> above to open your Polar customer portal in a browser. You can see every active device on your license and deactivate any of them remotely.</li>
         <li><strong>Stuck?</strong> Email <strong>support@plugr.co</strong> and we'll free the seat for you.</li>
       </ul>
     </div>

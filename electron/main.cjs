@@ -3938,7 +3938,7 @@ ipcMain.handle('license:activate', async (_event, { licenseKey } = {}) => {
 });
 
 // Force a validation pass — wired to a "Refresh" button in the License
-// preferences so the user can verify they're connected to LemonSqueezy.
+// preferences so the user can verify they're connected to Polar.
 ipcMain.handle('license:validate', async () => {
   try {
     const res = await licenseModule.validate(userDataDir());
@@ -3950,7 +3950,7 @@ ipcMain.handle('license:validate', async () => {
 });
 
 // User clicked "Deactivate this device" / "Sign out" in Preferences →
-// License. Frees the seat on LemonSqueezy so they can activate on a
+// License. Frees the seat on Polar so they can activate on a
 // different Mac.
 ipcMain.handle('license:deactivate', async () => {
   try {
@@ -3962,7 +3962,7 @@ ipcMain.handle('license:deactivate', async () => {
   }
 });
 
-// Open the LemonSqueezy checkout in the user's default browser. The
+// Open the Polar checkout in the user's default browser. The
 // checkout URL is composed in the renderer (it's just a static link
 // per tier), so this is just `shell.openExternal`. We keep it as an
 // IPC so the renderer doesn't have to know about Electron's shell API.
