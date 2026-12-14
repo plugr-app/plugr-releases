@@ -10,7 +10,7 @@ export default function HelpDialog({
   customFolders, onAddCustomFolder, onRemoveCustomFolder,
   api, pushToast,
   defaultTabPref, onDefaultTabPrefChange,
-  filterHints, onFilterHintsChange,
+  filterHints, onFilterHintsChange, libraryPrefs,
   showNonCheckable, onShowNonCheckableChange,
   // License tab plumbing — fed by App.jsx so this dialog stays a
   // pure renderer of state (no IPC of its own beyond LicenseSection).
@@ -51,6 +51,7 @@ export default function HelpDialog({
               onFilterHintsChange={onFilterHintsChange}
               showNonCheckable={showNonCheckable}
               onShowNonCheckableChange={onShowNonCheckableChange}
+              libraryPrefs={libraryPrefs}
               api={api}
               pushToast={pushToast}
             />
@@ -79,7 +80,7 @@ export default function HelpDialog({
 // Preferences — default-tab choice + support actions + diagnostics.
 // Three sections separated by short headings; layout stays inside a
 // single .help-prose container so all settings are scrollable together.
-function PreferencesTab({ defaultTabPref, onDefaultTabPrefChange, currencyPref, onCurrencyPrefChange, api, pushToast, filterHints, onFilterHintsChange, showNonCheckable, onShowNonCheckableChange }) {
+function PreferencesTab({ defaultTabPref, onDefaultTabPrefChange, currencyPref, onCurrencyPrefChange, api, pushToast, filterHints, onFilterHintsChange, showNonCheckable, onShowNonCheckableChange, libraryPrefs }) {
   const options = [
     { id: 'library',  label: 'Plugins & Apps',
       hint: 'Always open the software organizer when Plugr launches (Default)' },
@@ -193,6 +194,30 @@ function PreferencesTab({ defaultTabPref, onDefaultTabPrefChange, currencyPref, 
       {/* Library display ────────────────────────────────────────── */}
       <h3 style={{ marginTop: 28 }}>Library display</h3>
       <div style={{ display: 'flex', flexDirection: 'column', gap: 12, marginTop: 12 }}>
+        {libraryPrefs && (
+          <>
+            <PrefCheck
+              checked={libraryPrefs.groupFormats}
+              onChange={libraryPrefs.onGroupFormatsChange}
+              title="One row per plugin"
+              hint="Show a plugin's VST3, AU, AAX and other formats together as one row or card. Turn off to list every format separately."
+            />
+            <PrefCheck
+              checked={libraryPrefs.separateMajors}
+              onChange={libraryPrefs.onSeparateMajorsChange}
+              title="Count major upgrades separately"
+              hint="Keep whole new major versions (RX 11 → RX 12), which are usually paid, out of Updates available and give them their own row. Off by default: they count as updates, and you can ignore a plugin's major upgrades from its detail panel."
+            />
+            <label style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+              <span style={{ fontWeight: 600 }}>Projects open in</span>
+              <select value={libraryPrefs.projectsDefaultView || 'auto'} onChange={(e) => libraryPrefs.onProjectsDefaultViewChange && libraryPrefs.onProjectsDefaultViewChange(e.target.value)}>
+                <option value="auto">List until you use statuses, then the last view</option>
+                <option value="list">List</option>
+                <option value="kanban">Board</option>
+              </select>
+            </label>
+          </>
+        )}
         <label style={{ display: 'flex', alignItems: 'flex-start', gap: 10, cursor: 'pointer' }}>
           <input
             type="checkbox"
@@ -997,5 +1022,17 @@ function SyncTab({ api, pushToast }) {
         manual restore point.
       </p>
     </div>
+  );
+}
+
+function PrefCheck({ checked, onChange, title, hint }) {
+  return (
+    <label style={{ display: 'flex', alignItems: 'flex-start', gap: 10, cursor: 'pointer' }}>
+      <input type="checkbox" checked={!!checked} onChange={(e) => onChange && onChange(e.target.checked)} style={{ marginTop: 3 }} />
+      <span>
+        <span style={{ fontWeight: 600 }}>{title}</span>
+        <span style={{ display: 'block', fontSize: 12, opacity: 0.65, marginTop: 2 }}>{hint}</span>
+      </span>
+    </label>
   );
 }

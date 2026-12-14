@@ -330,7 +330,7 @@ function groupKeyOf(it) {
   return `${String(it.developer || '').toLowerCase()}|${String(it.name || '').toLowerCase().replace(/[^a-z0-9]/g, '')}`;
 }
 
-function updateBucketOf(item, u) {
+function updateBucketOf(item, u, separateMajors = false) {
   const status = u && u.status;
   if (!status) return 'nosource';
   if (status === 'not-applicable') return null;
@@ -338,7 +338,10 @@ function updateBucketOf(item, u) {
     if (isUpdateMuted(item, u)) return 'ignored';
     // A whole new major is usually a paid upgrade: kept apart so the
     // number you act on day to day is the updates you can just install.
-    return isMajorUpgrade(item, u) ? 'major' : 'outdated';
+    // Optional (Preferences): a whole new major — usually paid — gets its
+    // own row. Off by default: an update is an update, and anyone who
+    // doesn't want the reminder can ignore that plugin's major upgrades.
+    return separateMajors && isMajorUpgrade(item, u) ? 'major' : 'outdated';
   }
   if (status === 'current' || status === 'ahead') return 'current';
   if (status === 'parse-failed' || status === 'error') return 'failed';
@@ -524,6 +527,19 @@ function applyRegistryAdditions(items, additions) {
       const now = majorOf(it.version);
       if (was != null && now != null && now < was) return it;
     }
+    // A link-only source the user saved before the bundled registry could
+    // read this plugin's version shouldn't hide that version check. Keep
+    // the bundled source and use the user's page as the download link.
+    // Only for additions saved before this rule existed: a link-only
+    // source saved from now on is a deliberate choice and wins.
+    const bundled = it.registry || {};
+    const addedMs = add.addedAt ? new Date(add.addedAt).getTime() : 0;
+    if (!add.versionRegex && bundled.updateUrl && bundled.versionRegex && addedMs < LINK_ONLY_DEFER_BEFORE) {
+      return {
+        ...it,
+        registry: { ...bundled, downloadUrl: bundled.downloadUrl || add.downloadUrl || add.updateUrl },
+      };
+    }
     return {
       ...it,
       registry: { ...(it.registry || {}), ...add },
@@ -532,6 +548,7 @@ function applyRegistryAdditions(items, additions) {
     };
   });
 }
+const LINK_ONLY_DEFER_BEFORE = Date.parse('2026-12-15T00:00:00Z');
 
 /**
  * Apply user-defined companion-app overrides per developer. When a user
@@ -1224,6 +1241,9 @@ export default function App() {
   // default: the bucket names are short by necessity and "Check manually"
   // is not self-explanatory until you have read it once.
   const [filterHints, setFilterHints] = useState(true);
+  const [separateMajors, setSeparateMajors] = useState(false);
+  const [groupFormats, setGroupFormats] = useState(true);
+  const [projectsDefaultView, setProjectsDefaultView] = useState('auto');
   // Items Plugr declared not update-checkable (uninstallers, format shells,
   // helper binaries — see registryLookup.notCheckable) are hidden by
   // default. They are not products, so counting them anywhere implies a
@@ -1371,6 +1391,9 @@ export default function App() {
           }
           if (cached.data.compatFilter) setCompatFilter(cached.data.compatFilter);
           if (typeof cached.data.filterHints === 'boolean') setFilterHints(cached.data.filterHints);
+          if (typeof cached.data.separateMajorUpgrades === 'boolean') setSeparateMajors(cached.data.separateMajorUpgrades);
+          if (typeof cached.data.groupFormats === 'boolean') setGroupFormats(cached.data.groupFormats);
+          if (typeof cached.data.projectsDefaultView === 'string') setProjectsDefaultView(cached.data.projectsDefaultView);
           if (typeof cached.data.showNonCheckable === 'boolean') setShowNonCheckable(cached.data.showNonCheckable);
           if (cached.data.userDeveloperCompanions) setDevCompanions(cached.data.userDeveloperCompanions);
           if (cached.data.userCategories && typeof cached.data.userCategories === 'object') {
@@ -1935,7 +1958,7 @@ export default function App() {
     // that lacked one. Same classifier as the sidebar bucket the button
     // now hangs off, so the count in its tooltip is the work it does.
     const candidates = displayedItems.filter(
-      (it) => !isHidden(it) && updateBucketOf(it, effectiveUpdates[it.id]) === 'nosource',
+      (it) => !isHidden(it) && updateBucketOf(it, effectiveUpdates[it.id], separateMajors) === 'nosource',
     );
     if (candidates.length === 0) {
       pushToast({ kind: 'info', message: 'Every plugin already has an update source — nothing to look for.' });
@@ -2272,6 +2295,39 @@ export default function App() {
       setProgress(null);
     }
   }
+
+  // Quiet project rescan on launch. Project usage ("Never used", "Used in
+  // N projects") is only as fresh as the last project scan, which used to
+  // happen only when the user pressed Rescan — on one Mac it was 5½ months
+  // old. Once per launch, after the library has loaded, if the last scan
+  // is over a day old, rescan the known folders in the background: no
+  // progress bar, no toast. Errors are logged, not shown.
+  const projectAutoScanRef = useRef(false);
+  useEffect(() => {
+    if (projectAutoScanRef.current || !cacheLoaded || scanning || !entitlements) return;
+    const lib = projectLibrary;
+    const folders = (lib && lib.folders) || [];
+    if (!folders.length) return;
+    const last = lib.lastScannedAt ? new Date(lib.lastScannedAt).getTime() : 0;
+    if (Date.now() - last < 24 * 60 * 60 * 1000) return;
+    if (entitlements.features && entitlements.features.projectScan === false) return;
+    projectAutoScanRef.current = true;
+    (async () => {
+      try {
+        const projects = lib.projects || [];
+        const files = projects
+          .filter((p) => p.path && !folders.some((f) => p.path === f || p.path.startsWith(f + '/')))
+          .map((p) => p.path);
+        const res = await api.scanProjects({ folders, files });
+        if (!res || !res.ok || !res.data) return;
+        const data = res.data;
+        setProjectLibrary(data.projectLibrary || data);
+        try { reconcileProjectAnnotationsByName(data.projectLibrary || data); } catch { /* best-effort */ }
+      } catch (err) {
+        console.warn('[projects] background rescan failed:', err && err.message);
+      }
+    })();
+  }, [cacheLoaded, scanning, entitlements, projectLibrary]);
 
   // Persist a project's tier rating (A/B/C/D/F or null to clear).
   // Optimistic update; cache write is fire-and-forget.
@@ -3007,6 +3063,19 @@ export default function App() {
     setFilterHints(next);
     await api.setPrefs({ filterHints: next });
   }, []);
+  const applySeparateMajors = useCallback(async (next) => {
+    setSeparateMajors(next);
+    if (updateFilter === 'major' && !next) setUpdateFilter('outdated');
+    await api.setPrefs({ separateMajorUpgrades: next });
+  }, [updateFilter]);
+  const applyProjectsDefaultView = useCallback(async (next) => {
+    setProjectsDefaultView(next);
+    await api.setPrefs({ projectsDefaultView: next });
+  }, []);
+  const applyGroupFormats = useCallback(async (next) => {
+    setGroupFormats(next);
+    await api.setPrefs({ groupFormats: next });
+  }, []);
   const applyShowNonCheckable = useCallback(async (next) => {
     setShowNonCheckable(next);
     await api.setPrefs({ showNonCheckable: next });
@@ -3298,7 +3367,7 @@ export default function App() {
       // updateBucketOf(). `unknown` is still accepted as a filter value so a
       // persisted selection from the old single bucket keeps working; it maps
       // onto everything that is not a definitive outdated/current answer.
-      const bucket = updateBucketOf(it, effectiveUpdates[it.id]);
+      const bucket = updateBucketOf(it, effectiveUpdates[it.id], separateMajors);
       if (updateFilter === 'unknown') {
         if (bucket !== 'manual' && bucket !== 'nosource' && bucket !== 'failed') return false;
       } else if (bucket !== updateFilter) {
@@ -3344,7 +3413,7 @@ export default function App() {
       }
     }
     return true;
-  }, [showHidden, showNonCheckable, favoritesOnly, activeFormats, activeCategory, activeDeveloper, activeTag, updateFilter, cleanupFilter, compatFilter, search, effectiveUpdates, projectFilter, projectMatch, formatLeftoverIds]);
+  }, [showHidden, showNonCheckable, favoritesOnly, activeFormats, activeCategory, activeDeveloper, activeTag, updateFilter, cleanupFilter, compatFilter, search, effectiveUpdates, projectFilter, projectMatch, formatLeftoverIds, separateMajors]);
 
   const filteredItems = useMemo(() => {
     let items = displayedItems.filter((it) => matchesFilters(it));
@@ -3376,15 +3445,7 @@ export default function App() {
   // attention (an update first), else VST3 > AU > AAX > CLAP > VST2; it
   // carries every member's format and their combined size. Selecting it
   // selects all its formats for bulk actions.
-  const [groupFormats, setGroupFormats] = useState(() => {
-    try { return window.localStorage.getItem('plugr.groupFormats') !== '0'; } catch { return true; }
-  });
-  const toggleGroupFormats = useCallback(() => {
-    setGroupFormats((v) => {
-      try { window.localStorage.setItem('plugr.groupFormats', v ? '0' : '1'); } catch { /* ignore */ }
-      return !v;
-    });
-  }, []);
+  const toggleGroupFormats = useCallback(() => applyGroupFormats(!groupFormats), [applyGroupFormats, groupFormats]);
   const { listItems, groupMembers } = useMemo(() => {
     if (!groupFormats) return { listItems: filteredItems, groupMembers: null };
     const RANK = { VST3: 0, AU: 1, AAX: 2, CLAP: 3, VST2: 4, Waves: 5, App: 6 };
@@ -3402,7 +3463,7 @@ export default function App() {
       const g = groups.get(key);
       if (g.length === 1) { out.push(g[0]); continue; }
       const sorted = [...g].sort((a, b) => (RANK[a.format] ?? 9) - (RANK[b.format] ?? 9));
-      const bucket = (m) => updateBucketOf(m, effectiveUpdates[m.id]);
+      const bucket = (m) => updateBucketOf(m, effectiveUpdates[m.id], separateMajors);
       const rep = sorted.find((m) => bucket(m) === 'outdated') || sorted.find((m) => bucket(m) === 'major') || sorted[0];
       const formats = [...new Set(sorted.flatMap((m) => (m.formats && m.formats.length ? m.formats : [m.format])))];
       members.set(rep.id, g);
@@ -3410,7 +3471,7 @@ export default function App() {
       out.push({ ...rep, name: niceName || rep.name, formats, sizeBytes: g.reduce((n, m) => n + (m.sizeBytes || 0), 0), groupSize: g.length });
     }
     return { listItems: out, groupMembers: members };
-  }, [groupFormats, filteredItems, effectiveUpdates]);
+  }, [groupFormats, filteredItems, effectiveUpdates, separateMajors]);
   const expandGroupIds = useCallback((ids) => {
     if (!groupMembers) return ids;
     const out = new Set(ids);
@@ -3593,7 +3654,7 @@ export default function App() {
     for (const it of displayedItems) {
       if (isHidden(it)) continue;
       const u = effectiveUpdates[it.id];
-      if (updateBucketOf(it, u) !== 'outdated') continue;
+      if (updateBucketOf(it, u, separateMajors) !== 'outdated') continue;
       const k = `${it.id}@${u.latestVersion}`;
       now[k] = 1;
       if (seen && !seen[k] && !fresh.has(it.name)) fresh.set(it.name, u.latestVersion);
@@ -3610,7 +3671,7 @@ export default function App() {
         setUpdateFilter('outdated');
       };
     } catch { /* notifications unavailable */ }
-  }, [checking, displayedItems, effectiveUpdates, isHidden]);
+  }, [checking, displayedItems, effectiveUpdates, isHidden, separateMajors]);
 
   // Library keyboard: ↑/↓ move the selection (and the detail panel with
   // it), Esc closes the detail panel. Skipped while typing, with a
@@ -4320,7 +4381,7 @@ export default function App() {
       for (const it of itemsForUpdateSidebar) {
         const k = groupKeyOf(it);
         all.add(k);
-        const b = updateBucketOf(it, effectiveUpdates[it.id]);
+        const b = updateBucketOf(it, effectiveUpdates[it.id], separateMajors);
         if (!b || !(b in c)) continue;
         if (!seen[b]) seen[b] = new Set();
         seen[b].add(k);
@@ -4330,11 +4391,11 @@ export default function App() {
       return c;
     }
     for (const it of itemsForUpdateSidebar) {
-      const b = updateBucketOf(it, effectiveUpdates[it.id]);
+      const b = updateBucketOf(it, effectiveUpdates[it.id], separateMajors);
       if (b && b in c) c[b]++;
     }
     return c;
-  }, [itemsForUpdateSidebar, effectiveUpdates, groupFormats]);
+  }, [itemsForUpdateSidebar, effectiveUpdates, groupFormats, separateMajors]);
 
   // How much of the library Plugr can answer WITHOUT the user doing
   // anything. Shown in the toolbar because the honest headline is coverage,
@@ -4668,7 +4729,7 @@ export default function App() {
           const all = [
             { id: 'library',  label: 'Plugins & Apps', hint: 'Plugin & app organizer', hideable: false },
             { id: 'projects', label: 'Projects',       hint: 'DAW project organizer', hideable: true },
-            { id: 'apps',     label: 'Companion Apps', hint: 'Update managers — Native Access, Waves Central, etc.', hideable: true },
+            { id: 'apps',     label: 'Update Managers', hint: 'Native Access, Waves Central, Plugin Alliance and the rest', hideable: true },
             { id: 'deals',    label: 'Deals',          hint: 'Sales on plugins (refreshed daily)', badge: newDealsCount, hideable: true },
             { id: 'tools',    label: 'Tools',          hint: 'Tap tempo, BPM ↔ delay, Camelot wheel, etc.', hideable: true },
           ];
@@ -4684,7 +4745,7 @@ export default function App() {
         hiddenTabs={hiddenTabs}
         allTabs={[
           { id: 'projects', label: 'Projects' },
-          { id: 'apps',     label: 'Companion Apps' },
+          { id: 'apps',     label: 'Update Managers' },
           { id: 'deals',    label: 'Deals' },
           { id: 'tools',    label: 'Tools' },
         ]}
@@ -4753,6 +4814,7 @@ export default function App() {
             <CompanionAppsView
               items={displayedItems}
               updates={effectiveUpdates}
+              separateMajors={separateMajors}
               onOpenCompanionApp={openCompanionApp}
               onCheckUpdates={runUpdateCheck}
               onRescan={rescanAndCheck}
@@ -4764,6 +4826,7 @@ export default function App() {
         <div style={tabStyle(appView === 'projects')}>
         <Frozen active={appView === 'projects'}>
         <ProjectsView
+          defaultView={projectsDefaultView}
           projectLibrary={projectLibrary}
           projectMatch={projectMatch}
           projectTags={projectTags}
@@ -5218,6 +5281,7 @@ export default function App() {
           onFilterHintsChange={applyFilterHints}
           showNonCheckable={showNonCheckable}
           onShowNonCheckableChange={applyShowNonCheckable}
+          libraryPrefs={{ groupFormats, onGroupFormatsChange: applyGroupFormats, separateMajors, onSeparateMajorsChange: applySeparateMajors, projectsDefaultView, onProjectsDefaultViewChange: applyProjectsDefaultView }}
           currencyPref={currencyPref}
           onCurrencyPrefChange={updateCurrencyPref}
           // License tab needs the current entitlement snapshot, a way to

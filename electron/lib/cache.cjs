@@ -202,6 +202,14 @@ async function saveCache(userDataDir, payload) {
     // entitlement downgrades so re-upgrading restores the prior setup
     // without making the user re-hide everything.
     hiddenTabs:    Array.isArray(payload.hiddenTabs) ? payload.hiddenTabs : [],
+    // Library display prefs (Preferences). filterHints and
+    // showNonCheckable were allowlisted in prefs:set but missing here, so
+    // they were silently dropped on every save and reset on relaunch.
+    filterHints: typeof payload.filterHints === 'boolean' ? payload.filterHints : true,
+    showNonCheckable: typeof payload.showNonCheckable === 'boolean' ? payload.showNonCheckable : false,
+    separateMajorUpgrades: typeof payload.separateMajorUpgrades === 'boolean' ? payload.separateMajorUpgrades : false,
+    groupFormats: typeof payload.groupFormats === 'boolean' ? payload.groupFormats : true,
+    projectsDefaultView: typeof payload.projectsDefaultView === 'string' ? payload.projectsDefaultView : 'auto',
     savedAt: new Date().toISOString(),
   };
   await fs.writeFile(tmp, JSON.stringify(data, null, 2), 'utf8');

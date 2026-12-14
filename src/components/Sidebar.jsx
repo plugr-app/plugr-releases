@@ -21,7 +21,7 @@ const UPDATE_OPTIONS = [
   {
     value: 'outdated',
     label: 'Updates available',
-    hint: 'A newer version of the one you own is published — usually a free update you can install now.',
+    hint: 'A newer version is published than the one you have installed. A “Major upgrade” chip means the jump is to a new major version, which is usually a paid upgrade rather than a free patch. To count those separately, turn on “Count major upgrades separately” in Preferences.',
   },
   {
     value: 'major',

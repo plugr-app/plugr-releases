@@ -82,7 +82,7 @@ export default function CompanionAppsDialog({ items, onOpenCompanionApp, onClose
         }}
       >
         <div style={{ padding: '14px 18px', borderBottom: '1px solid var(--line, rgba(127,127,127,0.18))' }}>
-          <div style={{ fontSize: '15px', fontWeight: 600 }}>Companion apps</div>
+          <div style={{ fontSize: '15px', fontWeight: 600 }}>Update managers</div>
           <div style={{ fontSize: '12px', opacity: 0.65, marginTop: '2px' }}>
             Open the update managers used by developers whose updates aren't directly checked in Plugr. Click any to launch.
           </div>

@@ -211,6 +211,11 @@ async function patchCache(patch) {
       // for why we preserve the list even when the entitlement isn't
       // active — re-upgrading should restore the prior layout.
       hiddenTabs:    Array.isArray(existing.hiddenTabs) ? existing.hiddenTabs : [],
+      filterHints: typeof existing.filterHints === 'boolean' ? existing.filterHints : true,
+      showNonCheckable: typeof existing.showNonCheckable === 'boolean' ? existing.showNonCheckable : false,
+      separateMajorUpgrades: typeof existing.separateMajorUpgrades === 'boolean' ? existing.separateMajorUpgrades : false,
+      groupFormats: typeof existing.groupFormats === 'boolean' ? existing.groupFormats : true,
+      projectsDefaultView: typeof existing.projectsDefaultView === 'string' ? existing.projectsDefaultView : 'auto',
       ...patch,
     };
     await saveCache(userDataDir(), merged);
@@ -489,7 +494,7 @@ function buildAppMenu() {
         { type: 'separator' },
         { label: 'Scan DAW Projects…', accelerator: 'CmdOrCtrl+Shift+P', click: () => sendToRenderer('menu:scanProjects') },
         { type: 'separator' },
-        { label: 'Open Companion Apps…', click: () => sendToRenderer('menu:openCompanionApps') },
+        { label: 'Open Update Managers…', click: () => sendToRenderer('menu:openCompanionApps') },
         { type: 'separator' },
         { label: 'Export Library as CSV…', accelerator: 'CmdOrCtrl+Shift+E', click: () => sendToRenderer('menu:exportCsv') },
         { label: 'Export Backup…', click: () => sendToRenderer('menu:exportBackup') },
@@ -1851,7 +1856,7 @@ ipcMain.handle('theme:set', async (_event, themePreference) => {
 
 // Persist a small set of UI preferences. Restricted to known keys so a
 // renderer compromise can't write arbitrary fields into the cache.
-const ALLOWED_PREF_KEYS = new Set(['categorySort', 'developerSort', 'formatSort', 'customFolders', 'columnWidths', 'compatFilter', 'userCategories', 'sidebarSectionOrder', 'sortBy', 'sortDir', 'view', 'appView', 'audioVolume', 'defaultTab', 'currencyPref', 'hiddenTabs', 'filterHints', 'showNonCheckable']);
+const ALLOWED_PREF_KEYS = new Set(['categorySort', 'developerSort', 'formatSort', 'customFolders', 'columnWidths', 'compatFilter', 'userCategories', 'sidebarSectionOrder', 'sortBy', 'sortDir', 'view', 'appView', 'audioVolume', 'defaultTab', 'currencyPref', 'hiddenTabs', 'filterHints', 'showNonCheckable', 'separateMajorUpgrades', 'groupFormats', 'projectsDefaultView']);
 // App version for the About tab. Trivial, but the preload exposed
 // getVersion → 'app:getVersion' without a matching handler, so the
 // About tab silently showed no version number.

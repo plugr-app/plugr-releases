@@ -40,7 +40,7 @@ function avatarInitials(name) {
   return words.map((w) => w[0]).join('').toUpperCase().slice(0, 2);
 }
 
-export default function CompanionAppsView({ items, updates, onOpenCompanionApp, onCheckUpdates, onRescan }) {
+export default function CompanionAppsView({ items, updates, onOpenCompanionApp, onCheckUpdates, onRescan, separateMajors = false }) {
   const [sortBy, setSortBy] = useState('updates');
   const apps = useMemo(() => {
     const byKey = new Map();
@@ -83,7 +83,7 @@ export default function CompanionAppsView({ items, updates, onOpenCompanionApp, 
       // counted apart: opening Native Access won't hand you 141 paid
       // iZotope upgrades, so they mustn't inflate its update badge.
       if (u && u.status === 'outdated' && !isUpdateMuted(it, u)) {
-        if (isMajorUpgrade(it, u)) entry.majorCount += 1;
+        if (separateMajors && isMajorUpgrade(it, u)) entry.majorCount += 1;
         else entry.updateCount += 1;
       }
     }
@@ -110,13 +110,12 @@ export default function CompanionAppsView({ items, updates, onOpenCompanionApp, 
       arr.sort((a, b) => b.pluginCount - a.pluginCount || naturalCompare(a.name, b.name));
     }
     return arr;
-  }, [items, updates, sortBy]);
+  }, [items, updates, sortBy, separateMajors]);
 
   return (
     <div style={pageStyle}>
       <div style={containerStyle}>
         <div style={headerStyle}>
-          <div style={eyebrowStyle}>COMPANION APPS</div>
           <h1 style={titleStyle}>Update managers</h1>
           <p style={subtleText}>
             Every update manager detected across your library — Native Access, Waves Central, Plugin Alliance Installation Manager, and so on. Click <strong>Open</strong> on any one to launch it for a quick batch-update pass.

@@ -683,8 +683,12 @@ code {
 .row.pickable.child { padding-left: 24px; color: var(--muted); }
 .row.pickable.child.active { color: var(--text); }
 .row .row-label { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* Readable secondary text (counts, hints, sizes, status notes) uses
+   --muted, which meets WCAG AA 4.5:1 on panel backgrounds. --muted-2 is
+   kept for placeholders, separators, drag handles and disabled items,
+   where the lower contrast is the point. */
 .row .row-count {
-  color: var(--muted-2); font-size: 11px;
+  color: var(--muted); font-size: 11px;
   background: var(--bg-2); border-radius: 999px; padding: 1px 7px; min-width: 22px; text-align: center;
 }
 .row.pickable:hover { background: var(--bg-2); }
@@ -920,7 +924,7 @@ code {
  * Dashed border signals intentional inaction vs "haven't checked yet". */
 .badge.badge-ignored {
   background: var(--bg-2);
-  color: var(--muted-2);
+  color: var(--muted);
   border-color: var(--line-2);
   border-style: dashed;
 }
@@ -1197,7 +1201,7 @@ body.is-col-resizing * { cursor: col-resize !important; }
   margin-bottom: 14px;
 }
 .detail-status-text { font-size: 12px; color: var(--muted); }
-.detail-status-text.muted { color: var(--muted-2); }
+.detail-status-text.muted { color: var(--muted); }
 
 /* Compact one-line summary for Plugin info top fields (Format/Version
  * /Size/Min macOS). Replaces 4 separate label-value rows with a single
@@ -1336,7 +1340,7 @@ body.is-col-resizing * { cursor: col-resize !important; }
 .list-row.dup-superseded { background: rgba(255,180,84,.05); }
 .list-row.dup-duplicate { background: rgba(255,107,107,.05); }
 
-.size-tag { color: var(--muted-2); }
+.size-tag { color: var(--muted); }
 
 .detail-cleanup {
   border-radius: 10px;
@@ -1391,7 +1395,7 @@ body.is-col-resizing * { cursor: col-resize !important; }
 .cleanup-list-size { color: var(--muted); font-variant-numeric: tabular-nums; }
 
 /* Sidebar size hint */
-.row .row-label .hint { color: var(--muted-2); font-size: 11px; margin-left: 4px; }
+.row .row-label .hint { color: var(--muted); font-size: 11px; margin-left: 4px; }
 
 /* ---------- Favorites ---------- */
 .fav-star {
@@ -1521,7 +1525,7 @@ body.is-col-resizing * { cursor: col-resize !important; }
   background: var(--bg-2);
   border-radius: 4px;
 }
-.candidates-hint .muted { color: var(--muted-2); }
+.candidates-hint .muted { color: var(--muted); }
 
 .dev-display { padding: 4px 0; font-size: 13px; }
 .dev-input {

@@ -353,6 +353,7 @@ function ProjectsViewInner({
   customStatuses,
   projectKeyOverrides,
   libraryItems,
+  defaultView = 'auto',
   // Actions wired from App.jsx.
   onAddProjectFolder,
   onRescanProjects,
@@ -453,7 +454,15 @@ function ProjectsViewInner({
 
   // View mode — 'list' (default table) or 'kanban' (drag-and-drop board).
   // Persisted so the user's choice survives reloads.
+  // Opening view (Preferences → Projects open in). 'list' / 'kanban'
+  // always open that way; 'auto' opens the list until any project has a
+  // status — a board where every card sits in "No status" tells you
+  // nothing — and the last-used view after that. The toggle still
+  // switches freely within a session.
   const [viewMode, setViewMode] = useState(() => {
+    if (defaultView === 'list' || defaultView === 'kanban') return defaultView;
+    const anyStatus = projectStatuses && Object.values(projectStatuses).some(Boolean);
+    if (!anyStatus) return 'list';
     try { return localStorage.getItem('plugr.projects.viewMode') || 'list'; }
     catch { return 'list'; }
   });
