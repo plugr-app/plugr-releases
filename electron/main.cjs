@@ -214,6 +214,7 @@ async function patchCache(patch) {
       filterHints: typeof existing.filterHints === 'boolean' ? existing.filterHints : true,
       showNonCheckable: typeof existing.showNonCheckable === 'boolean' ? existing.showNonCheckable : false,
       separateMajorUpgrades: typeof existing.separateMajorUpgrades === 'boolean' ? existing.separateMajorUpgrades : false,
+      notifyNewUpdates: typeof existing.notifyNewUpdates === 'boolean' ? existing.notifyNewUpdates : true,
       groupFormats: typeof existing.groupFormats === 'boolean' ? existing.groupFormats : true,
       projectsDefaultView: typeof existing.projectsDefaultView === 'string' ? existing.projectsDefaultView : 'auto',
       ...patch,
@@ -1856,7 +1857,7 @@ ipcMain.handle('theme:set', async (_event, themePreference) => {
 
 // Persist a small set of UI preferences. Restricted to known keys so a
 // renderer compromise can't write arbitrary fields into the cache.
-const ALLOWED_PREF_KEYS = new Set(['categorySort', 'developerSort', 'formatSort', 'customFolders', 'columnWidths', 'compatFilter', 'userCategories', 'sidebarSectionOrder', 'sortBy', 'sortDir', 'view', 'appView', 'audioVolume', 'defaultTab', 'currencyPref', 'hiddenTabs', 'filterHints', 'showNonCheckable', 'separateMajorUpgrades', 'groupFormats', 'projectsDefaultView']);
+const ALLOWED_PREF_KEYS = new Set(['categorySort', 'developerSort', 'formatSort', 'customFolders', 'columnWidths', 'compatFilter', 'userCategories', 'sidebarSectionOrder', 'sortBy', 'sortDir', 'view', 'appView', 'audioVolume', 'defaultTab', 'currencyPref', 'hiddenTabs', 'filterHints', 'showNonCheckable', 'separateMajorUpgrades', 'notifyNewUpdates', 'groupFormats', 'projectsDefaultView']);
 // App version for the About tab. Trivial, but the preload exposed
 // getVersion → 'app:getVersion' without a matching handler, so the
 // About tab silently showed no version number.

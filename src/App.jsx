@@ -1244,6 +1244,9 @@ export default function App() {
   // is not self-explanatory until you have read it once.
   const [filterHints, setFilterHints] = useState(true);
   const [separateMajors, setSeparateMajors] = useState(false);
+  // macOS notification when a check finds new updates. On by default;
+  // Preferences → Library display turns it off.
+  const [notifyNewUpdates, setNotifyNewUpdates] = useState(true);
   const [groupFormats, setGroupFormats] = useState(true);
   const [projectsDefaultView, setProjectsDefaultView] = useState('auto');
   // Items Plugr declared not update-checkable (uninstallers, format shells,
@@ -1394,6 +1397,7 @@ export default function App() {
           if (cached.data.compatFilter) setCompatFilter(cached.data.compatFilter);
           if (typeof cached.data.filterHints === 'boolean') setFilterHints(cached.data.filterHints);
           if (typeof cached.data.separateMajorUpgrades === 'boolean') setSeparateMajors(cached.data.separateMajorUpgrades);
+          if (typeof cached.data.notifyNewUpdates === 'boolean') setNotifyNewUpdates(cached.data.notifyNewUpdates);
           if (typeof cached.data.groupFormats === 'boolean') setGroupFormats(cached.data.groupFormats);
           if (typeof cached.data.projectsDefaultView === 'string') setProjectsDefaultView(cached.data.projectsDefaultView);
           if (typeof cached.data.showNonCheckable === 'boolean') setShowNonCheckable(cached.data.showNonCheckable);
@@ -3071,6 +3075,10 @@ export default function App() {
     if (updateFilter === 'major' && !next) setUpdateFilter('outdated');
     await api.setPrefs({ separateMajorUpgrades: next });
   }, [updateFilter]);
+  const applyNotifyNewUpdates = useCallback(async (next) => {
+    setNotifyNewUpdates(next);
+    await api.setPrefs({ notifyNewUpdates: next });
+  }, []);
   const applyProjectsDefaultView = useCallback(async (next) => {
     setProjectsDefaultView(next);
     await api.setPrefs({ projectsDefaultView: next });
@@ -3664,6 +3672,10 @@ export default function App() {
     }
     try { window.localStorage.setItem(KEY, JSON.stringify(now)); } catch { /* best-effort */ }
     if (!seen || fresh.size === 0 || typeof Notification === 'undefined') return;
+    if (!notifyNewUpdates) return;
+    // You're looking at Plugr already: the sidebar count is the news.
+    // The notification is for the background check while it's out of view.
+    try { if (document.hasFocus() && document.visibilityState === 'visible') return; } catch { /* ignore */ }
     const names = [...fresh.keys()];
     const body = names.slice(0, 3).join(', ') + (names.length > 3 ? ` and ${names.length - 3} more` : '');
     try {
@@ -3674,7 +3686,7 @@ export default function App() {
         setUpdateFilter('outdated');
       };
     } catch { /* notifications unavailable */ }
-  }, [checking, displayedItems, effectiveUpdates, isHidden, separateMajors]);
+  }, [checking, displayedItems, effectiveUpdates, isHidden, separateMajors, notifyNewUpdates]);
 
   // Library keyboard: ↑/↓ move the selection (and the detail panel with
   // it), Esc closes the detail panel. Skipped while typing, with a
@@ -3944,6 +3956,13 @@ export default function App() {
       const updIgnored = !!(item.ignoreAllUpdates || (updOutdated && isUpdateMuted(item, upd)));
       const updIsMajor = updOutdated && isMajorUpgrade(item, upd);
 
+      // With "One per plugin" on, this row stands for every format of the
+      // plugin. Ignore, favourite, hide and rescan act on all of them, as
+      // the row suggests; Show in Finder and Trash stay on the one file.
+      const fam = (groupMembers && groupMembers.get(item.id)) || [item];
+      const setFam = (patch) => fam.forEach((m) => setItemOverride(m.id, typeof patch === 'function' ? patch(m) : patch));
+      const famFormat = fam.length > 1 && item.format ? ` ${item.format}` : '';
+
       items = [
         { label: 'Copy plugin name', action: () => copy(item.name) },
         { label: 'Copy developer', action: () => copy(item.developer || '') },
@@ -3955,13 +3974,14 @@ export default function App() {
         { divider: true },
         {
           label: 'Rescan this plugin',
-          action: () => rescanAndCheck([item.id]),
+          action: () => rescanAndCheck(fam.map((m) => m.id)),
         },
         { divider: true },
         ...(updOutdated && !updIgnored ? [
           {
             label: 'Ignore this update',
-            action: () => setItemOverride(item.id, { ignoredUpdateVersion: upd.latestVersion }),
+            // Each format pins its own latest version; they can differ.
+            action: () => setFam((m) => ({ ignoredUpdateVersion: (effectiveUpdates[m.id] && effectiveUpdates[m.id].latestVersion) || upd.latestVersion })),
           },
           // Offered only on a genuine major jump. Broader than pinning
           // one version (survives point releases of the major you don't
@@ -3969,11 +3989,11 @@ export default function App() {
           // itself once the installed major catches up).
           ...(updIsMajor ? [{
             label: 'Ignore major upgrades',
-            action: () => setItemOverride(item.id, { ignoreMajorUpgrades: true }),
+            action: () => setFam({ ignoreMajorUpgrades: true }),
           }] : []),
           {
             label: 'Ignore all updates',
-            action: () => setItemOverride(item.id, { ignoreAllUpdates: true }),
+            action: () => setFam({ ignoreAllUpdates: true }),
           },
         ] : []),
         ...(updIgnored ? [
@@ -3983,7 +4003,7 @@ export default function App() {
               : item.ignoreMajorUpgrades
                 ? 'Stop ignoring major upgrades'
                 : 'Stop ignoring this update',
-            action: () => setItemOverride(item.id, {
+            action: () => setFam({
               ignoreAllUpdates: null,
               ignoredUpdateVersion: null,
               ignoreMajorUpgrades: null,
@@ -4023,22 +4043,22 @@ export default function App() {
         { divider: true },
         {
           label: item.favorite ? '☆ Unfavorite' : '★ Favorite',
-          action: () => setItemOverride(item.id, { favorite: !item.favorite }),
+          action: () => setFam({ favorite: !item.favorite }),
         },
         {
           label: item.hidden ? 'Unhide' : 'Hide',
-          action: () => setItemOverride(item.id, { hidden: !item.hidden }),
+          action: () => setFam({ hidden: !item.hidden }),
         },
         { divider: true },
         {
-          label: 'Move to Trash…',
+          label: famFormat ? `Move this${famFormat} to Trash…` : 'Move to Trash…',
           danger: true,
           action: () => trashItem(item),
         },
       ];
     }
     setContextMenu({ x, y, item, items });
-  }, [filteredItems, selectedIds, expandGroupIds, registryAdditions, effectiveUpdates, setItemOverride, trashItem, rescanAndCheck]);
+  }, [filteredItems, selectedIds, expandGroupIds, groupMembers, registryAdditions, effectiveUpdates, setItemOverride, trashItem, rescanAndCheck]);
 
   // Bulk apply: walks the selected items and applies the field changes
   // from the BulkEditPanel. Each change layered as a per-item override
@@ -5116,7 +5136,7 @@ export default function App() {
               selectedId={selectedId}
               selectedIds={selectedIds}
               onSelect={handleItemSelect}
-              onToggleFavorite={(id, val) => setItemOverride(id, { favorite: val })}
+              onToggleFavorite={(id, val) => ((groupMembers && groupMembers.get(id)) || [{ id }]).forEach((m) => setItemOverride(m.id, { favorite: val }))}
               view={view}
               draggable={true}
               sortBy={sortBy}
@@ -5312,7 +5332,7 @@ export default function App() {
           onFilterHintsChange={applyFilterHints}
           showNonCheckable={showNonCheckable}
           onShowNonCheckableChange={applyShowNonCheckable}
-          libraryPrefs={{ groupFormats, onGroupFormatsChange: applyGroupFormats, separateMajors, onSeparateMajorsChange: applySeparateMajors, projectsDefaultView, onProjectsDefaultViewChange: applyProjectsDefaultView }}
+          libraryPrefs={{ groupFormats, onGroupFormatsChange: applyGroupFormats, separateMajors, onSeparateMajorsChange: applySeparateMajors, notifyNewUpdates, onNotifyNewUpdatesChange: applyNotifyNewUpdates, projectsDefaultView, onProjectsDefaultViewChange: applyProjectsDefaultView }}
           currencyPref={currencyPref}
           onCurrencyPrefChange={updateCurrencyPref}
           // License tab needs the current entitlement snapshot, a way to

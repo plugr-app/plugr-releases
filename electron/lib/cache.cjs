@@ -208,6 +208,7 @@ async function saveCache(userDataDir, payload) {
     filterHints: typeof payload.filterHints === 'boolean' ? payload.filterHints : true,
     showNonCheckable: typeof payload.showNonCheckable === 'boolean' ? payload.showNonCheckable : false,
     separateMajorUpgrades: typeof payload.separateMajorUpgrades === 'boolean' ? payload.separateMajorUpgrades : false,
+    notifyNewUpdates: typeof payload.notifyNewUpdates === 'boolean' ? payload.notifyNewUpdates : true,
     groupFormats: typeof payload.groupFormats === 'boolean' ? payload.groupFormats : true,
     projectsDefaultView: typeof payload.projectsDefaultView === 'string' ? payload.projectsDefaultView : 'auto',
     savedAt: new Date().toISOString(),

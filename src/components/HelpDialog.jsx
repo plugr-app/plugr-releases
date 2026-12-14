@@ -208,6 +208,12 @@ function PreferencesTab({ defaultTabPref, onDefaultTabPrefChange, currencyPref, 
               title="Count major upgrades separately"
               hint="Keep whole new major versions (RX 11 → RX 12), which are usually paid, out of Updates available and give them their own row. Off by default: they count as updates, and you can ignore a plugin's major upgrades from its detail panel."
             />
+            <PrefCheck
+              checked={libraryPrefs.notifyNewUpdates !== false}
+              onChange={libraryPrefs.onNotifyNewUpdatesChange}
+              title="Notify me about new updates"
+              hint="A macOS notification when an update check finds updates you haven't been told about, while Plugr isn't the window you're using."
+            />
             <label style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
               <span style={{ fontWeight: 600 }}>Projects open in</span>
               <select value={libraryPrefs.projectsDefaultView || 'auto'} onChange={(e) => libraryPrefs.onProjectsDefaultViewChange && libraryPrefs.onProjectsDefaultViewChange(e.target.value)}>
