@@ -45,9 +45,13 @@ const POLAR = USE_SANDBOX
       benefitToTier: {},           // TODO: sandbox benefit id -> tier
     }
   : {
-      organizationId: '',          // TODO: production org id
+      organizationId: '0e336bca-e74b-420f-bfe4-fe2dbf3ffe21',   // Polar org "plugr-app"
       // One License Keys benefit per plan, so a key says which plan it is.
-      benefitToTier: {},           // e.g. { '<benefit uuid>': 'monthly', … 'annual', … 'lifetime' }
+      benefitToTier: {
+        'cf8709b6-1b5a-4f76-adde-04f89c7fc133': 'monthly',
+        '33264c06-e8f1-45ce-ab5b-5892be5d6cfd': 'annual',
+        'd8737433-3de9-4af1-841f-bcb43240972c': 'lifetime',
+      },
     };
 
 // HMAC secret for signing the locally-cached license token. Same

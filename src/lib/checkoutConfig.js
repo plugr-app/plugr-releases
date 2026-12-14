@@ -1,23 +1,10 @@
-// Configuration for the LemonSqueezy checkout flow.
+// Configuration for the Polar checkout flow.
 //
-// Each tier has:
-//   - id: matches the `tier` field returned by license.cjs after
-//     activation (so we can highlight the user's current tier in UI).
-//   - label / priceDisplay / cadence: cosmetic text for the buy cards.
-//   - checkoutUrl: the LemonSqueezy "Buy now" hosted checkout link.
-//     **Fill these in from your LemonSqueezy dashboard before going
-//     live.** Until then they're empty strings; the UI shows a
-//     "Setup pending" placeholder so we don't ship a broken button.
-//
-// How to fill in:
-//   1. LemonSqueezy → Products → click your Plugr product.
-//   2. Click the "Variants" section; each variant (monthly / annual /
-//      lifetime) has its own "Share" button → "Checkout link".
-//   3. Paste the resulting URL into the matching `checkoutUrl` below.
-//   4. While you're there, copy each variant's numeric ID (visible in
-//      the URL bar) into PRODUCT_VARIANT_TO_TIER inside
-//      electron/lib/license.cjs so server responses get tier-typed
-//      correctly post-activation.
+// Each tier opens a Polar checkout link (Polar dashboard -> Catalog ->
+// Checkout Links, one link per product, labelled "In-app: <plan>").
+// Discount codes are allowed on all three, for beta and launch codes.
+// The license key each product grants is mapped to its tier in
+// electron/lib/license.cjs (POLAR.benefitToTier).
 
 export const CHECKOUT_TIERS = [
   {
@@ -26,7 +13,7 @@ export const CHECKOUT_TIERS = [
     priceDisplay: '$7',
     cadence: 'per month',
     blurb: 'Try it for a month, cancel anytime.',
-    checkoutUrl: 'https://plugr.lemonsqueezy.com/checkout/buy/fb836312-b7ef-4185-a9ab-0ad3b974a1fa?enabled=1851090',
+    checkoutUrl: 'https://buy.polar.sh/polar_cl_f7Dw6P1XP8xeH6w07Fa1MhOIHTLtolNOfNt8q2D3KbR',
   },
   {
     id: 'annual',
@@ -35,7 +22,7 @@ export const CHECKOUT_TIERS = [
     cadence: 'per year',
     blurb: 'The default — save 40% vs monthly.',
     badge: 'Most popular',
-    checkoutUrl: 'https://plugr.lemonsqueezy.com/checkout/buy/3d0415fb-4bc3-4329-934b-a47635c517ac?enabled=1851103',
+    checkoutUrl: 'https://buy.polar.sh/polar_cl_KQ668QOy67oZ2S5vB6LamhhaeOJm7QylpOJTe2FMJIv',
   },
   {
     id: 'lifetime',
@@ -43,7 +30,7 @@ export const CHECKOUT_TIERS = [
     priceDisplay: '$149',
     cadence: 'one-time',
     blurb: 'Pay once, own forever. All features available at purchase + future updates of those features.',
-    checkoutUrl: 'https://plugr.lemonsqueezy.com/checkout/buy/9831e89b-745f-4b0e-be3a-fa53280aac30?enabled=1851105',
+    checkoutUrl: 'https://buy.polar.sh/polar_cl_eFikUcYB344SGqjF95S6qu7PomVmOCWc8wP7d4YOzDr',
   },
 ];
 
@@ -55,12 +42,9 @@ export const LIFETIME_LAUNCH_DISCOUNT = {
   // expiresAt:          '2026-08-01T00:00:00Z',   // ISO string; UI hides the offer past this date
 };
 
-// LemonSqueezy customer portal. LS delivers per-customer portal links
-// via email magic-link rather than exposing a single global URL — so
-// this points at the store's "My Orders" page where any customer can
-// type their email to get a fresh magic link back to their order
-// management (cancel sub, swap payment method, etc.).
-export const CUSTOMER_PORTAL_URL = 'https://plugr.lemonsqueezy.com/my-orders';
+// Polar's customer portal: customers sign in with their email to see
+// their keys, manage devices, and cancel or update a subscription.
+export const CUSTOMER_PORTAL_URL = 'https://polar.sh/plugr-app/portal';
 
 export function isCheckoutConfigured() {
   return CHECKOUT_TIERS.some((t) => t.checkoutUrl && t.checkoutUrl.startsWith('http'));
