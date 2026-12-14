@@ -1988,7 +1988,13 @@
           "category": "Effect",
           "subcategory": "Dynamics",
           "updateUrl": "https://xferrecords.com/freeware",
-          "versionRegex": "OTT_(\\d)(\\d)(\\d)"
+          "versionRegex": "OTT_(\\d)(\\d)(\\d)",
+          "versionReportsAs": {
+            "1.3.7": [
+              "1.3.1",
+              "1.25"
+            ]
+          }
         },
         "LFOTool": {
           "category": "Effect",

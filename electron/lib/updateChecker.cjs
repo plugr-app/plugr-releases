@@ -178,7 +178,11 @@ function reportsAsMatch(reg, installed, latest) {
   const map = reg && reg.versionReportsAs;
   if (!map || !latest || !installed) return false;
   const want = map[String(latest).trim()];
-  return want != null && compareVersions(installed, String(want)) === 'current';
+  if (want == null) return false;
+  // A vendor can ship each format with its own stale label (Xfer's OTT 1.3.7
+  // installer carries a 1.3.1 VST3 and a 1.25 AAX), so a list is allowed.
+  return (Array.isArray(want) ? want : [want])
+    .some((w) => compareVersions(installed, String(w)) === 'current');
 }
 
 function verdictFor(reg, installed, latest) {
