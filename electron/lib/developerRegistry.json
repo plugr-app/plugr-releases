@@ -2024,7 +2024,10 @@
         "DJMFilter": {
           "updateUrl": "https://xferrecords.com/freeware",
           "versionRegex": "DJMFilter_(\\d)(\\d)(\\d)",
-          "downloadUrl": "https://xferrecords.com/freeware"
+          "downloadUrl": "https://xferrecords.com/freeware",
+          "versionReportsAs": {
+            "1.2.5": "1.2.3"
+          }
         },
         "DeltaModulator": {
           "updateUrl": "https://xferrecords.com/freeware",
