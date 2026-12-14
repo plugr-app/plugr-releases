@@ -34,7 +34,7 @@ export const CHECKOUT_TIERS = [
     priceDisplay: '$49',
     cadence: 'per year',
     blurb: 'The default — save 40% vs monthly.',
-    badge: 'Best value',
+    badge: 'Most popular',
     checkoutUrl: 'https://plugr.lemonsqueezy.com/checkout/buy/3d0415fb-4bc3-4329-934b-a47635c517ac?enabled=1851103',
   },
   {
