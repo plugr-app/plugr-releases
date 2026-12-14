@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import UpdateBadge from './UpdateBadge.jsx';
 import FormatTag from './FormatTag.jsx';
+import ContextMenu from './ContextMenu.jsx';
 import { formatBytes, displaySubcategory, displayCategory, isMajorUpgrade, isUpdateMuted } from '../util/format.js';
 
 // Sentinel used in the category/subcategory dropdowns to mean "let me type
@@ -400,24 +401,17 @@ export default function DetailPanel({
                 ) : (
                   'Plugr registry'
                 )}
-                {canEditSource && (
-                  <>
-                    {' · '}
-                    <button type="button" className="linkish" onClick={handleEditSource} title="Edit the update page URL or version pattern — opens prefilled with the current source">Edit source…</button>
-                  </>
-                )}
-                {ownsUserSource && onRemoveUpdateSource && (
-                  <>
-                    {' · '}
-                    <button type="button" className="linkish danger" onClick={onRemoveUpdateSource}>Remove</button>
-                  </>
-                )}
-                {onSetMirrorFrom && (
-                  <>
-                    {' · '}
-                    <button type="button" className="linkish" onClick={onSetMirrorFrom} title="Borrow update status from another plugin you've already configured">Mirror from another plugin…</button>
-                  </>
-                )}
+                <MenuLink
+                  prefix=" · "
+                  label="Change"
+                  title="Edit, replace or remove where Plugr looks for this plugin's updates"
+                  items={[
+                    canEditSource && { label: 'Edit source…', action: handleEditSource },
+                    onSetMirrorFrom && { label: 'Mirror from another plugin…', action: onSetMirrorFrom },
+                    ownsUserSource && onRemoveUpdateSource && { divider: true },
+                    ownsUserSource && onRemoveUpdateSource && { label: 'Remove my source', danger: true, action: onRemoveUpdateSource },
+                  ]}
+                />
               </>
             )}
           </span>
@@ -438,15 +432,15 @@ export default function DetailPanel({
                 {' · '}
               </>
             )}
-            <button type="button" className="linkish" title="Ignore this update — removes it from Updates available until a newer version is detected" onClick={() => onSetOverride({ ignoredUpdateVersion: update.latestVersion })}>Ignore this update</button>
-            {majorUpgradeAvailable && (
-              <>
-                {' · '}
-                <button type="button" className="linkish" title="Stay quiet while the only newer release is a whole major version ahead — usually a paid upgrade. Unlike ignoring one version, this survives point releases of the upgrade you don't want, and clears itself if you ever buy it." onClick={() => onSetOverride({ ignoreMajorUpgrades: true })}>Ignore major upgrades</button>
-              </>
-            )}
-            {' · '}
-            <button type="button" className="linkish" title="Never show update alerts for this plugin — ignores all versions, not just this one" onClick={() => onSetOverride({ ignoreAllUpdates: true })}>Ignore all</button>
+            <MenuLink
+              label="Ignore"
+              title="Stop showing this update"
+              items={[
+                { label: `This update (v${update.latestVersion})`, action: () => onSetOverride({ ignoredUpdateVersion: update.latestVersion }) },
+                majorUpgradeAvailable && { label: 'Major upgrades (usually paid)', action: () => onSetOverride({ ignoreMajorUpgrades: true }) },
+                { label: 'All updates for this plugin', action: () => onSetOverride({ ignoreAllUpdates: true }) },
+              ]}
+            />
           </span>
         )}
       </div>
@@ -801,7 +795,7 @@ export default function DetailPanel({
         {hasUpdateSource && reg.updateUrl && (
           update && update.status === 'outdated' && !reg.companionApp && !formatLagAcknowledged && !updateDismissed && !isIgnored && !updateWaitingInPlugin && !updateWaitingInApp ? (
             <button className="btn primary update-cta" onClick={() => onOpenHomepage(ctaUrl)}>
-              Update available — Get v{update.latestVersion}
+              {majorUpgradeAvailable ? `View upgrade — v${update.latestVersion}` : `Get update — v${update.latestVersion}`}
             </button>
           ) : (
             <button className="btn" onClick={() => onOpenHomepage(ctaUrl)}>{hasSeparateDownload ? 'Open download page' : 'Open update page'}</button>
@@ -1259,5 +1253,35 @@ function TagsSection({ tags, knownTags, onChange }) {
         ))}
       </datalist>
     </div>
+  );
+}
+
+// A text link that opens a small menu under itself. Used to fold the
+// detail panel's rows of inline links (source management, ignore options)
+// into one control each.
+function MenuLink({ label, items, title, prefix }) {
+  const ref = useRef(null);
+  const [pos, setPos] = useState(null);
+  const visible = (items || []).filter(Boolean);
+  if (visible.length === 0) return null;
+  return (
+    <>
+      {prefix}
+      <button
+        ref={ref}
+        type="button"
+        className="linkish"
+        title={title}
+        aria-haspopup="menu"
+        aria-expanded={!!pos}
+        onClick={() => {
+          const r = ref.current && ref.current.getBoundingClientRect();
+          setPos(pos ? null : { x: r ? r.left : 0, y: r ? r.bottom + 4 : 0 });
+        }}
+      >
+        {label} ▾
+      </button>
+      {pos && <ContextMenu x={pos.x} y={pos.y} items={visible} onClose={() => setPos(null)} />}
+    </>
   );
 }
