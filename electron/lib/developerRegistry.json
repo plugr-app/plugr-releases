@@ -4018,10 +4018,9 @@
           "versionRegex": "(?:version|release|released|build|rev|updated)\\s*[:#]?\\s*v?(\\d+\\.\\d+(?:\\.\\d+)?(?:[._\\-][a-z]?\\d+|[a-z]\\d+)?)"
         },
         "HALion Sonic": {
-          "updateUrl": "https://www.kvraudio.com/product/halion-sonic-7-by-steinberg",
-          "versionRegex": "id=\"verosx\">\\s*v?([0-9][0-9A-Za-z.\\-]*)",
-          "render": true,
-          "downloadUrl": "https://www.kvraudio.com/product/halion-sonic-7-by-steinberg"
+          "updateUrl": "https://download.steinberg.net/downloads/software/halion-sonic-7.html",
+          "versionRegex": "HALion Sonic (7\\.\\d+\\.\\d+)",
+          "downloadUrl": "https://download.steinberg.net/downloads/software/halion-sonic-7.html"
         }
       }
     },
