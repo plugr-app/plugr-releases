@@ -353,11 +353,16 @@ Conversational, specific, honest about limits, never corporate. "Every plugin, a
 
 ---
 
-## 11b. Open tasks (Josh, 2026-12-14)
+## 11b. Open tasks (updated 2026-12-15)
 
-- **Pre-release UX review (after the update run).** Take control of Plugr and use it as a new user would, then write up what to improve before launch: app best practices, accessibility (VoiceOver labels, keyboard navigation, contrast, hit targets), and above all whether there is too much text / info / fields / options — what to consolidate or streamline so people want to open it every day and pay for it. Josh: "maybe there isn't, but I'd like you to really experience the app." Deliverable: a prioritized list with screenshots.
-- **Homebrew cask fallback for apps** (approved): bundle-id → cask-token map, order Sparkle → Homebrew → scraped page; skip Setapp / App Store builds.
-- **Companion-manager sweep** of every "check manually" item, then the ones without a manager (vendor sites).
+Done and removed from this list: pre-release UX review (2026-12-14 i, shipped in 1.0.39), Homebrew cask source + cross-check (e, b), companion-manager sweep (c).
+
+- **Release the WaveShell fix** (`163d7ac`, on main, unreleased) — batch with the next fixes; needs a library rescan after install.
+- **Beta testers** — PLUGRBETA (10 free Lifetime) and the beta checkout link are ready; nobody has been invited yet. Any public outreach needs Josh's OK (identity exposure).
+- **Community review** — the *Plugr Category Gaps* sheet and *Community Submissions* sheet have never been reviewed into the registry (§15/§16). Pushing `additions.json` needs Josh's OK.
+- **Audit the ~34 `ahead` products** (open since 2026-12-14 d).
+- **Polar same-Mac reinstall uses a new activation slot** — could deactivate the stored activation before re-activating, or reuse it; low priority until real customers.
+- **Idea (Josh):** an MCP connector so Claude can drive Plugr.
 
 ## 12. Session log (newest first — APPEND HERE every session)
 
