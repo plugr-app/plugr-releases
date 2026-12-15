@@ -17,7 +17,7 @@
     "dist:mac:signed": "npm run build:renderer && npm run build:connector && electron-builder --mac --publish never",
     "release:mac": "npm run build:renderer && npm run build:connector && electron-builder --mac --publish always",
     "promote-cache": "node tools/promote-cache-additions.js",
-    "build:connector": "bash tools/build-mcpb.sh"
+    "build:connector": "bash tools/build-mcpb.sh && bash tools/build-claude-plugin.sh"
   },
   "dependencies": {
     "bplist-parser": "^0.3.2",

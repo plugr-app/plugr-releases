@@ -11,6 +11,9 @@
   },
   "homepage": "https://plugr.co",
   "support": "https://plugr.co/support/",
+  "privacy_policies": [
+    "https://plugr.co/legal/privacy.html"
+  ],
   "icon": "icon.png",
   "server": {
     "type": "node",
