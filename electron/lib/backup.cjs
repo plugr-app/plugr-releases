@@ -60,7 +60,7 @@ function buildBackup(cache, projectStore) {
       appView: c.appView || null,
       audioVolume: typeof c.audioVolume === 'number' ? c.audioVolume : 0.8,
       tutorialDismissed: !!c.tutorialDismissed,
-      communityShareConsent: c.communityShareConsent || 'unknown',
+      communityShareConsent: c.communityShareConsent === 'denied' ? 'denied' : 'allowed',
     },
     projects: {
       projectLibrary: p.projectLibrary || null,
@@ -193,7 +193,7 @@ async function applyBackup(backup, userDataDir) {
     appView: lib.appView || null,
     audioVolume: typeof lib.audioVolume === 'number' ? lib.audioVolume : 0.8,
     tutorialDismissed: !!lib.tutorialDismissed,
-    communityShareConsent: lib.communityShareConsent || 'unknown',
+    communityShareConsent: lib.communityShareConsent === 'denied' ? 'denied' : 'allowed',
     // Scan results — keep what's already there. The user can rescan
     // to get fresh results that match the new machine's installed
     // plugins. (We don't drop them here so an accidental restore on

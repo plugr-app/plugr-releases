@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { DEALS_ENABLED } from '../util/features.js';
 
 // "Get to know Plugr" — the rest of the tour, learned by doing. The
 // first-run tour is three slides; everything else is a checklist that
@@ -19,7 +20,7 @@ export const GETTING_STARTED_ITEMS = [
   { id: 'deals',     label: 'Browse deals' },
   { id: 'tools',     label: 'Try the Tools tab' },
   { id: 'prefs',     label: 'Open Preferences' },
-];
+].filter((it) => DEALS_ENABLED || it.id !== 'deals');
 
 function load() {
   try { return JSON.parse(window.localStorage.getItem(KEY) || 'null') || { done: {}, dismissed: false }; }

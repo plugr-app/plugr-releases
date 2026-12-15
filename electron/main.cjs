@@ -73,6 +73,9 @@ const supportConfig = require('./lib/supportConfig.cjs');
 const priceHistory = require('./lib/priceHistory.cjs');
 const exchangeRates = require('./lib/exchangeRates.cjs');
 const dealsFetcher = require('./lib/dealsFetcher.cjs');
+// Deals are switched off for launch (Josh, 2026-12-15; see src/util/features.js):
+// no fetches, no alerts, no menu items. Flip both switches to bring it back.
+const DEALS_ENABLED = false;
 const { parseAbletonProject } = require('./lib/projectScanners/ableton.cjs');
 const { parseFlStudioProject } = require('./lib/projectScanners/flstudio.cjs');
 const { parseLogicProject } = require('./lib/projectScanners/logic.cjs');
@@ -178,7 +181,7 @@ async function patchCache(patch) {
       sortBy: existing.sortBy || null,
       sortDir: existing.sortDir || null,
       view: existing.view || null,
-      communityShareConsent: existing.communityShareConsent || 'unknown',
+      communityShareConsent: existing.communityShareConsent === 'denied' ? 'denied' : 'allowed',
       communityAdditions: existing.communityAdditions || null,
       // *** Project-scanning fields ***
       // These were missing from the preserve-list, so every cache
@@ -302,10 +305,10 @@ function showOrCreateWindow() {
 function buildTrayContextMenu() {
   return Menu.buildFromTemplate([
     { label: 'Open Plugr', click: showOrCreateWindow },
-    { label: 'My Deal Alerts…', click: () => {
+    ...(DEALS_ENABLED ? [{ label: 'My Deal Alerts…', click: () => {
         showOrCreateWindow();
         sendToRenderer('menu:openAlerts');
-      } },
+      } }] : []),
     { type: 'separator' },
     { label: 'Quit Plugr', click: () => { isQuitting = true; app.quit(); } },
   ]);
@@ -363,7 +366,7 @@ async function showTrayUpdateMenu() {
 
     template.push({ type: 'separator' });
     template.push({ label: 'Open Plugr', click: showOrCreateWindow });
-    template.push({
+    if (DEALS_ENABLED) template.push({
       label: 'My Deal Alerts…',
       click: () => { showOrCreateWindow(); sendToRenderer('menu:openAlerts'); },
     });
@@ -504,8 +507,10 @@ function buildAppMenu() {
         { role: 'about', label: 'About Plugr' },
         { label: 'Check for Plugr Updates…', accelerator: 'CmdOrCtrl+U', click: () => sendToRenderer('menu:checkUpdates') },
         { type: 'separator' },
-        { label: 'My Deal Alerts…', click: () => sendToRenderer('menu:openAlerts') },
-        { type: 'separator' },
+        ...(DEALS_ENABLED ? [
+          { label: 'My Deal Alerts…', click: () => sendToRenderer('menu:openAlerts') },
+          { type: 'separator' },
+        ] : []),
         { label: 'Show Tutorial…', click: () => sendToRenderer('menu:showTutorial') },
         { label: 'Help', accelerator: 'Cmd+,', click: () => sendToRenderer('menu:showHelp') },
         { type: 'separator' },
@@ -1762,7 +1767,7 @@ ipcMain.handle('updates:discoverAll', async (_event, items) => {
     // sources are safe regardless, and the toast shouldn't wait on a few
     // hundred POSTs. Failures are LOGGED, never swallowed — a silent catch
     // is what hid an unpublished form for four months (2026-10-26).
-    if ((existing.communityShareConsent || 'unknown') === 'allowed') {
+    if (existing.communityShareConsent !== 'denied') {
       const keys = Object.keys(newAdditions);
       if (keys.length > 0) {
         const byKey = new Map(
@@ -2227,6 +2232,7 @@ ipcMain.handle('community:fetchAdditions', async (_event, { force } = {}) => {
 const DEALS_TTL_MS = 24 * 60 * 60 * 1000;
 const DEALS_FETCHER_VERSION = 9;
 ipcMain.handle('deals:get', async (_event, { force } = {}) => {
+  if (!DEALS_ENABLED) return { ok: true, data: { items: [], fetchedAt: null, disabled: true } };
   try {
     const existing = (await loadCache(userDataDir())) || {};
     const cached = existing.deals;

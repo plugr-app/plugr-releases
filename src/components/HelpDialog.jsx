@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import LicenseSection from './LicenseSection.jsx';
+import { DEALS_ENABLED } from '../util/features.js';
 import plugrLogo from '../assets/plugr-logo.png';
 
 // In-app help. Tabs: Preferences, Locations, Sync, Tips, Updates, License, About.
@@ -92,7 +93,7 @@ function PreferencesTab({ defaultTabPref, onDefaultTabPrefChange, currencyPref, 
       hint: 'Always open the producer tools (tap tempo, BPM ↔ delay, Camelot wheel, etc.)' },
     { id: 'remember', label: 'Remember last opened',
       hint: 'Reopen whichever tab was active when you last quit' },
-  ];
+  ].filter((o) => DEALS_ENABLED || o.id !== 'deals');
   const current = defaultTabPref || 'library';
 
   // Load support config + click counts + dismissed count on mount.
@@ -254,6 +255,21 @@ function PreferencesTab({ defaultTabPref, onDefaultTabPrefChange, currencyPref, 
         </label>
       </div>
 
+      {/* Community sharing ───────────────────────────────────────── */}
+      {libraryPrefs && (
+        <>
+          <h3 style={{ marginTop: 28 }}>Community sharing</h3>
+          <div style={{ marginTop: 12 }}>
+            <PrefCheck
+              checked={libraryPrefs.communityShare}
+              onChange={libraryPrefs.onCommunityShareChange}
+              title="Help improve Plugr for everyone"
+              hint="Sends the names and developers of plugins Plugr can't check for updates yet, plus any update source you add, so they can be added for every user. Never your projects, file paths, notes or anything personal."
+            />
+          </div>
+        </>
+      )}
+
       {/* Claude ─────────────────────────────────────────────────── */}
       <ClaudeConnectorSection api={api} pushToast={pushToast} />
 
@@ -293,6 +309,7 @@ function PreferencesTab({ defaultTabPref, onDefaultTabPrefChange, currencyPref, 
       )}
 
       {/* Hidden deals ───────────────────────────────────────────── */}
+      {DEALS_ENABLED && (<>
       <h3 style={{ marginTop: 28 }}>Hidden deals</h3>
       <p style={{ fontSize: 13, opacity: 0.8 }}>
         {dismissedCount === 0
@@ -314,6 +331,7 @@ function PreferencesTab({ defaultTabPref, onDefaultTabPrefChange, currencyPref, 
           Show hidden deals again
         </button>
       )}
+      </>)}
 
       {/* Diagnostics — DEV-ONLY. Hidden in packaged builds so end users
        *  don't see internal affiliate-click metrics. The click counter

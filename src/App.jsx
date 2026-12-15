@@ -62,6 +62,7 @@ import HelpDialog from './components/HelpDialog.jsx';
 // HelpDialog as a new tab (see PreferencesTab → LicenseSection there).
 import TrialBanner from './components/TrialBanner.jsx';
 import BuyDialog from './components/BuyDialog.jsx';
+import { DEALS_ENABLED } from './util/features.js';
 import UpdateToast from './components/UpdateToast.jsx';
 import AlertsManager from './components/AlertsManager.jsx';
 // Companion apps utility — single-click list of every detected
@@ -1059,7 +1060,9 @@ export default function App() {
   // snapshot ({ url, title, imageUrl, priceBadge, endsAt, ... savedAt }).
   // Hydrated from cache on boot, written through by deals:setSaved IPC.
   const [savedDeals, setSavedDeals] = useState({});
-  const [communityConsent, setCommunityConsent] = useState('unknown');  // 'unknown' | 'allowed' | 'denied'
+  // Community sharing is ON by default (Josh, 2026-12-15): only an explicit
+  // 'denied' turns it off. 'unknown' (never asked) counts as allowed.
+  const [communityConsent, setCommunityConsent] = useState('allowed');  // 'allowed' | 'denied'
 
   // Project scanning: parsed DAW project files. Shape comes from the
   // main process: { folders, projects: [{ id, path, dawType, name, plugins }], lastScannedAt }.
@@ -1538,7 +1541,7 @@ export default function App() {
           if (cached.data.sortBy) setSortBy(cached.data.sortBy);
           if (cached.data.sortDir === 'asc' || cached.data.sortDir === 'desc') setSortDir(cached.data.sortDir);
           if (cached.data.view === 'grid' || cached.data.view === 'list') setView(cached.data.view);
-          if (cached.data.communityShareConsent) setCommunityConsent(cached.data.communityShareConsent);
+          setCommunityConsent(cached.data.communityShareConsent === 'denied' ? 'denied' : 'allowed');
           if (cached.data.communityAdditions) setCommunityAdditions(cached.data.communityAdditions);
           if (cached.data.savedDeals && typeof cached.data.savedDeals === 'object') {
             setSavedDeals(cached.data.savedDeals);
@@ -1560,10 +1563,14 @@ export default function App() {
           //   - If 'remember' (or unset legacy installs), restore the last appView.
           const defaultTab = cached.data.defaultTab || 'library';
           const lastView = cached.data.appView;
-          const KNOWN_VIEWS = ['library', 'projects', 'deals', 'tools'];
+          const KNOWN_VIEWS = DEALS_ENABLED ? ['library', 'projects', 'deals', 'tools'] : ['library', 'projects', 'tools'];
           if (KNOWN_VIEWS.includes(defaultTab)) {
             setAppView(defaultTab);
             setDefaultTabPref(defaultTab);
+          } else if (defaultTab === 'deals') {
+            // Deals is switched off (features.js): fall back to the library.
+            setAppView('library');
+            setDefaultTabPref('library');
           } else if (defaultTab === 'remember') {
             setDefaultTabPref('remember');
             if (KNOWN_VIEWS.includes(lastView)) {
@@ -1692,7 +1699,7 @@ export default function App() {
   }, [api]);
 
   useEffect(() => {
-    if (!cacheLoaded) return;
+    if (!cacheLoaded || !DEALS_ENABLED) return;
     recomputeNewDealsCount();
   }, [cacheLoaded, recomputeNewDealsCount]);
 
@@ -4986,7 +4993,7 @@ export default function App() {
             { id: 'apps',     label: 'Update Managers', hint: 'Native Access, Waves Central, Plugin Alliance and the rest', hideable: true },
             { id: 'deals',    label: 'Deals',          hint: 'Sales on plugins (refreshed daily)', badge: newDealsCount, hideable: true },
             { id: 'tools',    label: 'Tools',          hint: 'Tap tempo, BPM ↔ delay, Camelot wheel, etc.', hideable: true },
-          ];
+          ].filter((t) => DEALS_ENABLED || t.id !== 'deals');
           const entitled = !!(entitlements && entitlements.features && entitlements.features.tabVisibility !== false);
           if (!entitled) return all;
           // Never filter out the active tab — if the user landed on a
@@ -5000,7 +5007,7 @@ export default function App() {
         allTabs={[
           { id: 'projects', label: 'Projects' },
           { id: 'apps',     label: 'Update Managers' },
-          { id: 'deals',    label: 'Deals' },
+          ...(DEALS_ENABLED ? [{ id: 'deals', label: 'Deals' }] : []),
           { id: 'tools',    label: 'Tools' },
         ]}
         canHideTabs={!!(entitlements && entitlements.features && entitlements.features.tabVisibility !== false)}
@@ -5411,8 +5418,8 @@ export default function App() {
             knownTags={knownTags}
             isWatchingPlugin={!!findAlertForPlugin(selected)}
             isWatchingDeveloper={!!findAlertForDeveloper(selected.developer)}
-            onToggleWatchPlugin={() => toggleDealAlertForPlugin(selected)}
-            onToggleWatchDeveloper={() => toggleDealAlertForDeveloper(selected.developer)}
+            onToggleWatchPlugin={DEALS_ENABLED ? () => toggleDealAlertForPlugin(selected) : null}
+            onToggleWatchDeveloper={DEALS_ENABLED ? () => toggleDealAlertForDeveloper(selected.developer) : null}
             onClose={() => setSelectedId(null)}
             onSelect={setSelectedId}
             onOpenInFinder={(p) => api.openInFinder(p || selected.path)}
@@ -5571,7 +5578,7 @@ export default function App() {
           onFilterHintsChange={applyFilterHints}
           showNonCheckable={showNonCheckable}
           onShowNonCheckableChange={applyShowNonCheckable}
-          libraryPrefs={{ groupFormats, onGroupFormatsChange: applyGroupFormats, separateMajors, onSeparateMajorsChange: applySeparateMajors, notifyNewUpdates, onNotifyNewUpdatesChange: applyNotifyNewUpdates, projectsDefaultView, onProjectsDefaultViewChange: applyProjectsDefaultView }}
+          libraryPrefs={{ communityShare: communityConsent !== 'denied', onCommunityShareChange: (on) => updateCommunityConsent(on ? 'allowed' : 'denied'), groupFormats, onGroupFormatsChange: applyGroupFormats, separateMajors, onSeparateMajorsChange: applySeparateMajors, notifyNewUpdates, onNotifyNewUpdatesChange: applyNotifyNewUpdates, projectsDefaultView, onProjectsDefaultViewChange: applyProjectsDefaultView }}
           currencyPref={currencyPref}
           onCurrencyPrefChange={updateCurrencyPref}
           // License tab needs the current entitlement snapshot, a way to

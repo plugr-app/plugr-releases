@@ -1,3 +1,4 @@
+import { DEALS_ENABLED } from '../util/features.js';
 import React, { useState } from 'react';
 import { CUSTOMER_PORTAL_URL } from '../lib/checkoutConfig.js';
 
@@ -220,7 +221,7 @@ export default function LicenseSection({ api, entitlements, onChanged, onUpgrade
       <h4 style={{ marginTop: '24px', marginBottom: '8px' }}>What's always free</h4>
       <ul style={{ fontSize: '13px', lineHeight: 1.7, paddingLeft: '20px' }}>
         <li>Browsing the snapshot of your library and projects as of your last paid day</li>
-        <li>The Deals tab — recent sales on plugins and tools from trusted retail partners</li>
+        {DEALS_ENABLED && <li>The Deals tab — recent sales on plugins and tools from trusted retail partners</li>}
         <li>Update <em>checks</em> for up to 100 plugins during the trial (uncapped on paid plans, paused after trial ends)</li>
         <li>Basic themes (Dark / Light / Auto)</li>
         <li>The Tools tab — tap tempo, BPM ↔ delay, Camelot wheel, and the rest</li>

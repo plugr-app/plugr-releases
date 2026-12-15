@@ -95,7 +95,7 @@ async function saveCache(userDataDir, payload) {
     //   'deals'     — always start on Deals
     //   'remember'  — use the last appView the user was on (legacy behavior)
     defaultTab: payload.defaultTab || 'library',
-    communityShareConsent: payload.communityShareConsent || 'unknown',
+    communityShareConsent: payload.communityShareConsent === 'denied' ? 'denied' : 'allowed',
     communityAdditions: payload.communityAdditions || null,
     // Global bounce-playback volume (0..1). Persisting it means the
     // slider in the toolbar survives restarts. Default 0.8 matches the

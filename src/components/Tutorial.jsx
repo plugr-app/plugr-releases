@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import plugrIcon from '../assets/plugr-icon.png';
+import { DEALS_ENABLED } from '../util/features.js';
 
 // Inline mini-mockups so each tutorial step shows what it's describing,
 // not just tells. The mockups read live theme variables, so they look
@@ -127,7 +128,7 @@ function MiniCompanion() {
 // tab bar. Renders compact cards stacked so the user sees the
 // breadth of Plugr at a glance.
 function MiniFourTabs({ activeLabel = null, onSelect = null }) {
-  const tabs = ['Plugins & Apps', 'Projects', 'Update Managers', 'Deals', 'Tools'];
+  const tabs = ['Plugins & Apps', 'Projects', 'Update Managers', 'Deals', 'Tools'].filter((t) => DEALS_ENABLED || t !== 'Deals');
   const clickable = !!onSelect;
   return (
     <div className="tut-fourtabs-bar" role={clickable ? 'tablist' : undefined}>
@@ -172,7 +173,7 @@ function MiniCompanionGrid() {
   );
 }
 
-const STEPS = [
+const ALL_STEPS = [
   {
     title: 'Welcome to Plugr',
     icon: <img src={plugrIcon} alt="Plugr" className="tutorial-icon-img" />,
@@ -180,7 +181,7 @@ const STEPS = [
     subtitle: 'Your studio, finally in one place.',
     body: (
       <>
-        <p className="tutorial-lede">Plugins, projects, update managers, deals, and producer tools — all in one app, built for music makers on macOS.</p>
+        <p className="tutorial-lede">{DEALS_ENABLED ? 'Plugins, projects, update managers, deals, and producer tools' : 'Plugins, projects, update managers, and producer tools'} — all in one app, built for music makers on macOS.</p>
         <p className="muted">Plugr only ever <em>reads</em> from your machine. Anything destructive always asks first.</p>
       </>
     ),
@@ -341,6 +342,9 @@ const STEPS = [
   },
 ];
 
+const DEALS_STEP_TITLE = 'Plugr helps you avoid overpaying for plugins';
+const STEPS = ALL_STEPS.filter((st) => DEALS_ENABLED || st.title !== DEALS_STEP_TITLE);
+
 // First-run tour: three slides, then the "Get to know Plugr" checklist in
 // the sidebar takes over and teaches the rest by doing. The full tour is
 // one click away from the last slide ("Full tour") or Help → Show tutorial.
@@ -352,7 +356,7 @@ const SHORT_STEPS = [
     icon: '✓',
     body: (
       <>
-        <p>There's a lot more here: your DAW projects and which plugins they use, every update manager on your Mac, deals on plugins you own or watch, cleanup for old versions, and producer tools.</p>
+        <p>There's a lot more here: your DAW projects and which plugins they use, every update manager on your Mac, {DEALS_ENABLED ? 'deals on plugins you own or watch, ' : ''}cleanup for old versions, and producer tools.</p>
         <p>Rather than walk you through all of it now, the <strong>Get to know Plugr</strong> list at the top of the sidebar ticks itself off as you try each part. Click any item to jump straight to it.</p>
         <p className="muted">Prefer to see everything now? Take the full tour.</p>
       </>
@@ -360,13 +364,19 @@ const SHORT_STEPS = [
   },
 ].filter(Boolean);
 
-const TAB_FOR_STEP = {
+const TAB_FOR_STEP = DEALS_ENABLED ? {
   0: null, 1: 'Plugins & Apps', 2: 'Plugins & Apps', 3: 'Plugins & Apps',
   4: 'Plugins & Apps', 5: 'Plugins & Apps', 6: 'Projects',
   7: 'Update Managers', 8: 'Deals', 9: 'Tools',
+} : {
+  0: null, 1: 'Plugins & Apps', 2: 'Plugins & Apps', 3: 'Plugins & Apps',
+  4: 'Plugins & Apps', 5: 'Plugins & Apps', 6: 'Projects',
+  7: 'Update Managers', 8: 'Tools',
 };
-const TAB_FIRST_STEP = {
+const TAB_FIRST_STEP = DEALS_ENABLED ? {
   'Plugins & Apps': 1, 'Projects': 6, 'Update Managers': 7, 'Deals': 8, 'Tools': 9,
+} : {
+  'Plugins & Apps': 1, 'Projects': 6, 'Update Managers': 7, 'Tools': 8,
 };
 
 export default function Tutorial({ onClose, onDismissForever, onShowFull, short = false }) {
