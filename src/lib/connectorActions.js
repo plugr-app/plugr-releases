@@ -62,6 +62,14 @@ function resolveMany(ctx, queries) {
   return { items, errors };
 }
 
+// One display name per product, even when formats spell it differently
+// ("Invisible_Limiter" VST3 vs "Invisible Limiter" AU).
+function productNames(items) {
+  const by = new Map();
+  for (const it of items) { const k = norm(label(it)); if (!by.has(k)) by.set(k, label(it)); }
+  return [...by.values()];
+}
+
 function companionName(it) {
   const c = it && it.registry && it.registry.companionApp;
   return c && c.name ? c.name : null;
@@ -172,7 +180,7 @@ export async function runConnectorAction(ctx, name, args) {
         await ctx.setItemOverride(it.id, patch);
         done++;
       }
-      return { mode, changed: done, products: [...new Set(r.items.map(label))], skipped: skipped.length ? skipped : undefined, notes: r.errors.length ? r.errors : undefined };
+      return { mode, changed: done, products: productNames(r.items), skipped: skipped.length ? skipped : undefined, notes: r.errors.length ? r.errors : undefined };
     }
 
     case 'set_plugin_info': {
@@ -191,7 +199,7 @@ export async function runConnectorAction(ctx, name, args) {
       for (const it of r.items) {
         for (const [k, v] of Object.entries(patch)) await ctx.setItemOverride(it.id, { [k]: v });
       }
-      return { changed: r.items.length, products: [...new Set(r.items.map(label))], set: patch, notes: r.errors.length ? r.errors : undefined };
+      return { changed: r.items.length, products: productNames(r.items), set: patch, notes: r.errors.length ? r.errors : undefined };
     }
 
     case 'open_update_app': {
