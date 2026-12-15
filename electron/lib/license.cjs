@@ -21,6 +21,13 @@
 //      refunded, expired, or the subscription ended: drop it. A network
 //      failure starts the 30-day offline grace window.
 //   6. Deactivate frees this Mac's slot (activation id).
+//   7. Polar's activate doesn't dedupe: activating the same key on the same
+//      Mac again (after deleting Plugr's data, or re-entering the key) would
+//      take a second slot. So the activation id is also kept in the login
+//      Keychain, keyed by a hash of the license key, which survives losing
+//      Plugr's data folder. Before activating we try that id (and the one in
+//      license.json) with this Mac's conditions; if Polar still accepts it,
+//      we reuse it instead of creating a new activation.
 //
 // The organization id and benefit ids are identifiers, not secrets:
 // Polar's docs describe these endpoints as safe for "a desktop
@@ -182,6 +189,36 @@ function deviceLabel() {
   return model ? `Plugr on ${model}` : 'Plugr on a Mac';
 }
 
+// ---------- Remembered activation (login Keychain) ----------
+
+const KEYCHAIN_SERVICE = 'co.plugr.license-activation';
+// The account name is a hash, so the Keychain never holds the key itself.
+// The stored value is Polar's activation id, which is not a secret: it's
+// useless without the key and this Mac's conditions.
+function keychainAccount(key) {
+  return crypto.createHash('sha256').update(`plugr|${key}`).digest('hex').slice(0, 40);
+}
+function rememberActivation(key, activationId) {
+  if (process.platform !== 'darwin' || !activationId) return;
+  try {
+    execFileSync('security', ['add-generic-password', '-U', '-s', KEYCHAIN_SERVICE, '-a', keychainAccount(key), '-l', 'Plugr license activation', '-w', String(activationId)],
+      { timeout: 4000, stdio: 'ignore' });
+  } catch { /* best effort */ }
+}
+function recallActivation(key) {
+  if (process.platform !== 'darwin') return null;
+  try {
+    return execFileSync('security', ['find-generic-password', '-s', KEYCHAIN_SERVICE, '-a', keychainAccount(key), '-w'],
+      { encoding: 'utf8', timeout: 4000, stdio: ['ignore', 'pipe', 'ignore'] }).trim() || null;
+  } catch { return null; }
+}
+function forgetActivation(key) {
+  if (process.platform !== 'darwin') return;
+  try {
+    execFileSync('security', ['delete-generic-password', '-s', KEYCHAIN_SERVICE, '-a', keychainAccount(key)], { timeout: 4000, stdio: 'ignore' });
+  } catch { /* not there */ }
+}
+
 // ---------- Public API ----------
 
 /**
@@ -205,6 +242,21 @@ async function activate(userDataDir, licenseKey) {
   const key = licenseKey.trim();
   const fingerprint = getDeviceFingerprint();
   const conditions = deviceConditions(fingerprint);
+
+  // This Mac may already hold an activation for this key (see 7 above).
+  const candidates = [];
+  const existing = await readToken(userDataDir).catch(() => null);
+  if (existing && existing.provider === 'polar' && existing.licenseKey === key && existing.instanceId) candidates.push(existing.instanceId);
+  const remembered = recallActivation(key);
+  if (remembered && !candidates.includes(remembered)) candidates.push(remembered);
+  for (const prior of candidates) {
+    let v;
+    try { v = await polarPost('/validate', { key, activation_id: prior, conditions }); } catch { v = null; }
+    if (v && v.ok && v.data) {
+      return finishActivation(userDataDir, { key, activationId: prior, fingerprint, info: v.data, reused: true });
+    }
+  }
+
   let res;
   try {
     res = await polarPost('/activate', { key, label: deviceLabel(), conditions });
@@ -230,6 +282,10 @@ async function activate(userDataDir, licenseKey) {
     v = null;
   }
   const info = (v && v.ok && v.data) || (res.data && res.data.license_key) || {};
+  return finishActivation(userDataDir, { key, activationId, fingerprint, info, reused: false });
+}
+
+async function finishActivation(userDataDir, { key, activationId, fingerprint, info, reused }) {
   const benefitId = info.benefit_id != null ? String(info.benefit_id) : null;
   const tier = (benefitId && POLAR.benefitToTier[benefitId]) || 'monthly';
   const token = {
@@ -246,7 +302,8 @@ async function activate(userDataDir, licenseKey) {
     inOfflineGrace: false,
   };
   await writeToken(userDataDir, token);
-  return { ok: true, entitlements: tokenToEntitlements(token) };
+  rememberActivation(key, activationId);
+  return { ok: true, reused, entitlements: tokenToEntitlements(token) };
 }
 
 /**
@@ -279,6 +336,7 @@ async function validate(userDataDir) {
   // revoked, refunded, expired or ended-subscription key.
   if (res.status === 404) {
     await deleteToken(userDataDir);
+    forgetActivation(token.licenseKey);
     return { ok: false, error: 'revoked' };
   }
   if (!res.ok || !res.data) return handleValidationNetworkFailure(userDataDir, token);
@@ -293,6 +351,8 @@ async function validate(userDataDir) {
     inOfflineGrace: false,
   };
   await writeToken(userDataDir, updated);
+  // Activations made before the Keychain copy existed get one now.
+  rememberActivation(token.licenseKey, token.instanceId);
   return { ok: true, entitlements: tokenToEntitlements(updated) };
 }
 
@@ -330,6 +390,7 @@ async function deactivate(userDataDir) {
     // but the local state matches what they asked for.
     console.warn('[license] remote deactivate failed:', err.message);
   }
+  if (token.licenseKey) forgetActivation(token.licenseKey);
   await deleteToken(userDataDir);
   return { ok: true };
 }
