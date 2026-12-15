@@ -502,11 +502,25 @@ const inputStyle = {
 // so deal-alert notifications still fire; "Launch at login" registers
 // Plugr as a macOS login item. Both default OFF — surprise background
 // processes are a bad first impression.
+function CopyRow({ text, multiline }) {
+  const [copied, setCopied] = React.useState(false);
+  const copy = async () => {
+    try { await navigator.clipboard.writeText(text); setCopied(true); setTimeout(() => setCopied(false), 2000); } catch { /* ignore */ }
+  };
+  return (
+    <div style={{ display: 'flex', gap: 8, alignItems: 'flex-start', marginTop: 6 }}>
+      <code style={{ flex: 1, minWidth: 0, overflowX: 'auto', whiteSpace: multiline ? 'pre' : 'nowrap', padding: '6px 8px', borderRadius: 6, background: 'var(--surface-2, rgba(255,255,255,0.06))' }}>
+        {text}
+      </code>
+      <button type="button" className="btn" onClick={copy}>{copied ? 'Copied' : 'Copy'}</button>
+    </div>
+  );
+}
+
 // Connect Plugr to Claude (electron/mcp/). Claude Desktop installs the
 // bundled .mcpb in one click; Claude Code and other MCP apps get a command.
 function ClaudeConnectorSection({ api, pushToast }) {
   const [info, setInfo] = React.useState(null);
-  const [copied, setCopied] = React.useState(false);
   React.useEffect(() => {
     let cancelled = false;
     if (api && api.getClaudeConnectorInfo) {
@@ -523,9 +537,6 @@ function ClaudeConnectorSection({ api, pushToast }) {
     } else {
       pushToast && pushToast({ kind: 'error', title: "Couldn't open the connector", message: (res && res.error) || 'Unknown error' });
     }
-  };
-  const copy = async () => {
-    try { await navigator.clipboard.writeText(info.claudeCodeCommand); setCopied(true); setTimeout(() => setCopied(false), 2000); } catch { /* ignore */ }
   };
 
   return (
@@ -550,17 +561,18 @@ function ClaudeConnectorSection({ api, pushToast }) {
       </div>
       {info && info.claudeCodeCommand && (
         <div style={{ marginTop: 12, fontSize: 12 }}>
-          <span style={{ opacity: 0.7 }}>Using Claude Code or another MCP app? Run:</span>
-          <div style={{ display: 'flex', gap: 8, alignItems: 'center', marginTop: 6 }}>
-            <code style={{ flex: 1, minWidth: 0, overflowX: 'auto', whiteSpace: 'nowrap', padding: '6px 8px', borderRadius: 6, background: 'var(--surface-2, rgba(255,255,255,0.06))' }}>
-              {info.claudeCodeCommand}
-            </code>
-            <button type="button" className="btn" onClick={copy}>{copied ? 'Copied' : 'Copy'}</button>
-          </div>
+          <span style={{ opacity: 0.7 }}>Using Claude Code? Run:</span>
+          <CopyRow text={info.claudeCodeCommand} />
+        </div>
+      )}
+      {info && info.mcpConfigJson && (
+        <div style={{ marginTop: 10, fontSize: 12 }}>
+          <span style={{ opacity: 0.7 }}>Another app that supports local MCP servers (Cursor, VS Code and others)? Add this to its MCP settings. Needs Node.js installed.</span>
+          <CopyRow text={info.mcpConfigJson} multiline />
         </div>
       )}
       <p style={{ fontSize: 12, opacity: 0.6, marginTop: 10 }}>
-        Plugr needs to be open (it can run in the menu bar). Your library stays on this Mac: Claude reads it through Plugr, and only what Claude needs for your question is sent to Anthropic as part of the conversation.
+        Part of paid Plugr, and included in the free trial. Plugr needs to be open (it can run in the menu bar). Your library stays on this Mac: Claude reads it through Plugr, and only what Claude needs for your question is sent to Anthropic as part of the conversation.
       </p>
     </>
   );

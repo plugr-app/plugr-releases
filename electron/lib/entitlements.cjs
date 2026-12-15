@@ -92,6 +92,7 @@ function buildDevSnapshot() {
       pluginCategoryEdit: true,
       pluginDeveloperEdit: true,
       projectAnnotations: true,
+      claudeConnector: true,
       dealsTab: true,
       libraryReadOnly: true,
       projectReadOnly: true,
@@ -174,6 +175,7 @@ async function snapshot(userDataDir) {
     pluginDeveloperEdit:  isPaidOrTrialing,            // override auto-detected developer
     projectAnnotations:   isPaidOrTrialing,            // tag / rate / status / note projects, plus key + bounce overrides
     tabVisibility:        isPaidOrTrialing,            // hide tabs you don't use from the TabBar; restore via the + button
+    claudeConnector:      isPaidOrTrialing,            // Claude (MCP) connector: reads and actions. In the trial so people try it
 
     // ALWAYS-FREE features (listed for documentation; renderer should
     // also default-true if missing — see requires() below).

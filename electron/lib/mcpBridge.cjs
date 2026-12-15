@@ -42,8 +42,9 @@ function companionInstalled(app) {
  * @param {() => Promise<object>} opts.loadProjects
  * @param {string} opts.version
  * @param {(name: string, args: object) => Promise<object>} [opts.runAction]
+ * @param {() => Promise<{ok: boolean, reason?: string}>} [opts.checkAccess]
  */
-function start({ anchorDir, loadCache, loadProjects, version, runAction }) {
+function start({ anchorDir, loadCache, loadProjects, version, runAction, checkAccess }) {
   if (server) return;
   const token = crypto.randomBytes(24).toString('hex');
   server = http.createServer(async (req, res) => {
@@ -55,6 +56,16 @@ function start({ anchorDir, loadCache, loadProjects, version, runAction }) {
       if (req.headers.authorization !== `Bearer ${token}`) return send(401, { error: 'unauthorized' });
       const url = new URL(req.url, 'http://127.0.0.1');
       if (url.pathname === '/ping') return send(200, { ok: true, app: 'Plugr', version });
+      // Paid feature (on during the trial). The ping above stays open so
+      // the connector can tell "not running" apart from "locked".
+      if (typeof checkAccess === 'function') {
+        const gate = await checkAccess();
+        if (gate && gate.ok === false) {
+          return send(402, { error: gate.reason && /trial has ended/i.test(gate.reason)
+            ? "Plugr's free trial has ended, so Claude can't use Plugr until it's subscribed. The user can subscribe from Plugr → Help → License, or at plugr.co/pricing."
+            : (gate.reason || 'Using Plugr with Claude needs a Plugr subscription.') });
+        }
+      }
       if (url.pathname === '/action') {
         // Changes go through the renderer (see runConnectorAction in main).
         const name = url.searchParams.get('name');

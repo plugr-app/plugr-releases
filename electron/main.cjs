@@ -660,6 +660,7 @@ app.whenReady().then(async () => {
       loadProjects: () => loadProjectStore(userDataDir()),
       version: app.getVersion(),
       runAction: (name, args) => runConnectorAction(name, args),
+      checkAccess: () => entitlements.requires(userDataDir(), 'claudeConnector'),
     });
   } catch (e) { console.warn('[claude-connector] failed to start', e); }
   // Resolve the data dir BEFORE anything else touches the cache:
@@ -3298,6 +3299,8 @@ ipcMain.handle('connector:info', async () => {
     claudeDesktopInstalled: !!claudeApp,
     serverPath: p.server,
     claudeCodeCommand: `claude mcp add plugr -- node "${p.server}"`,
+    // Standard local-server entry for other MCP apps (Cursor, VS Code, …).
+    mcpConfigJson: JSON.stringify({ mcpServers: { plugr: { command: 'node', args: [p.server] } } }, null, 2),
   };
 });
 
