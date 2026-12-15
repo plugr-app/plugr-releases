@@ -1,7 +1,21 @@
-<!doctype html><html><head><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"></head><body>
-<title>Visualizr</title>
-<meta name="claude:search" content="Visualizr is a free music visualizer from Plugr. Drop in a track, pick one of five audio-reactive styles, colors, cover art and a format, then export a full-length MP4 for Reels, TikTok, Shorts or YouTube. A dark studio-style editor with a live preview, like an audiogram or lyric-video maker.">
-<meta name="claude:viewport-fit-sides" content="cover">
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Visualizr: free music visualizer by Plugr</title>
+<meta name="description" content="Turn your track into a music video in your browser. Five audio-reactive styles, your cover art, Reels/TikTok/YouTube formats and full-length MP4 export. Free, and your audio never leaves your computer.">
+<link rel="canonical" href="https://plugr.co/visualizr/">
+<link rel="icon" type="image/png" href="/assets/logos/plugr-icon.png">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://plugr.co/visualizr/">
+<meta property="og:title" content="Visualizr: free music videos for your songs">
+<meta property="og:description" content="Five audio-reactive styles, your cover art, every social format, full-length MP4. Free, in your browser.">
+<meta property="og:image" content="https://plugr.co/visualizr/og.jpg">
+<meta property="og:site_name" content="Plugr">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://plugr.co/visualizr/og.jpg">
+<script defer src="https://cloud.umami.is/script.js" data-website-id="71e09bff-65fa-4882-a141-3a10d854eff1" data-domains="plugr.co"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
@@ -93,6 +107,8 @@ input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;bac
 @media(prefers-reduced-motion:reduce){.prog i{transition:none}}
 </style>
 
+</head>
+<body>
 <header class="top">
   <a class="logo" href="https://plugr.co" aria-label="Visualizr by Plugr">
     <span class="mark"><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><rect x="1" y="7" width="3" height="10" rx="1.5" fill="#fff"/><rect x="7.5" y="1" width="3" height="16" rx="1.5" fill="#fff"/><rect x="14" y="4" width="3" height="13" rx="1.5" fill="#fff"/></svg></span>
@@ -109,7 +125,7 @@ input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;bac
       <input type="range" id="seek" min="0" max="1000" value="0" aria-label="Position">
       <span class="time" id="time">0:00 / 0:00</span>
     </div>
-    <div class="trackline"><span>Track:</span> <b id="trackName">Night Drive (demo)</b></div>
+    <div class="trackline"><span>Track:</span> <b id="trackName">Afterhours (demo)</b></div>
   </section>
 
   <div class="panel">
@@ -139,7 +155,7 @@ input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;bac
 
     <section class="sec">
       <h2>Text and cover</h2>
-      <div class="field"><label for="title">Title</label><input type="text" id="title" value="Night Drive" maxlength="80"></div>
+      <div class="field"><label for="title">Title</label><input type="text" id="title" value="Afterhours" maxlength="80"></div>
       <div class="field"><label for="artist">Artist</label><input type="text" id="artist" value="Visualizr demo" maxlength="80"></div>
       <label class="chk"><input type="checkbox" id="showTitle" checked> Show title and artist</label>
       <label class="chk"><input type="checkbox" id="showProg" checked> Show progress bar</label>
@@ -174,6 +190,7 @@ input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;bac
         <video id="outVideo" controls playsinline></video>
         <div class="row" style="margin-top:10px"><button class="btn primary" id="saveBtn" style="flex:1">Save video</button></div>
         <div class="stat" id="saveStat"></div>
+        <p class="note">Made by producers for producers. <a href="https://plugr.co" style="color:var(--ink)">Plugr</a> keeps every plugin, update and project on your Mac in one place. Free for 14 days.</p>
       </div>
       <div class="wm" id="wm"></div>
     </section>
@@ -217,8 +234,8 @@ const ASPECTS = [
 ];
 
 const S = {
-  buf: null, an: null, dur: 0, name: 'Night Drive (demo)',
-  style: 'halo', pal: 'plugr', inten: 1, title: 'Night Drive', artist: 'Visualizr demo',
+  buf: null, an: null, dur: 0, name: 'Afterhours (demo)',
+  style: 'halo', pal: 'plugr', inten: 1, title: 'Afterhours', artist: 'Visualizr demo',
   showTitle: true, showProg: true, cover: null, coverGen: true, coverBlur: null,
   aspect: '9:16', mode: 'full', clipStart: 0, clipLen: 30, unlocked: false, exporting: false,
 };
@@ -323,7 +340,13 @@ async function analyze(buf, onProg) {
   for (let i = 0; i < envN; i++) { let p = 0; const a = Math.floor(i * w), b = Math.min(n, Math.floor((i + 1) * w)); for (let j = a; j < b; j += 2) { const v = Math.abs(mono[j]); if (v > p) p = v; } env[i] = p; }
   const eTop = pct(env, 0.995); for (let i = 0; i < envN; i++) env[i] = Math.sqrt(clamp(env[i] / eTop, 0, 1));
   onProg && onProg(1);
-  return { frames, bands, rms, pulse, onsets, env, peakT: (() => { let bi = 0, bv = 0; for (let i = 0; i < frames; i += 3) { if (rms[i] > bv) { bv = rms[i]; bi = i; } } return bi / FPS; })() };
+  return { frames, bands, rms, pulse, onsets, env, peakT: (() => {
+    // busiest two seconds of the track: the most total spectrum energy in a moving window
+    const e = new Float32Array(frames); for (let i = 0; i < frames; i++) { let v = 0; for (let k = 0; k < NB; k++) v += bands[i * NB + k]; e[i] = v; }
+    const W = FPS * 2; let sum = 0, best = 0, bi = 0;
+    for (let i = 0; i < frames; i++) { sum += e[i]; if (i >= W) sum -= e[i - W]; if (i >= W && sum > best) { best = sum; bi = i - W / 2; } }
+    return bi / FPS;
+  })() };
 }
 
 // interpolated analysis frame at time t
@@ -671,64 +694,12 @@ function setCover(img) {
   $('#coverGen').hidden = S.coverGen;
 }
 
-// ---------- demo track (synthesised in the browser) ----------
-async function makeDemo() {
-  const sr = 44100, dur = 32, ctx = new OfflineAudioContext(2, sr * dur, sr);
-  const master = ctx.createDynamicsCompressor(); master.threshold.value = -14; master.ratio.value = 4; master.attack.value = 0.004; master.release.value = 0.2;
-  const out = ctx.createGain(); out.gain.value = 0.9; master.connect(out); out.connect(ctx.destination);
-  const noise = ctx.createBuffer(1, sr, sr); { const d = noise.getChannelData(0), r = rng(3); for (let i = 0; i < sr; i++) d[i] = r() * 2 - 1; }
-  const hz = (m) => 440 * Math.pow(2, (m - 69) / 12);
-  // reverb + delay bus
-  const verb = ctx.createConvolver(); { const L = sr * 2.4, ir = ctx.createBuffer(2, L, sr), r = rng(11); for (let c = 0; c < 2; c++) { const d = ir.getChannelData(c); for (let i = 0; i < L; i++) d[i] = (r() * 2 - 1) * Math.pow(1 - i / L, 3); } verb.buffer = ir; }
-  const verbG = ctx.createGain(); verbG.gain.value = 0.28; verb.connect(verbG); verbG.connect(master);
-  const dly = ctx.createDelay(1); dly.delayTime.value = 0.375; const fb = ctx.createGain(); fb.gain.value = 0.35; const dlyF = ctx.createBiquadFilter(); dlyF.type = 'lowpass'; dlyF.frequency.value = 3000;
-  dly.connect(dlyF); dlyF.connect(fb); fb.connect(dly); const dlyG = ctx.createGain(); dlyG.gain.value = 0.3; dlyF.connect(dlyG); dlyG.connect(master);
-  const B = 0.5, bars = 16, chords = [[57, 60, 64], [53, 57, 60], [55, 60, 64], [55, 59, 62]], roots = [33, 29, 36, 31];
-  const hasKick = (bar) => bar >= 4 && !(bar === 12 || bar === 13);
-  // sidechain-style pump on the pad bus
-  const padBus = ctx.createGain(); padBus.gain.value = 1; padBus.connect(master); padBus.connect(verb);
-  const padF = ctx.createBiquadFilter(); padF.type = 'lowpass'; padF.Q.value = 2; padF.frequency.setValueAtTime(350, 0); padF.frequency.exponentialRampToValueAtTime(2600, 8); padF.frequency.setValueAtTime(2600, 24); padF.frequency.exponentialRampToValueAtTime(900, 27.9); padF.frequency.exponentialRampToValueAtTime(2800, 28.5);
-  padF.connect(padBus);
-  for (let bar = 0; bar < bars; bar++) {
-    const t0 = bar * 4 * B, ch = chords[bar % 4];
-    // pad
-    ch.forEach((m) => [-7, 7].forEach((det) => { const o = ctx.createOscillator(); o.type = 'sawtooth'; o.frequency.value = hz(m); o.detune.value = det; const gn = ctx.createGain(); gn.gain.setValueAtTime(0, t0); gn.gain.linearRampToValueAtTime(0.045, t0 + 0.25); gn.gain.setValueAtTime(0.045, t0 + 4 * B - 0.1); gn.gain.linearRampToValueAtTime(0, t0 + 4 * B + 0.05); o.connect(gn); gn.connect(padF); o.start(t0); o.stop(t0 + 4 * B + 0.1); }));
-    for (let beat = 0; beat < 4; beat++) {
-      const tb = t0 + beat * B;
-      if (hasKick(bar)) {
-        padBus.gain.setValueAtTime(0.35, tb); padBus.gain.linearRampToValueAtTime(1, tb + 0.3);
-        const o = ctx.createOscillator(), gn = ctx.createGain(); o.frequency.setValueAtTime(160, tb); o.frequency.exponentialRampToValueAtTime(42, tb + 0.13);
-        gn.gain.setValueAtTime(1.0, tb); gn.gain.exponentialRampToValueAtTime(0.001, tb + 0.42); o.connect(gn); gn.connect(master); o.start(tb); o.stop(tb + 0.45);
-        if (beat % 2) { const s = ctx.createBufferSource(); s.buffer = noise; const bp = ctx.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 1900; bp.Q.value = 0.8; const sg = ctx.createGain(); sg.gain.setValueAtTime(0.55, tb); sg.gain.exponentialRampToValueAtTime(0.001, tb + 0.22); s.connect(bp); bp.connect(sg); sg.connect(master); sg.connect(verb); s.start(tb); s.stop(tb + 0.25); }
-      }
-      // hats
-      for (let h = 0; h < 2; h++) {
-        if (bar < 2 && h === 0) continue;
-        const th = tb + h * B / 2, s = ctx.createBufferSource(); s.buffer = noise; const hp = ctx.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 7500;
-        const hg = ctx.createGain(), open = h === 1 && hasKick(bar); hg.gain.setValueAtTime(open ? 0.16 : 0.1, th); hg.gain.exponentialRampToValueAtTime(0.001, th + (open ? 0.16 : 0.05));
-        s.connect(hp); hp.connect(hg); hg.connect(master); s.start(th, (bar * 7 + beat * 3 + h) % 20 * 0.04); s.stop(th + 0.2);
-      }
-      // bass on the off-beats
-      if (bar >= 4) for (let e = 0; e < 2; e++) {
-        const tt = tb + e * B / 2 + (e ? 0 : B / 4); if (e === 0) continue;
-        const o = ctx.createOscillator(); o.type = 'sawtooth'; o.frequency.value = hz(roots[bar % 4] + 12);
-        const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.setValueAtTime(900, tt); lp.frequency.exponentialRampToValueAtTime(180, tt + 0.2); lp.Q.value = 4;
-        const gn = ctx.createGain(); gn.gain.setValueAtTime(0.0001, tt); gn.gain.linearRampToValueAtTime(0.32, tt + 0.01); gn.gain.exponentialRampToValueAtTime(0.001, tt + 0.23);
-        const sub = ctx.createOscillator(); sub.frequency.value = hz(roots[bar % 4]); sub.connect(gn);
-        o.connect(lp); lp.connect(gn); gn.connect(master); o.start(tt); o.stop(tt + 0.25); sub.start(tt); sub.stop(tt + 0.25);
-      }
-    }
-    // arp, from bar 2
-    if (bar >= 2) for (let s16 = 0; s16 < 16; s16++) {
-      const tt = t0 + s16 * B / 4, seq = [0, 1, 2, 1, 2, 0, 1, 2], m = ch[seq[s16 % 8]] + 12 + (s16 >= 8 && bar % 2 ? 12 : 0);
-      const o = ctx.createOscillator(); o.type = 'square'; o.frequency.value = hz(m);
-      const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.setValueAtTime(bar < 4 ? 1200 + bar * 400 : 3200, tt); lp.frequency.exponentialRampToValueAtTime(500, tt + 0.12);
-      const gn = ctx.createGain(); gn.gain.setValueAtTime(0.06, tt); gn.gain.exponentialRampToValueAtTime(0.001, tt + 0.14);
-      o.connect(lp); lp.connect(gn); gn.connect(master); gn.connect(dly); o.start(tt); o.stop(tt + 0.16);
-    }
-  }
-  out.gain.setValueAtTime(0.9, dur - 1.2); out.gain.linearRampToValueAtTime(0, dur);
-  return ctx.startRendering();
+// ---------- demo track ----------
+// 'Afterhours', rendered once from demo-generator.js and shipped beside the page.
+async function loadDemo() {
+  const res = await fetch('afterhours-demo.m4a');
+  if (!res.ok) throw new Error('demo ' + res.status);
+  return ac().decodeAudioData(await res.arrayBuffer());
 }
 
 // ---------- playback ----------
@@ -811,13 +782,19 @@ function renderWM(msg) {
   if (S.unlocked) { w.innerHTML = `<span class="ok">✓ No watermark.</span> Your videos export clean.${msg ? ' ' + msg : ''}`; return; }
   w.innerHTML = `<b>Remove the watermark, free.</b> Add your email and every export is clean. You'll get Plugr news now and then, and you can unsubscribe any time.
     <form class="email" id="emailForm"><input type="email" id="email" required placeholder="you@example.com" autocomplete="email" aria-label="Email address"><button class="btn primary" type="submit">Remove it</button></form>
-    <div class="stat" id="emailStat">Preview build: emails aren't sent anywhere yet.</div>`;
+    <div class="stat" id="emailStat"></div>`;
   $('#emailForm').addEventListener('submit', (e) => {
     e.preventDefault();
     const v = $('#email').value.trim();
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v)) { $('#emailStat').innerHTML = '<span class="err">That email doesn\'t look right.</span>'; return; }
+    try {
+      fetch('https://docs.google.com/forms/d/e/1FAIpQLSeeKa4YRsGUZo5grSL4bFLlZj9QkA4TCu8sdbh6CnnO07pIzg/formResponse', {
+        method: 'POST', mode: 'no-cors',
+        body: new URLSearchParams({ 'entry.925439791': v, 'entry.1836506481': 'visualizr', 'entry.1454300832': 'visualizr-1' }),
+      }).catch(() => {});
+    } catch (er) {}
     S.unlocked = true; try { localStorage.setItem('vz-email', v); } catch (er) {}
-    renderWM(''); drawPreview();
+    renderWM('Thanks!'); drawPreview();
   });
 }
 
@@ -1030,11 +1007,13 @@ applyAspect();
 (async () => {
   $('#busy').hidden = false; $('#busy').textContent = 'Warming up…';
   try { await Promise.race([Promise.all(['700 40px "Space Grotesk"', '40px "Bebas Neue"', '600 20px Inter'].map((f) => document.fonts.load(f))), new Promise((r) => setTimeout(r, 2500))]); } catch (e) {}
-  const demo = await makeDemo();
-  await useBuffer(demo, 'Night Drive (demo)', null, null);
+  try { await useBuffer(await loadDemo(), 'Afterhours (demo)', null, null); }
+  catch (e) { $('#busy').textContent = 'Drop in a track to get started.'; }
   requestAnimationFrame(loop);
-  window.__vzReady = true;
+  window.__vzReady = true; window.__vzState = S;
 })();
 }
 </script>
-</body></html>
+
+</body>
+</html>
