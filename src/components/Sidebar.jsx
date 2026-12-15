@@ -700,7 +700,7 @@ export default function Sidebar({
           <div className="sidebar-trial-note">
             Trial checks {trialCheckNote.cap} of your {trialCheckNote.total.toLocaleString()} plugins, starting with the ones you use.
             {onUpgrade && (
-              <> <button type="button" className="link-btn" onClick={onUpgrade}>Check all</button></>
+              <> <button type="button" className="link-btn" onClick={onUpgrade}>Check the other {(trialCheckNote.total - trialCheckNote.cap).toLocaleString()}</button></>
             )}
           </div>
         )}
