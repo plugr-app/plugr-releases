@@ -113,9 +113,15 @@ function resolveProjects(ctx, queries, allMatching) {
   return { projects: [...out.values()] };
 }
 
+// Same name the read tools show (mcpQueries: displayName first), so a name
+// copied from list_updates always resolves here.
 function companionName(it) {
   const c = it && it.registry && it.registry.companionApp;
-  return c && c.name ? c.name : null;
+  return c ? (c.displayName || c.name || null) : null;
+}
+function companionNames(it) {
+  const c = it && it.registry && it.registry.companionApp;
+  return c ? [c.displayName, c.name].filter(Boolean) : [];
 }
 
 function statusRow(it, u) {
@@ -174,7 +180,7 @@ export async function runConnectorAction(ctx, name, args) {
       if (!a.updateApp && !a.plugins) return { error: 'Say which plugins (plugins) or which update app (updateApp) to rescan. For the whole library use scan_library.' };
       if (a.updateApp) {
         const want = norm(a.updateApp);
-        items = ctx.items.filter((it) => companionName(it) && norm(companionName(it)) === want);
+        items = ctx.items.filter((it) => companionNames(it).some((n) => norm(n) === want));
         if (!items.length) errors.push(`No plugins in Plugr are managed by "${a.updateApp}".`);
       }
       if (a.plugins) {
@@ -315,8 +321,8 @@ export async function runConnectorAction(ctx, name, args) {
     case 'open_update_app': {
       const want = norm(a.name);
       if (!want) return { error: 'Give the update app name, e.g. "Native Access".' };
-      const hit = ctx.items.find((it) => companionName(it) && norm(companionName(it)) === want)
-        || ctx.items.find((it) => companionName(it) && norm(companionName(it)).includes(want));
+      const hit = ctx.items.find((it) => companionNames(it).some((n) => norm(n) === want))
+        || ctx.items.find((it) => companionNames(it).some((n) => norm(n).includes(want)));
       if (!hit) return { error: `Plugr doesn't know an update app called "${a.name}". list_update_apps shows the ones it knows.` };
       const res = await ctx.api.openCompanionApp(hit.registry.companionApp);
       if (res && res.ok === false) return { error: res.error || `Couldn't open ${companionName(hit)}.` };

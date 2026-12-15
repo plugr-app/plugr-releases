@@ -353,16 +353,16 @@ Conversational, specific, honest about limits, never corporate. "Every plugin, a
 
 ---
 
-## 11b. Open tasks (updated 2026-12-15)
+## 11b. Open tasks (updated 2026-12-15 late)
 
-Done and removed from this list: pre-release UX review (2026-12-14 i, shipped in 1.0.39), Homebrew cask source + cross-check (e, b), companion-manager sweep (c).
+Done and removed: pre-release UX review (12-14 i, shipped 1.0.39), Homebrew casks, companion sweep, `ahead` audit (12-15 u), Polar slot reuse (`0ddb805`), MCP connector (shipped 1.1.3), plugr.co Claude section (live).
 
-- **Release the WaveShell fix** (`163d7ac`, on main, unreleased) — batch with the next fixes; needs a library rescan after install.
-- **Beta testers** — PLUGRBETA (10 free Lifetime) and the beta checkout link are ready; nobody has been invited yet. Any public outreach needs Josh's OK (identity exposure).
-- **Community review** — the *Plugr Category Gaps* and *Community Submissions* sheets (all from Josh's own machines, see §15) have never been reviewed into the registry. Pushing `additions.json` needs Josh's OK.
-- **Audit the ~34 `ahead` products** (open since 2026-12-14 d).
-- **Polar same-Mac reinstall uses a new activation slot** — could deactivate the stored activation before re-activating, or reuse it; low priority until real customers.
-- **MCP connector so Claude can drive Plugr — Josh sees it as a major selling point; do NOT park it until after launch (2026-12-15).**
+- **Release 1.1.4** — unreleased on main: WaveShell fix (`163d7ac`, needs a rescan), license slot reuse (`0ddb805`), 6 new sources (`481f6a1`), the Claude plugin build (`c076fbd`), connector update-app name fix. Only when Josh says.
+- **Directory submission** — repo `plugr-app/plugr-claude-plugin` is public; waiting on directory@anthropic.com's reply (sent from info@joshisaacs.com), then Josh submits at claude.ai/directory/manage.
+- **Beta testers** — PLUGRBETA (10 free Lifetime) and the beta checkout link are ready; nobody invited yet. Outreach needs Josh's OK (identity exposure).
+- **Community review** — *Plugr Category Gaps* / *Community Submissions* sheets never reviewed into the registry (all Josh's own machines so far, §15). Pushing `additions.json` needs Josh's OK.
+- **ChatGPT connector** — Josh raised it; untested whether ChatGPT desktop runs local MCP servers.
+- **Update run leftovers** — see 12-15 (cc). Josh does NOT want them ignored on his behalf.
 
 ## 12. Session log (newest first — APPEND HERE every session)
 
