@@ -10762,6 +10762,12 @@
         },
         "Password Manager": {
           "notCheckable": true
+        },
+        "Drive": {
+          "updateUrl": "https://formulae.brew.sh/api/cask/google-drive.json",
+          "versionRegex": "\"version\"\\s*:\\s*\"([^\",]+)",
+          "downloadUrl": "https://www.google.com/drive/download/",
+          "category": "Application"
         }
       }
     },
@@ -10838,7 +10844,10 @@
       "productMatchers": {
         "Plugr": {
           "updateUrl": "https://plugr.co/changelog.html",
-          "downloadUrl": "https://plugr.co/changelog.html"
+          "versionRegex": "<h2 id=\"v(\\d+)-(\\d+)-(\\d+)\"",
+          "versionPick": "max",
+          "downloadUrl": "https://plugr.co/download.html",
+          "category": "Application"
         }
       }
     },
@@ -11215,6 +11224,63 @@
           "versionRegex": "class=\"number\"[^>]*>(\\d+\\.\\d+(?:\\.\\d+)?)<",
           "downloadUrl": "https://cleanshot.com",
           "updateMethod": "app"
+        }
+      }
+    },
+    "Zoom Communications": {
+      "identifierPrefix": [
+        "us.zoom."
+      ],
+      "homepage": "https://zoom.us/download",
+      "productMatchers": {
+        "zoom.us": {
+          "updateUrl": "https://formulae.brew.sh/api/cask/zoom.json",
+          "versionRegex": "\"version\"\\s*:\\s*\"(\\d+\\.\\d+\\.\\d+)",
+          "downloadUrl": "https://zoom.us/download",
+          "category": "Application"
+        }
+      }
+    },
+    "Backblaze": {
+      "identifierPrefix": [
+        "com.backblaze."
+      ],
+      "homepage": "https://www.backblaze.com/cloud-backup/download",
+      "productMatchers": {
+        "Backblaze": {
+          "updateUrl": "https://formulae.brew.sh/api/cask/backblaze.json",
+          "versionRegex": "\"version\"\\s*:\\s*\"(\\d+\\.\\d+\\.\\d+)",
+          "downloadUrl": "https://www.backblaze.com/cloud-backup/download",
+          "category": "Application"
+        }
+      }
+    },
+    "GitHub": {
+      "identifierPrefix": [
+        "com.github.GitHubClient"
+      ],
+      "homepage": "https://desktop.github.com/download/",
+      "productMatchers": {
+        "Desktop": {
+          "updateUrl": "https://formulae.brew.sh/api/cask/github.json",
+          "versionRegex": "\"version\"\\s*:\\s*\"(\\d+\\.\\d+\\.\\d+)",
+          "downloadUrl": "https://desktop.github.com/download/",
+          "category": "Application"
+        }
+      }
+    },
+    "Youlean": {
+      "identifierPrefix": [
+        "com.Youlean."
+      ],
+      "homepage": "https://youlean.co/youlean-loudness-meter/",
+      "productMatchers": {
+        "Loudness Meter 2": {
+          "updateUrl": "https://formulae.brew.sh/api/cask/youlean-loudness-meter.json",
+          "versionRegex": "\"version\"\\s*:\\s*\"(\\d+\\.\\d+\\.\\d+)",
+          "downloadUrl": "https://youlean.co/youlean-loudness-meter/",
+          "category": "Effect",
+          "subcategory": "Utility"
         }
       }
     }
