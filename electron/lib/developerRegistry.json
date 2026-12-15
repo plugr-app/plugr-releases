@@ -512,7 +512,7 @@
           "updateUrl": "https://www.izotope.com/pages/release-notes/ozone-imager",
           "versionRegex": "(?:version|release|released|build|rev|updated)\\s*[:#]?\\s*v?(\\d+\\.\\d+(?:\\.\\d+)?(?:[._\\-][a-z]?\\d+|[a-z]\\d+)?)",
           "category": "Effect",
-          "subcategory": "Reverb"
+          "subcategory": "Imaging"
         },
         "Nectar 3": {
           "updateUrl": "https://www.izotope.com/en/products/downloads/nectar-4-advanced",
@@ -2048,6 +2048,12 @@
           "category": "Instrument",
           "subcategory": "Synth",
           "downloadUrl": "https://xferrecords.com/product_downloads/serum-2"
+        },
+        "SerumFX": {
+          "category": "Effect",
+          "subcategory": "Multi-Effect",
+          "updateUrl": "https://xferrecords.com/product_downloads/serum",
+          "downloadUrl": "https://xferrecords.com/product_downloads/serum"
         }
       }
     },
@@ -7509,26 +7515,30 @@
           "versionRegex": "Plugins\\s+v(\\d+\\.\\d+\\.\\d+)\\s+released",
           "category": "Effect",
           "subcategory": "Modulation",
-          "versionPick": "max"
+          "versionPick": "max",
+          "downloadUrl": "https://aom-factory.jp/products/cyclic-panner/"
         },
         "Cyclic_Panner": {
           "updateUrl": "https://aom-factory.jp/news/",
           "versionRegex": "Plugins\\s+v(\\d+\\.\\d+\\.\\d+)\\s+released",
           "category": "Effect",
           "subcategory": "Modulation",
-          "versionPick": "max"
+          "versionPick": "max",
+          "downloadUrl": "https://aom-factory.jp/products/cyclic-panner/"
         },
         "Invisible Limiter": {
           "updateUrl": "https://aom-factory.jp/news/",
           "versionRegex": "Plugins\\s+v(\\d+\\.\\d+\\.\\d+)\\s+released",
           "category": "Effect",
           "subcategory": "Dynamics",
-          "versionPick": "max"
+          "versionPick": "max",
+          "downloadUrl": "https://aom-factory.jp/products/invisible-limiter/"
         },
         "Stereo Imager D": {
           "updateUrl": "https://aom-factory.jp/news/",
           "versionRegex": "Plugins\\s+v(\\d+\\.\\d+\\.\\d+)\\s+released",
-          "versionPick": "max"
+          "versionPick": "max",
+          "downloadUrl": "https://aom-factory.jp/products/stereo-imager-d/"
         }
       }
     },

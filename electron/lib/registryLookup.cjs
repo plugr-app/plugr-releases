@@ -215,10 +215,35 @@ function findProductEntry(developerName, pluginName) {
   // even though a sibling key had one. Remember the first hit and keep
   // looking; prefer whichever match actually has a source.
   let loose = null;
+  // Every key that matched, longest first. Version-qualified keys
+  // ("FabFilter Pro-C 2", "Saturn 2") exist to carry a SOURCE and usually
+  // have no category, while the bare product key ("Pro-C", "Saturn") has
+  // one. Without this the winning versioned key left the plugin
+  // uncategorized and the scanner's heuristic guessed (Pro-C 2, Pro-L 2,
+  // Pro-MB and Saturn 2 all came out as "EQ").
+  const hits = [];
+  const withCategory = (hit) => {
+    if (!hit || hit.category) return hit;
+    const n = (x) => String(x || '').toLowerCase().replace(/[^a-z0-9]+/g, '');
+    // Only when the plugin IS the matched product, not a module of it:
+    // "Nectar 4 Compressor" matching "Nectar 4" must not become Pitch.
+    const nk = n(hit.matchedKey), nn = n(pluginName);
+    if (!(nk === nn || nk.endsWith(nn) || nn.endsWith(nk))) return hit;
+    // The donor is the same product's bare key: drop a leading developer
+    // name, a trailing "(Mono)"-style variant and a trailing version.
+    let base = String(hit.matchedKey);
+    if (developerName && base.toLowerCase().startsWith(String(developerName).toLowerCase() + ' ')) base = base.slice(String(developerName).length + 1);
+    base = base.replace(/\s*\([^)]*\)\s*$/, '').replace(/\s+v?\d+(?:\.\d+)*$/i, '').trim();
+    if (!base || base === hit.matchedKey) return hit;
+    const donorKey = keys.find((k) => k.toLowerCase() === base.toLowerCase());
+    const donor = donorKey && dev.productMatchers[donorKey];
+    return donor && donor.category ? { ...hit, category: donor.category, subcategory: donor.subcategory || null } : hit;
+  };
   for (const key of keys) {
     if (lowerName.includes(key.toLowerCase())) {
       const hit = { matchedKey: key, ...dev.productMatchers[key] };
-      if (hit.updateUrl) return hit;
+      hits.push(hit);
+      if (hit.updateUrl) return withCategory(hit);
       if (!loose) loose = hit;
     }
   }
@@ -241,14 +266,15 @@ function findProductEntry(developerName, pluginName) {
       const normKey = norm(key);
       if (normKey && normName.includes(normKey)) {
         const hit = { matchedKey: key, ...dev.productMatchers[key] };
-        if (hit.updateUrl) return hit;
+        hits.push(hit);
+        if (hit.updateUrl) return withCategory(hit);
         if (!loose) loose = hit;
       }
     }
   }
   // Nothing with a source matched; fall back to the best name match we saw
   // (it still carries category/subcategory), exactly as before.
-  return loose;
+  return withCategory(loose);
 }
 
 

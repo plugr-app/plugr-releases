@@ -661,6 +661,7 @@ app.whenReady().then(async () => {
       version: app.getVersion(),
       runAction: (name, args) => runConnectorAction(name, args),
       checkAccess: () => entitlements.requires(userDataDir(), 'claudeConnector'),
+      getUsage: () => connectorUsage,
     });
   } catch (e) { console.warn('[claude-connector] failed to start', e); }
   // Resolve the data dir BEFORE anything else touches the cache:
@@ -3239,6 +3240,14 @@ ipcMain.handle('shell:openRegistryFile', async () => {
 // renderer, which runs them through the same handlers, gates and state as
 // the UI (src/lib/connectorActions.js) and answers by reqId.
 const connectorPending = new Map();
+// Project usage per library item, sent by the renderer from its project
+// matcher whenever that changes, so the connector's counts match the
+// Projects tab exactly. Held in memory only.
+let connectorUsage = null;
+ipcMain.on('connector:usage', (_e, snap) => {
+  if (!snap || typeof snap.byItem !== 'object') return;
+  connectorUsage = { version: (connectorUsage ? connectorUsage.version : 0) + 1, byItem: snap.byItem };
+});
 let connectorReadyWaiters = [];
 let connectorRendererReady = false;
 ipcMain.on('connector:ready', () => {

@@ -215,7 +215,7 @@ const PROJECT_GRID_COLUMNS = '48px 48px minmax(180px, 1fr) 90px 110px 72px 150px
 
 // Built-in workflow statuses used when the user hasn't customized
 // their list. Once they add/edit/remove, customStatuses takes over.
-const DEFAULT_PROJECT_STATUSES = [
+export const DEFAULT_PROJECT_STATUSES = [
   { id: 'rough',      label: 'Rough Concept',   color: '#9aa0a6' },
   { id: 'inprogress', label: 'In Progress',     color: '#6ec1ff' },
   { id: 'mixing',     label: 'Needs Mixing',    color: '#ffa552' },

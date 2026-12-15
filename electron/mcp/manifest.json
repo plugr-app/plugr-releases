@@ -2,9 +2,9 @@
   "manifest_version": "0.2",
   "name": "plugr",
   "display_name": "Plugr",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "Ask Claude about every plugin and music app on your Mac, and let it do the busywork: what's out of date, which update app installs it, rescanning after updates, ignoring paid upgrades, tidying your library.",
-  "long_description": "Connects Claude to Plugr, the plugin manager for music producers. Claude can read your Plugr library (versions, update status, update apps like Native Access, Softube Central and Plugin Alliance, cleanup candidates and DAW project usage) and act on it: rescan plugins after you update them, check for updates, ignore updates you don't want, mark favorites, tag and categorize plugins, and open update apps, release notes or Finder for you. It never deletes, moves or installs anything. Plugr must be installed on this Mac.",
+  "long_description": "Connects Claude to Plugr, the plugin manager for music producers. Claude can read your Plugr library (versions, update status, update apps like Native Access, Softube Central and Plugin Alliance, cleanup candidates and DAW project usage) and act on it: rescan plugins after you update them, check for updates, ignore updates you don't want, mark favorites, tag and categorize plugins, organize your projects with tags, statuses and ratings, and open update apps, release notes or Finder for you. It never deletes, moves or installs anything. Plugr must be installed on this Mac.",
   "author": {
     "name": "Plugr",
     "url": "https://plugr.co"
@@ -86,6 +86,26 @@
     {
       "name": "show_in_plugr",
       "description": "Bring Plugr to the front with a plugin selected."
+    },
+    {
+      "name": "list_plugins",
+      "description": "Rank and filter the whole library: most used, unused, by type, by tag."
+    },
+    {
+      "name": "usage_by_type",
+      "description": "Which kinds of plugins your projects use most and least."
+    },
+    {
+      "name": "list_projects",
+      "description": "Your DAW projects with status, tags, rating and plugins."
+    },
+    {
+      "name": "get_project",
+      "description": "Everything about one project."
+    },
+    {
+      "name": "set_project_info",
+      "description": "Tag projects and set their status, rating or notes."
     }
   ],
   "keywords": [

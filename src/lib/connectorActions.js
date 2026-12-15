@@ -70,6 +70,34 @@ function productNames(items) {
   return [...by.values()];
 }
 
+function cleanTags(list) {
+  return (Array.isArray(list) ? list : (list ? [list] : [])).map((t) => String(t).trim()).filter(Boolean);
+}
+
+// Projects by id (from list_projects) or exact name. Several saved files
+// often share a song's name, so a name that matches more than one is an
+// error listing them, unless allMatching is set.
+function resolveProjects(ctx, queries, allMatching) {
+  const list = Array.isArray(queries) ? queries : (queries ? [queries] : []);
+  if (!list.length) return { error: 'Say which projects: ids from list_projects, or names.' };
+  const all = ctx.projects || [];
+  const out = new Map();
+  for (const q of list) {
+    const s = String(q || '').trim();
+    let hits = all.filter((p) => p.id === s);
+    if (!hits.length) hits = all.filter((p) => norm(p.name) === norm(s));
+    if (!hits.length) return { error: `No scanned project matches "${s}". Use list_projects to find it.` };
+    if (hits.length > 1 && !allMatching) {
+      return {
+        error: `"${s}" matches ${hits.length} projects. Pass their ids, or allMatching: true to change all of them.`,
+        candidates: hits.slice(0, 20).map((p) => ({ id: p.id, modified: p.lastModified, folder: p.path ? p.path.split('/').slice(-3, -1).join('/') : null })),
+      };
+    }
+    for (const p of hits) out.set(p.id, p);
+  }
+  return { projects: [...out.values()] };
+}
+
 function companionName(it) {
   const c = it && it.registry && it.registry.companionApp;
   return c && c.name ? c.name : null;
@@ -191,15 +219,57 @@ export async function runConnectorAction(ctx, name, args) {
       if (typeof a.hidden === 'boolean') patch.hidden = a.hidden;
       if (a.category !== undefined) patch.category = a.category || null;
       if (a.subcategory !== undefined) patch.subcategory = a.subcategory || null;
-      if (Array.isArray(a.tags)) patch.tags = a.tags.map(String).filter(Boolean);
+      if (Array.isArray(a.tags)) patch.tags = cleanTags(a.tags);
       if (typeof a.notes === 'string') patch.notes = a.notes;
-      if (!Object.keys(patch).length) return { error: 'Nothing to change: pass favorite, hidden, category, subcategory, tags or notes.' };
+      const add = cleanTags(a.addTags), remove = new Set(cleanTags(a.removeTags).map(norm));
+      if (!Object.keys(patch).length && !add.length && !remove.size) return { error: 'Nothing to change: pass favorite, hidden, category, subcategory, addTags, removeTags, tags (replaces all) or notes.' };
       if (!ctx.canEdit()) return { error: "Editing plugins needs a Plugr license or an active trial. The user can subscribe from Plugr's Help menu." };
+      const tagsAfter = {};
       // One key per call so each paid-feature gate sees the change it guards.
       for (const it of r.items) {
         for (const [k, v] of Object.entries(patch)) await ctx.setItemOverride(it.id, { [k]: v });
+        if (add.length || remove.size) {
+          const base = patch.tags || (Array.isArray(it.tags) ? it.tags : []);
+          const next = [...base.filter((t) => !remove.has(norm(t)))];
+          for (const t of add) if (!next.some((x) => norm(x) === norm(t))) next.push(t);
+          await ctx.setItemOverride(it.id, { tags: next });
+          tagsAfter[label(it)] = next;
+        }
       }
-      return { changed: r.items.length, products: productNames(r.items), set: patch, notes: r.errors.length ? r.errors : undefined };
+      return { changed: r.items.length, products: productNames(r.items), set: patch, tagsNow: Object.keys(tagsAfter).length ? tagsAfter : undefined, notes: r.errors.length ? r.errors : undefined };
+    }
+
+    case 'set_project_info': {
+      const r = resolveProjects(ctx, a.projects, !!a.allMatching);
+      if (r.error) return { error: r.error, candidates: r.candidates };
+      if (!ctx.canEditProjects()) return { error: "Organizing projects needs a Plugr license or an active trial. The user can subscribe from Plugr's Help menu." };
+      let statusId;
+      if (a.status !== undefined) {
+        if (!a.status) statusId = null;
+        else {
+          const st = ctx.statusList.find((x) => norm(x.id) === norm(a.status) || norm(x.label) === norm(a.status));
+          if (!st) return { error: `Unknown status "${a.status}". This library's statuses are: ${ctx.statusList.map((x) => x.label).join(', ')}.` };
+          statusId = st.id;
+        }
+      }
+      if (a.rating !== undefined && a.rating !== null && !/^[ABCDF]$/i.test(String(a.rating))) return { error: 'rating is A, B, C, D or F (or null to clear).' };
+      const add = cleanTags(a.addTags), remove = new Set(cleanTags(a.removeTags).map(norm));
+      const replace = Array.isArray(a.tags) ? cleanTags(a.tags) : null;
+      if (statusId === undefined && a.rating === undefined && typeof a.notes !== 'string' && !replace && !add.length && !remove.size) {
+        return { error: 'Nothing to change: pass addTags, removeTags, tags (replaces all), status, rating or notes.' };
+      }
+      for (const p of r.projects) {
+        if (replace || add.length || remove.size) {
+          const base = replace || ctx.projectTags[p.id] || [];
+          const next = base.filter((t) => !remove.has(norm(t)));
+          for (const t of add) if (!next.some((x) => norm(x) === norm(t))) next.push(t);
+          await ctx.updateProjectTags(p.id, next);
+        }
+        if (statusId !== undefined) await ctx.updateProjectStatus(p.id, statusId);
+        if (a.rating !== undefined) await ctx.updateProjectRating(p.id, a.rating ? String(a.rating).toUpperCase() : null);
+        if (typeof a.notes === 'string') await ctx.updateProjectNotes(p.id, a.notes);
+      }
+      return { changed: r.projects.length, projects: r.projects.slice(0, 25).map((p) => p.name), truncated: r.projects.length > 25 || undefined };
     }
 
     case 'open_update_app': {

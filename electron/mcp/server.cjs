@@ -11,7 +11,7 @@ const os = require('node:os');
 const path = require('node:path');
 const http = require('node:http');
 
-const VERSION = '0.2.0';
+const VERSION = '0.3.0';
 const BRIDGE = path.join(os.homedir(), 'Library', 'Application Support', 'plugr', 'claude-connector.json');
 
 const RO = { readOnlyHint: true, destructiveHint: false, openWorldHint: false };
@@ -43,7 +43,7 @@ const TOOLS = [
   {
     name: 'get_plugin',
     title: 'Plugin details',
-    description: 'Everything Plugr knows about one plugin/app by name: every installed format with version, update status, path, size and macOS compatibility, its update source, its update app, and which DAW projects use it.',
+    description: 'Everything Plugr knows about one plugin by name: tags, favorite, notes, every installed format with version, update status, path, size and macOS compatibility, its update source and download page, its update app, and how many projects use it. If the name isn\'t installed it says so and suggests the closest matches (e.g. an older or newer version).',
     inputSchema: { type: 'object', properties: { query: { type: 'string', description: 'Plugin name, "Developer Name", or Plugr id' } }, required: ['query'] },
   },
   {
@@ -64,7 +64,43 @@ const TOOLS = [
   {
     name: 'project_usage',
     title: 'Projects using a plugin',
-    description: 'Which of the user\'s scanned Ableton / Logic / FL Studio projects use a plugin, newest first, and in which format.',
+    description: 'Which of the user\'s scanned Ableton / Logic / FL Studio projects use one plugin, newest first. For rankings across the library use list_plugins or usage_by_type instead.',
+    inputSchema: { type: 'object', properties: { query: { type: 'string' } }, required: ['query'] },
+  },
+  {
+    name: 'list_plugins',
+    title: 'List and rank plugins',
+    description: 'The whole library as products (all formats of a plugin merged), filtered and ranked. Use this for "what do I use most", "which synths have I never used", "everything tagged X", "my favorites". Each row has category, subcategory, formats, tags, favorite, how many scanned projects use it and when it was last used. Filters: category (Instrument, Effect, MIDI, Application), subcategory (Synth, Sampler, Drums, EQ, Dynamics, Reverb, Delay, Modulation, Distortion, Pitch, Imaging, Utility, Creative, Multi-Effect…), developer, tag, favorite, format, search, usage ("used" or "unused"), since (ISO date: count only projects modified after it, for recent habits). sortBy: projects (default), recent, name, size.',
+    inputSchema: { type: 'object', properties: {
+      category: { type: 'string' }, subcategory: { type: 'string' }, developer: { type: 'string' }, tag: { type: 'string' },
+      favorite: { type: 'boolean' }, format: { type: 'string' }, search: { type: 'string' },
+      usage: { type: 'string', enum: ['used', 'unused'] }, since: { type: 'string', description: 'ISO date, e.g. 2025-01-01' },
+      sortBy: { type: 'string', enum: ['projects', 'recent', 'name', 'size'] }, limit: { type: 'integer', minimum: 1, maximum: 1000 },
+      includeHidden: { type: 'boolean' },
+    } },
+  },
+  {
+    name: 'usage_by_type',
+    title: 'Usage by plugin type',
+    description: 'How the user\'s projects break down by plugin type (or by developer): for each group, how many plugins they own, how many they actually use, how many projects use any of them, and the most-used ones. Answers "what kinds of plugins do I reach for, and which do I rarely use" in one call. groupBy: subcategory (default), category, developer. since: ISO date to look only at recent projects.',
+    inputSchema: { type: 'object', properties: {
+      groupBy: { type: 'string', enum: ['subcategory', 'category', 'developer'] }, since: { type: 'string' }, top: { type: 'integer', minimum: 1, maximum: 20 },
+    } },
+  },
+  {
+    name: 'list_projects',
+    title: 'List projects',
+    description: 'The user\'s scanned DAW projects (Ableton, Logic, FL Studio) with id, name, DAW, last modified, folder, status, tags, rating, tempo, key and plugin count. Filters: search (name), folder (part of the path), plugin (projects using it), tag, untagged, status (a status name, or "none"), daw, since/before (ISO dates). sortBy: modified (default), name, plugins. Use the ids with set_project_info.',
+    inputSchema: { type: 'object', properties: {
+      search: { type: 'string' }, folder: { type: 'string' }, plugin: { type: 'string' }, tag: { type: 'string' }, untagged: { type: 'boolean' },
+      status: { type: 'string' }, daw: { type: 'string', enum: ['ableton', 'logic', 'flstudio'] }, since: { type: 'string' }, before: { type: 'string' },
+      sortBy: { type: 'string', enum: ['modified', 'name', 'plugins'] }, limit: { type: 'integer', minimum: 1, maximum: 1000 },
+    } },
+  },
+  {
+    name: 'get_project',
+    title: 'Project details',
+    description: 'One project by id or name: path, DAW version, status, tags, rating, notes, tempo, key, and the plugins it uses.',
     inputSchema: { type: 'object', properties: { query: { type: 'string' } }, required: ['query'] },
   },
 ].map((t) => ({ ...t, annotations: { title: t.title, ...RO } }));
@@ -106,16 +142,34 @@ const ACTIONS = [
   {
     name: 'set_plugin_info',
     title: 'Edit plugin info',
-    description: 'Set favorite, hidden, category/subcategory, tags (replaces the list) or notes on plugins in Plugr. Only Plugr\'s own records change; the plugin files are untouched.',
+    description: 'Set favorite, hidden, category/subcategory, tags or notes on plugins in Plugr. Use addTags/removeTags to change tags without losing existing ones. Only Plugr\'s own records change; the plugin files are untouched.',
     inputSchema: { type: 'object', properties: {
       plugins: PLUGINS,
       favorite: { type: 'boolean' },
       hidden: { type: 'boolean' },
       category: { type: 'string', description: 'Instrument, Effect, MIDI or Application' },
       subcategory: { type: 'string', description: 'e.g. Synth, Sampler, Drums, EQ, Dynamics, Reverb, Delay, Modulation, Distortion, Pitch, Imaging, Utility, Creative, Multi-Effect' },
-      tags: { type: 'array', items: { type: 'string' } },
+      addTags: { type: 'array', items: { type: 'string' }, description: 'Tags to add, keeping existing ones' },
+      removeTags: { type: 'array', items: { type: 'string' } },
+      tags: { type: 'array', items: { type: 'string' }, description: 'Replaces ALL of the plugin\'s tags. Prefer addTags.' },
       notes: { type: 'string' },
     }, required: ['plugins'] },
+    annotations: ACT({ idempotentHint: true }),
+  },
+  {
+    name: 'set_project_info',
+    title: 'Organize projects',
+    description: 'Tag, set the status, rating (A–F) or notes of DAW projects in Plugr. Pass project ids from list_projects (or exact names; a name shared by several saved files is refused unless allMatching is true). Only Plugr\'s records change; project files are untouched. Statuses are the user\'s own list (list_projects returns it).',
+    inputSchema: { type: 'object', properties: {
+      projects: { type: 'array', items: { type: 'string' }, description: 'Project ids or exact names' },
+      allMatching: { type: 'boolean' },
+      addTags: { type: 'array', items: { type: 'string' } },
+      removeTags: { type: 'array', items: { type: 'string' } },
+      tags: { type: 'array', items: { type: 'string' }, description: 'Replaces all tags. Prefer addTags.' },
+      status: { type: ['string', 'null'] },
+      rating: { type: ['string', 'null'], description: 'A, B, C, D or F; null clears' },
+      notes: { type: 'string' },
+    }, required: ['projects'] },
     annotations: ACT({ idempotentHint: true }),
   },
   {
@@ -188,7 +242,7 @@ async function handle(msg) {
         protocolVersion: (params && params.protocolVersion) || '2025-06-18',
         capabilities: { tools: { listChanged: false } },
         serverInfo: { name: 'plugr', title: 'Plugr', version: VERSION },
-        instructions: 'Plugr knows every plugin and music app on this Mac, which are out of date, which update app installs each update, and which DAW projects use what. Read tools never change anything. Action tools change only Plugr\'s own records (update status, ignore flags, favorites, tags, notes) or open an app, page or Finder window; none deletes, moves or installs a file. Counts are per installed file (VST3/AU/AAX each count). Updates are installed in the vendor update apps, one app at a time (macOS installs packages serially): open_update_app, let the user install, then rescan_plugins with that updateApp to confirm. Ask before ignoring updates or hiding plugins on the user\'s behalf.',
+        instructions: 'Plugr knows every plugin and music app on this Mac, which are out of date, which update app installs each update, and which DAW projects use what. Read tools never change anything. Action tools change only Plugr\'s own records (update status, ignore flags, favorites, tags, notes, project tags/status/rating) or open an app, page or Finder window; none deletes, moves or installs a file. get_summary counts installed files (VST3/AU/AAX each count); list_plugins and usage_by_type count products. For questions across the whole library (rankings, types, unused plugins) use list_plugins / usage_by_type rather than looking plugins up one by one. Project usage covers third-party plugins only, not DAW built-in devices. Updates are installed in the vendor update apps, one app at a time (macOS installs packages serially): open_update_app, let the user install, then rescan_plugins with that updateApp to confirm. Ask before ignoring updates or hiding plugins on the user\'s behalf.',
       } });
     }
     if (method === 'ping') return send({ jsonrpc: '2.0', id, result: {} });

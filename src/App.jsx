@@ -79,7 +79,7 @@ import { buildLibraryCsv } from './lib/exportCsv.js';
 import { runConnectorAction } from './lib/connectorActions.js';
 import { buildProjectMatch, buildPerItemSummary, splitUnmatched } from './lib/projectMatcher.js';
 import TabBar from './components/TabBar.jsx';
-import ProjectsView, { AudioVolumeProvider } from './components/ProjectsView.jsx';
+import ProjectsView, { AudioVolumeProvider, DEFAULT_PROJECT_STATUSES } from './components/ProjectsView.jsx';
 import DealsView from './components/DealsView.jsx';
 import ToolsView from './components/ToolsView.jsx';
 
@@ -1335,6 +1335,17 @@ export default function App() {
     return buildProjectMatch(projs, displayedItems);
   }, [projectLibrary, displayedItems]);
   const unmatchedSplit = useMemo(() => splitUnmatched(projectMatch.unmatchedReferences), [projectMatch]);
+  // Hand the Claude connector the same per-plugin project usage the
+  // Projects tab shows (main keeps it in memory for the connector's reads).
+  useEffect(() => {
+    if (!api.connectorUsage || !projectMatch || !projectMatch.projectsByLibraryId) return;
+    const t = setTimeout(() => {
+      const byItem = {};
+      for (const [id, set] of projectMatch.projectsByLibraryId.entries()) byItem[id] = [...set];
+      api.connectorUsage({ byItem });
+    }, 500);
+    return () => clearTimeout(t);
+  }, [projectMatch]);
   const usedGroupKeys = useMemo(() => {
     const set = new Set();
     for (const it of displayedItems) if (projectMatch.usedItemIds.has(it.id)) set.add(groupKeyOf(it));
@@ -2994,6 +3005,14 @@ export default function App() {
       return { results, blocked: Math.max(0, items.length - results.length) };
     },
     showItem: (it) => jumpToPluginInLibrary(it.id),
+    projects: (projectLibrary && projectLibrary.projects) || [],
+    projectTags,
+    statusList: (customStatuses && customStatuses.length ? customStatuses : DEFAULT_PROJECT_STATUSES),
+    canEditProjects: () => !(entitlements && entitlements.features && entitlements.features.projectAnnotations === false),
+    updateProjectTags: (id, tags) => updateProjectTags(id, tags),
+    updateProjectStatus: (id, st) => updateProjectStatus(id, st),
+    updateProjectRating: (id, r) => updateProjectRating(id, r),
+    updateProjectNotes: (id, n) => updateProjectNotes(id, n),
   };
   useEffect(() => {
     if (!api.onConnectorAction) return undefined;

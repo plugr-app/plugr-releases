@@ -232,6 +232,7 @@ contextBridge.exposeInMainWorld('pluginHub', {
   },
   connectorResult: (reqId, result) => ipcRenderer.send('connector:result', { reqId, result }),
   connectorReady: () => ipcRenderer.send('connector:ready'),
+  connectorUsage: (snap) => ipcRenderer.send('connector:usage', snap),
   getClaudeConnectorInfo: () => ipcRenderer.invoke('connector:info'),
   installClaudeConnector: () => ipcRenderer.invoke('connector:install'),
 
