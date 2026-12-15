@@ -3782,7 +3782,11 @@ export default function App() {
       // Declared not update-checkable: uninstallers, format shells, helper
       // binaries. "No source" is the right answer for these, so reporting
       // them would spam the community feed with non-gaps.
-      if (reg.notCheckable) return false;
+      if (reg.notCheckable || it.notCheckable) return false;
+      // Homebrew's cask list already answers for many apps with no source
+      // of their own (Tailscale, OpenVPN, Logi G HUB…): not a gap.
+      const u = updates && updates[it.id];
+      if (u && u.crossCheck) return false;
       // Companion-managed plugins ARE still gaps (Josh, 2026-10-20): most
       // vendors with an update manager still publish a version number
       // somewhere, and "out of date" is far more useful to a user than
@@ -3803,7 +3807,7 @@ export default function App() {
     if (seen.size === 0) return;
     gapsReportedRef.current = true;   // once per session, even if the POST fails
     api.submitCategoryGaps({ gaps: [...seen.values()] }).catch(() => { /* best-effort */ });
-  }, [displayedItems, communityConsent]);
+  }, [displayedItems, communityConsent, updates]);
 
   // Unified selection handler. The library view forwards click events
   // with optional { toggle, range } modifiers — toggle on Cmd-click,

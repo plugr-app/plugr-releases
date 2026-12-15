@@ -3938,7 +3938,9 @@
           "updateUrl": "https://www.kvraudio.com/product/pancake-by-cableguys",
           "versionRegex": "id=\"verosx\">\\s*v?([0-9][0-9A-Za-z.\\-]*)",
           "render": true,
-          "downloadUrl": "https://www.kvraudio.com/product/pancake-by-cableguys"
+          "downloadUrl": "https://www.kvraudio.com/product/pancake-by-cableguys",
+          "category": "Effect",
+          "subcategory": "Modulation"
         }
       }
     },
@@ -7566,7 +7568,9 @@
           "updateUrl": "https://www.kvraudio.com/product/dearvr-music-by-dear-reality",
           "versionRegex": "id=\"verosx\">\\s*v?([0-9][0-9A-Za-z.\\-]*)",
           "render": true,
-          "downloadUrl": "https://www.kvraudio.com/product/dearvr-music-by-dear-reality"
+          "downloadUrl": "https://www.kvraudio.com/product/dearvr-music-by-dear-reality",
+          "category": "Effect",
+          "subcategory": "Imaging"
         }
       }
     },
@@ -10663,7 +10667,9 @@
     "Serato Audio Research": {
       "identifierPrefix": [
         "com.Serato.cuddlefish",
-        "com.serato.sample"
+        "com.serato.sample",
+        "com.serato.seratodj",
+        "com.serato.seratostudio"
       ],
       "productMatchers": {
         "Serato Sample": {
@@ -10679,6 +10685,19 @@
           "downloadUrl": "https://serato.com/sample/downloads",
           "category": "Instrument",
           "subcategory": "Sampler"
+        },
+        "Serato DJ Pro": {
+          "category": "Application",
+          "updateUrl": "https://serato.com/dj/pro/downloads",
+          "versionRegex": "Serato DJ Pro\\s+(\\d+\\.\\d+\\.\\d+)",
+          "versionPick": "max-all",
+          "downloadUrl": "https://serato.com/dj/pro/downloads"
+        },
+        "Serato Studio": {
+          "category": "Application",
+          "updateUrl": "https://serato.com/studio/downloads",
+          "versionRegex": "Serato Studio v(\\d+\\.\\d+\\.\\d+)",
+          "downloadUrl": "https://serato.com/studio/downloads"
         }
       }
     },
@@ -10868,13 +10887,30 @@
           "updateUrl": "https://www.kvraudio.com/product/synthesizer-v-studio-by-dreamtonics",
           "downloadUrl": "https://dreamtonics.com",
           "versionRegex": "id=\"verosx\">\\s*v?([0-9][0-9A-Za-z.\\-]*)",
-          "render": true
+          "render": true,
+          "category": "Instrument",
+          "subcategory": "Synth"
         },
         "Synthesizer V Studio 2 Plugin": {
           "updateUrl": "https://www.kvraudio.com/product/synthesizer-v-studio-by-dreamtonics",
           "versionRegex": "id=\"verosx\">\\s*v?([0-9][0-9A-Za-z.\\-]*)",
           "render": true,
+          "downloadUrl": "https://www.kvraudio.com/product/synthesizer-v-studio-by-dreamtonics",
+          "category": "Instrument",
+          "subcategory": "Synth"
+        },
+        "synthv-studio": {
+          "category": "Instrument",
+          "subcategory": "Synth",
+          "updateUrl": "https://www.kvraudio.com/product/synthesizer-v-studio-by-dreamtonics",
+          "versionRegex": "id=\"verosx\">\\s*v?([0-9][0-9A-Za-z.\\-]*)",
+          "render": true,
           "downloadUrl": "https://www.kvraudio.com/product/synthesizer-v-studio-by-dreamtonics"
+        },
+        "Synthesizer V Studio 2 ARA Plugin": {
+          "category": "Instrument",
+          "subcategory": "Synth",
+          "notCheckable": true
         }
       }
     },
@@ -11281,6 +11317,21 @@
           "downloadUrl": "https://youlean.co/youlean-loudness-meter/",
           "category": "Effect",
           "subcategory": "Utility"
+        }
+      }
+    },
+    "Decidedly": {
+      "identifierPrefix": [
+        "ly.decided."
+      ],
+      "homepage": "https://www.decentsamples.com",
+      "productMatchers": {
+        "DecentSampler": {
+          "category": "Instrument",
+          "subcategory": "Sampler",
+          "updateUrl": "https://www.decentsamples.com/product/decent-sampler-plugin/",
+          "versionRegex": "Decent\\s+Sampler\\s+v(\\d+\\.\\d+(?:\\.\\d+)?)",
+          "downloadUrl": "https://www.decentsamples.com/product/decent-sampler-plugin/"
         }
       }
     }
