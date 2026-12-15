@@ -11,7 +11,7 @@ const os = require('node:os');
 const path = require('node:path');
 const http = require('node:http');
 
-const VERSION = '0.3.0';
+const VERSION = '0.4.0';
 const BRIDGE = path.join(os.homedir(), 'Library', 'Application Support', 'plugr', 'claude-connector.json');
 
 const RO = { readOnlyHint: true, destructiveHint: false, openWorldHint: false };
@@ -25,9 +25,10 @@ const TOOLS = [
   {
     name: 'list_updates',
     title: 'List available updates',
-    description: 'Plugins/apps with an update available, one row per product (formats merged), with installed → latest version, whether it is a paid major upgrade, and which update app installs it (null = download from the developer). Filter by update app name (e.g. "Native Access") or developer.',
+    description: 'Plugins/apps with an update available, one row per product (formats merged, suites like Neutron 5 or RX 11 collapsed to one row), free updates first, then paid major upgrades. Each row: installed → latest, which update app installs it, or the download page when there is none. Filter by update app name (e.g. "Native Access", or "none" for direct downloads), developer, or kind (plugins / apps).',
     inputSchema: { type: 'object', properties: {
       updateApp: { type: 'string', description: 'Update/companion app name, or "none" for direct downloads' },
+      kind: { type: 'string', enum: ['all', 'plugins', 'apps'] },
       developer: { type: 'string' },
       includeMajor: { type: 'boolean', description: 'Include paid major upgrades (default true)' },
       includeIgnored: { type: 'boolean', description: 'Include updates the user chose to ignore (default false)' },
@@ -64,8 +65,8 @@ const TOOLS = [
   {
     name: 'project_usage',
     title: 'Projects using a plugin',
-    description: 'Which of the user\'s scanned Ableton / Logic / FL Studio projects use one plugin, newest first. For rankings across the library use list_plugins or usage_by_type instead.',
-    inputSchema: { type: 'object', properties: { query: { type: 'string' } }, required: ['query'] },
+    description: 'Which of the user\'s scanned Ableton / Logic / FL Studio projects use one plugin: count, first and last use, projects per year, and the newest projects (limit, default 20). For rankings across the library use list_plugins or usage_by_type instead.',
+    inputSchema: { type: 'object', properties: { query: { type: 'string' }, limit: { type: 'integer', minimum: 1, maximum: 1000 } }, required: ['query'] },
   },
   {
     name: 'list_plugins',
@@ -85,23 +86,35 @@ const TOOLS = [
     description: 'How the user\'s projects break down by plugin type (or by developer): for each group, how many plugins they own, how many they actually use, how many projects use any of them, and the most-used ones. Answers "what kinds of plugins do I reach for, and which do I rarely use" in one call. groupBy: subcategory (default), category, developer. since: ISO date to look only at recent projects.',
     inputSchema: { type: 'object', properties: {
       groupBy: { type: 'string', enum: ['subcategory', 'category', 'developer'] }, since: { type: 'string' }, top: { type: 'integer', minimum: 1, maximum: 20 },
+      limit: { type: 'integer', minimum: 1, maximum: 200, description: 'Groups to return in full (default 25); the rest are listed by name' },
     } },
   },
   {
     name: 'list_projects',
     title: 'List projects',
-    description: 'The user\'s scanned DAW projects (Ableton, Logic, FL Studio) with id, name, DAW, last modified, folder, status, tags, rating, tempo, key and plugin count. Filters: search (name), folder (part of the path), plugin (projects using it), tag, untagged, status (a status name, or "none"), daw, since/before (ISO dates). sortBy: modified (default), name, plugins. Use the ids with set_project_info.',
+    description: 'The user\'s scanned DAW projects (Ableton, Logic, FL Studio) with id, name, DAW, last modified, folder, status, tags, rating, tempo, key, plugin count and how many plugins it uses that aren\'t installed. Filters: search (name), folder (part of the path), plugin (projects using it), tag, untagged, status (a status name, or "none"), daw, since/before (ISO dates), key, tempoMin/tempoMax, missingPlugins. sortBy: modified (default), name, plugins. Use the ids with set_project_info.',
     inputSchema: { type: 'object', properties: {
       search: { type: 'string' }, folder: { type: 'string' }, plugin: { type: 'string' }, tag: { type: 'string' }, untagged: { type: 'boolean' },
       status: { type: 'string' }, daw: { type: 'string', enum: ['ableton', 'logic', 'flstudio'] }, since: { type: 'string' }, before: { type: 'string' },
+      key: { type: 'string', description: 'Root key, e.g. "G", "F#", "Bb" (major/minor isn\'t stored)' },
+      tempoMin: { type: 'number' }, tempoMax: { type: 'number' },
+      missingPlugins: { type: 'boolean', description: 'Only projects that use a plugin that isn\'t installed' },
       sortBy: { type: 'string', enum: ['modified', 'name', 'plugins'] }, limit: { type: 'integer', minimum: 1, maximum: 1000 },
     } },
   },
   {
     name: 'get_project',
     title: 'Project details',
-    description: 'One project by id or name: path, DAW version, status, tags, rating, notes, tempo, key, and the plugins it uses.',
+    description: 'One project by id or name: path, DAW version, status, tags, rating, notes, tempo, key, the plugins it uses, plugins it uses that aren\'t installed, and older versions it loads where a newer one is installed.',
     inputSchema: { type: 'object', properties: { query: { type: 'string' } }, required: ['query'] },
+  },
+  {
+    name: 'missing_plugins',
+    title: 'Plugins projects need',
+    description: 'Plugins the user\'s projects use that aren\'t installed, and older versions projects still load where a newer one is installed (e.g. Neutron 3 when Neutron 5 is installed), with how many projects use each and when last. kind: all (default), not-installed, older-versions. since: ISO date to only count recent projects.',
+    inputSchema: { type: 'object', properties: {
+      kind: { type: 'string', enum: ['all', 'not-installed', 'older-versions'] }, since: { type: 'string' }, limit: { type: 'integer', minimum: 1, maximum: 1000 },
+    } },
   },
 ].map((t) => ({ ...t, annotations: { title: t.title, ...RO } }));
 

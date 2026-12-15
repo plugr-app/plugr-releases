@@ -77,7 +77,7 @@ import EasterEgg from './components/EasterEgg.jsx';
 import Toasts from './components/Toasts.jsx';
 import { buildLibraryCsv } from './lib/exportCsv.js';
 import { runConnectorAction } from './lib/connectorActions.js';
-import { buildProjectMatch, buildPerItemSummary, splitUnmatched } from './lib/projectMatcher.js';
+import { buildProjectMatch, buildPerItemSummary, splitUnmatched, refKind, cleanRefName } from './lib/projectMatcher.js';
 import TabBar from './components/TabBar.jsx';
 import ProjectsView, { AudioVolumeProvider, DEFAULT_PROJECT_STATUSES } from './components/ProjectsView.jsx';
 import DealsView from './components/DealsView.jsx';
@@ -326,6 +326,29 @@ function applyRegistryCompanions(items) {
 // are hidden by default anyway.
 // Product identity for "One per plugin": developer + name with punctuation
 // stripped, so a plugin's VST3, AU and AAX land together. Apps stay alone.
+// Apply one override patch to the renderer's overrides map (mirrors the
+// cleanup main does when it persists). Mutates and returns `next`.
+function applyLocalOverride(next, id, patch, updates) {
+  if (patch && patch.__clear) {
+    delete next[id];
+    return next;
+  }
+  next[id] = { ...(next[id] || {}), ...(patch || {}) };
+  if (next[id].favorite === false) delete next[id].favorite;
+  if (next[id].hidden === false) delete next[id].hidden;
+  const _sib = new Set(['favorite','hidden','developer','category','subcategory','extraCategories','notes','tags','mirrorFromId','dismissedMirrorSuggest','updateStatusOverride','acknowledgedLatestVersion','notDuplicate','companionApp','noCompanion','__clear']);
+  if (patch && Object.keys(patch).some((k) => !_sib.has(k))) {
+    const _u = updates && updates[id];
+    if (_u?.latestVersion && !next[id].acknowledgedLatestVersion) next[id].acknowledgedLatestVersion = _u.latestVersion;
+  }
+  // A patch that only nulls things out collapses the entry away.
+  for (const k of Object.keys(next[id])) {
+    if (next[id][k] === null || next[id][k] === undefined) delete next[id][k];
+  }
+  if (Object.keys(next[id]).length === 0) delete next[id];
+  return next;
+}
+
 function groupKeyOf(it) {
   if (!it) return '';
   if (it.format === 'App') return `app|${it.id}`;
@@ -1342,7 +1365,15 @@ export default function App() {
     const t = setTimeout(() => {
       const byItem = {};
       for (const [id, set] of projectMatch.projectsByLibraryId.entries()) byItem[id] = [...set];
-      api.connectorUsage({ byItem });
+      // References to plugins that aren't installed (or only an older
+      // version is), minus nameless DAW junk and Waves shells.
+      const missing = [];
+      for (const r of projectMatch.unmatchedReferences || []) {
+        const kind = refKind(r);
+        if (kind !== 'missing' && kind !== 'older') continue;
+        missing.push({ name: cleanRefName(r.name), format: r.format || null, kind, olderVersionOfName: r.olderVersionOfName || null, projectIds: r.projectIds || [] });
+      }
+      api.connectorUsage({ byItem, missing });
     }, 500);
     return () => clearTimeout(t);
   }, [projectMatch]);
@@ -2887,28 +2918,23 @@ export default function App() {
     // restart. Josh hit it on bulk "Stop ignoring updates" (2026-10-27),
     // where the stale snapshot still carried every other item's ignore
     // flags, so everything except one stayed ignored.
+    setOverrides((cur) => applyLocalOverride({ ...cur }, id, patch, updates));
+    await api.setOverride(id, patch);
+  }, [updates, requirePaid]);
+
+  // Many overrides in one state update and one cache write (the Claude
+  // connector's bulk changes: a 50-plugin suite took ~25 s one by one).
+  const setItemOverridesMany = useCallback(async (entries, gate = 'pluginNotes', label = 'Editing your library') => {
+    if (!entries || !entries.length) return true;
+    if (!requirePaid(gate, label)) return false;
     setOverrides((cur) => {
-      const next = { ...cur };
-      if (patch && patch.__clear) {
-        delete next[id];
-        return next;
-      }
-      next[id] = { ...(next[id] || {}), ...(patch || {}) };
-      if (next[id].favorite === false) delete next[id].favorite;
-      if (next[id].hidden === false) delete next[id].hidden;
-      const _sib = new Set(['favorite','hidden','developer','category','subcategory','extraCategories','notes','tags','mirrorFromId','dismissedMirrorSuggest','updateStatusOverride','acknowledgedLatestVersion','notDuplicate','companionApp','noCompanion','__clear']);
-      if (patch && Object.keys(patch).some((k) => !_sib.has(k))) {
-        const _u = updates[id];
-        if (_u?.latestVersion && !next[id].acknowledgedLatestVersion) next[id].acknowledgedLatestVersion = _u.latestVersion;
-      }
-      // A patch that only nulls things out collapses the entry away.
-      for (const k of Object.keys(next[id])) {
-        if (next[id][k] === null || next[id][k] === undefined) delete next[id][k];
-      }
-      if (Object.keys(next[id]).length === 0) delete next[id];
+      let next = { ...cur };
+      for (const e of entries) next = applyLocalOverride(next, e.id, e.patch, updates);
       return next;
     });
-    await api.setOverride(id, patch);
+    if (api.setOverridesMany) await api.setOverridesMany(entries);
+    else for (const e of entries) await api.setOverride(e.id, e.patch);
+    return true;
   }, [updates, requirePaid]);
 
   // Rescan a specific set of plugins, then re-check just those.
@@ -2987,6 +3013,7 @@ export default function App() {
     groupKeyOf,
     rescanAndCheck,
     setItemOverride,
+    setItemOverridesMany,
     runScan: () => runScan(),
     runUpdateCheck: () => runUpdateCheck(),
     canEdit: () => !(entitlements && entitlements.features && entitlements.features.pluginNotes === false),

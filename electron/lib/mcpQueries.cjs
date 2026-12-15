@@ -160,8 +160,28 @@ function buildIndex(cache, projectStore, { companionFor, usage: usageSnapshot } 
     }
   }
 
+  // Plugins projects use that aren't installed, or only as an older
+  // version (renderer's matcher; null until the window has sent it).
+  let missing = null;
+  const projectMissing = new Map();
+  if (usageSnapshot && Array.isArray(usageSnapshot.missing)) {
+    const by = new Map();
+    for (const r of usageSnapshot.missing) {
+      const k = `${r.kind}|${norm(r.name)}`;
+      if (!by.has(k)) by.set(k, { name: r.name, kind: r.kind, olderVersionOf: r.olderVersionOfName || null, formats: new Set(), projects: new Set() });
+      const m = by.get(k);
+      if (r.format) m.formats.add(r.format);
+      for (const pid of r.projectIds || []) if (projById.has(pid)) m.projects.add(pid);
+    }
+    missing = [...by.values()].filter((m) => m.projects.size);
+    for (const m of missing) for (const pid of m.projects) {
+      if (!projectMissing.has(pid)) projectMissing.set(pid, []);
+      projectMissing.get(pid).push(m);
+    }
+  }
+
   return {
-    items, projects, projById, itemProjects, products, productOf, projectProducts,
+    items, projects, projById, itemProjects, products, productOf, projectProducts, missing, projectMissing,
     usageSource: byItem ? 'plugr-matcher' : 'name-match',
     projectTags: store.projectTags || {},
     projectNotes: store.projectNotes || {},
@@ -255,7 +275,29 @@ function projectRow(idx, p) {
     tempo: p.tempo || null,
     key: p.key || null,
     plugins: (idx.projectProducts.get(p.id) || new Set()).size,
+    notInstalled: idx.projectMissing.has(p.id) ? idx.projectMissing.get(p.id).filter((m) => m.kind === 'missing').length || undefined : undefined,
   };
+}
+
+// Suites ship one plugin per module at one version (Neutron 5, Nectar 4,
+// RX 11, Ozone 12). Listing 15 identical rows buries everything else, so
+// rows from one developer at the same versions whose names start with the
+// same "<Name> <number>" collapse into one row with a module count.
+function collapseSuites(rows) {
+  const suiteOf = (r) => {
+    const m = String(r.name || '').match(/^(.+?\s\d+)(?:\s+.+)?$/);
+    return m ? m[1] : null;
+  };
+  const groups = new Map();
+  const out = [];
+  for (const r of rows) {
+    const base = suiteOf(r);
+    const k = base ? `${r.developer}|${base}|${r.installedVersion}|${r.latestVersion}` : null;
+    if (!k) { out.push({ row: r }); continue; }
+    if (!groups.has(k)) { const g = { row: r, base, n: 0 }; groups.set(k, g); out.push(g); }
+    groups.get(k).n++;
+  }
+  return out.map((g) => (g.n > 1 ? { ...g.row, name: `${g.base} (${g.n} plugins in the suite)` } : g.row));
 }
 
 function productRow(g) {
@@ -268,6 +310,7 @@ function productRow(g) {
     formats: g.formats,
     projects: g.projects.size,
     lastUsed: g.lastUsed ? g.lastUsed.slice(0, 10) : null,
+    sizeMB: Math.round(g.items.reduce((a, i) => a + (i.sizeBytes || 0), 0) / 1e5) / 10,
     tags: g.tags.length ? g.tags : undefined,
     favorite: g.favorite || undefined,
     hidden: g.hidden || undefined,
@@ -294,31 +337,58 @@ function getSummary(idx, { diskFreeBytes } = {}) {
     byFormat,
     updateStatus: counts,
     outdated: { total: outdated.length, handledByAnUpdateApp: viaApp, directDownload: outdated.length - viaApp,
-      paidMajorUpgrades: outdated.filter((i) => isMajorUpgrade(i, i._update)).length },
+      paidMajorUpgrades: outdated.filter((i) => isMajorUpgrade(i, i._update)).length,
+      products: new Set(outdated.map((i) => idx.productOf.get(i.id))).size,
+      freeUpdateProducts: new Set(outdated.filter((i) => !isMajorUpgrade(i, i._update)).map((i) => idx.productOf.get(i.id))).size },
+    plugins: [...idx.products.values()].filter((g) => !g.hidden && !g.formats.every((f) => f === 'App')).length,
+    apps: [...idx.products.values()].filter((g) => !g.hidden && g.formats.every((f) => f === 'App')).length,
     projectsScanned: idx.projects.length,
     lastScan: idx.scannedAt || null,
     lastUpdateCheck: idx.checkedAt || null,
     diskFreeGB: diskFreeBytes != null ? Math.round(diskFreeBytes / 1e8) / 10 : undefined,
-    note: 'Counts are per installed file: one plugin in VST3 + AU + AAX counts three times. Run rescan/check in Plugr if lastScan is older than the user\'s last install.',
+    note: 'items, byFormat, updateStatus and outdated.total count installed FILES (one plugin in VST3 + AU + AAX counts three times); plugins, apps, outdated.products and outdated.freeUpdateProducts count products. Run rescan/check in Plugr if lastScan is older than the user\'s last install.',
   };
 }
 
-function listUpdates(idx, { updateApp, developer, includeMajor = true, includeIgnored = false, limit = 200 } = {}) {
+function listUpdates(idx, { updateApp, developer, includeMajor = true, includeIgnored = false, kind = 'all', limit = 60 } = {}) {
   let rows = idx.items.filter((i) => !i._hidden && (i._bucket === 'outdated' || (includeIgnored && i._bucket === 'ignored')));
   if (updateApp) rows = rows.filter((i) => norm(companionName(i) || 'none') === norm(updateApp));
-  if (developer) rows = rows.filter((i) => norm(i.developer) === norm(developer));
+  if (developer) rows = rows.filter((i) => norm(i.developer).includes(norm(developer)));
+  if (kind === 'plugins') rows = rows.filter((i) => i.format !== 'App');
+  if (kind === 'apps') rows = rows.filter((i) => i.format === 'App');
   if (!includeMajor) rows = rows.filter((i) => !isMajorUpgrade(i, i._update));
-  // Collapse formats: one row per product.
+  // One row per product (formats merged), without the per-file ids.
   const groups = new Map();
   for (const i of rows) {
-    const k = familyKey(i) || i.id;
-    if (!groups.has(k)) groups.set(k, { ...slim(i), formats: [], ids: [] });
-    const g = groups.get(k);
-    g.formats.push(i.format); g.ids.push(i.id);
+    const g0 = idx.productOf.get(i.id);
+    const k = g0 ? g0.key : i.id;
+    if (!groups.has(k)) {
+      const sl = slim(i);
+      groups.set(k, { name: g0 ? g0.name : i.name, developer: i.developer || null, installedVersion: sl.installedVersion, latestVersion: sl.latestVersion,
+        paidMajorUpgrade: isMajorUpgrade(i, i._update) || undefined, ignored: i._bucket === 'ignored' || undefined,
+        updateApp: sl.updateApp, downloadPage: sl.downloadPage, formats: [] });
+    }
+    groups.get(k).formats.push(i.format);
   }
-  const out = [...groups.values()].sort((a, b) =>
-    String(a.updateApp || '~').localeCompare(String(b.updateApp || '~')) || String(a.developer).localeCompare(String(b.developer)) || a.name.localeCompare(b.name));
-  return { products: out.length, files: rows.length, truncated: out.length > limit, updates: out.slice(0, limit) };
+  // Free before paid, plugins before apps, update-app batches before
+  // direct downloads, then by developer.
+  const isApp = (r) => r.formats.every((f) => f === 'App');
+  const sorted = [...groups.values()].sort((a, b) =>
+    (a.paidMajorUpgrade ? 1 : 0) - (b.paidMajorUpgrade ? 1 : 0) ||
+    (isApp(a) ? 1 : 0) - (isApp(b) ? 1 : 0) ||
+    (a.updateApp ? 0 : 1) - (b.updateApp ? 0 : 1) ||
+    String(a.updateApp || '').localeCompare(String(b.updateApp || '')) || String(a.developer).localeCompare(String(b.developer)) || a.name.localeCompare(b.name));
+  const out = collapseSuites(sorted);
+  const free = out.filter((r) => !r.paidMajorUpgrade).length;
+  return {
+    products: groups.size,
+    freeUpdates: free,
+    paidMajorUpgrades: out.length - free,
+    rows: out.length,
+    truncated: out.length > limit,
+    updates: out.slice(0, limit),
+    note: 'Free updates come first, then paid major upgrades. Suites (several plugins at one version) are one row.',
+  };
 }
 
 function listUpdateApps(idx, { isInstalled } = {}) {
@@ -380,7 +450,7 @@ function explainStatus(idx, { query }) {
   const r = resolveProduct(idx, query);
   if (!r.product) return { found: 0, message: r.error, candidates: r.candidates };
   const hits = r.product.items;
-  return hits.slice(0, 8).map((it) => {
+  const rows = hits.map((it) => {
     const u = it._update || {};
     const reg = it.registry || {};
     const app = companionName(it);
@@ -407,6 +477,14 @@ function explainStatus(idx, { query }) {
       matchedRegistryEntry: reg.matchedProduct || null,
     };
   });
+  // Formats that say the same thing collapse into one answer.
+  const by = new Map();
+  for (const r0 of rows) {
+    const k = `${r0.status}|${r0.explanation}|${r0.checkedAgainst}`;
+    if (!by.has(k)) by.set(k, { ...r0, name: r.product.name, formats: [] });
+    by.get(k).formats.push(r0.format);
+  }
+  return [...by.values()].map(({ format, ...rest }) => rest);
 }
 
 function findCleanup(idx, { kind = 'all', limit = 300 } = {}) {
@@ -429,13 +507,26 @@ function findCleanup(idx, { kind = 'all', limit = 300 } = {}) {
   return out;
 }
 
-function projectUsage(idx, { query, limit = 100 } = {}) {
+function projectUsage(idx, { query, limit = 20 } = {}) {
   const r = resolveProduct(idx, query);
-  if (!r.product) return { found: 0, message: r.error, candidates: r.candidates };
-  const g = r.product;
+  // Not installed (or only a newer version is): projects can still use it.
+  const miss = !r.product && idx.missing ? idx.missing.filter((m) => norm(m.name) === norm(query)) : [];
+  if (!r.product && !miss.length) return { found: 0, message: r.error, candidates: r.candidates };
+  const g = r.product || { projects: new Set(miss.flatMap((m) => [...m.projects])), name: miss[0].name, developer: null };
   const rows = [...g.projects].map((id) => idx.projById.get(id)).filter(Boolean)
     .sort((a, b) => String(b.lastModified).localeCompare(String(a.lastModified)));
-  return { plugin: label(g), projectCount: rows.length, truncated: rows.length > limit, projects: rows.slice(0, limit).map((p) => projectRow(idx, p)) };
+  const byYear = {};
+  for (const p of rows) { const y = String(p.lastModified || '').slice(0, 4) || 'unknown'; byYear[y] = (byYear[y] || 0) + 1; }
+  return {
+    plugin: label(g),
+    installed: r.product ? true : (miss[0].kind === 'older' ? `no — an older version; ${miss[0].olderVersionOf} is installed` : 'no'),
+    projectCount: rows.length,
+    lastUsed: rows.length ? String(rows[0].lastModified).slice(0, 10) : null,
+    firstUsed: rows.length ? String(rows[rows.length - 1].lastModified).slice(0, 10) : null,
+    projectsByYear: byYear,
+    truncated: rows.length > limit,
+    projects: rows.slice(0, limit).map((p) => ({ id: p.id, name: p.name, modified: String(p.lastModified || '').slice(0, 10), folder: projectRow(idx, p).folder })),
+  };
 }
 
 const sinceFilter = (since, before) => (p) =>
@@ -475,7 +566,7 @@ function listPlugins(idx, { category, subcategory, developer, tag, favorite, for
 
 // How the user's projects break down by plugin type (or developer):
 // "what are my favorite kinds of plugins, and which do I rarely use".
-function usageByType(idx, { groupBy = 'subcategory', since, top = 5 } = {}) {
+function usageByType(idx, { groupBy = 'subcategory', since, top = 5, limit = 25 } = {}) {
   const inRange = sinceFilter(since);
   const projs = idx.projects.filter(inRange);
   const inScope = new Set(projs.map((p) => p.id));
@@ -502,16 +593,30 @@ function usageByType(idx, { groupBy = 'subcategory', since, top = 5 } = {}) {
     mostUsed: r.plugins.filter(([, n]) => n > 0).sort((a, b) => b[1] - a[1]).slice(0, top).map(([name, n]) => ({ name, projects: n })),
     neverUsed: r.plugins.filter(([, n]) => n === 0).length,
   })).sort((a, b) => b.projectsUsingAny - a.projectsUsingAny);
+  const unused = out.filter((g) => g.projectsUsingAny === 0);
+  const used = out.filter((g) => g.projectsUsingAny > 0);
   return {
     projectsCounted: projs.length,
     since: since || null,
-    groups: out,
+    groups: used.slice(0, limit),
+    moreGroups: used.length > limit ? used.slice(limit).map((g) => `${g.group} (${g.projectsUsingAny})`) : undefined,
+    neverUsedGroups: unused.length ? unused.map((g) => `${g.group} (${g.pluginsOwned} owned)`) : undefined,
     note: 'Counts third-party plugins only: DAW built-in devices (Ableton\'s own EQ Eight, Reverb, etc.) aren\'t tracked, so types the user covers with stock devices will look under-used. Each saved project file counts once, including old versions of the same song.',
   };
 }
 
-function listProjects(idx, { search, plugin, tag, status, untagged, daw, folder, since, before, sortBy = 'modified', limit = 50 } = {}) {
+function listProjects(idx, { search, plugin, tag, status, untagged, daw, folder, since, before, key, tempoMin, tempoMax, missingPlugins, sortBy = 'modified', limit = 50 } = {}) {
   let rows = idx.projects.filter(sinceFilter(since, before));
+  if (key) {
+    // Project keys are stored as a root ("E", "D#"); accept "E minor", "Ebm", "D#".
+    const want = String(key).trim().replace(/\s*(maj(or)?|min(or)?|m)$/i, '').replace(/♯/g, '#').replace(/♭/g, 'b').toLowerCase();
+    const enh = { 'db': 'c#', 'eb': 'd#', 'gb': 'f#', 'ab': 'g#', 'bb': 'a#' };
+    const w = enh[want] || want;
+    rows = rows.filter((p) => { const k = String(p.key || '').toLowerCase(); return k && (enh[k] || k) === w; });
+  }
+  if (tempoMin != null) rows = rows.filter((p) => p.tempo && p.tempo >= tempoMin);
+  if (tempoMax != null) rows = rows.filter((p) => p.tempo && p.tempo <= tempoMax);
+  if (missingPlugins) rows = rows.filter((p) => (idx.projectMissing.get(p.id) || []).some((m) => m.kind === 'missing'));
   if (search) rows = rows.filter((p) => norm(p.name).includes(norm(search)));
   if (folder) rows = rows.filter((p) => norm(p.path).includes(norm(folder)));
   if (daw) rows = rows.filter((p) => norm(p.dawType) === norm(daw));
@@ -554,14 +659,39 @@ function getProject(idx, { query }) {
   }
   const p = hits[0];
   const prods = [...(idx.projectProducts.get(p.id) || [])];
-  const unmatched = (p.plugins || []).filter((pl) => !prods.some((g) => g.items.some((i) => norm(stripFormat(i.name)) === norm(stripFormat(pl.name)))));
+  const miss = idx.projectMissing.get(p.id) || [];
   return {
     ...projectRow(idx, p),
     path: p.path,
     dawVersion: p.dawVersion || null,
     notes: idx.projectNotes[p.id] || null,
     plugins: prods.map((g) => ({ name: label(g), category: [g.category, g.subcategory].filter(Boolean).join(' / ') || null })).sort((a, b) => a.name.localeCompare(b.name)),
-    notInstalledOrUnmatched: unmatched.slice(0, 40).map((pl) => pl.name),
+    notInstalled: idx.missing ? miss.filter((m) => m.kind === 'missing').map((m) => m.name) : 'unknown until Plugr\'s window has matched projects',
+    olderVersions: miss.filter((m) => m.kind === 'older').map((m) => ({ name: m.name, youHave: m.olderVersionOf })),
+  };
+}
+
+// Plugins the user's projects use that aren't installed, and older
+// versions where a newer one is (the Projects tab's "Not installed" and
+// "Older versions").
+function missingPlugins(idx, { kind = 'all', since, limit = 50 } = {}) {
+  if (!idx.missing) return { message: 'Plugr hasn\'t matched projects yet in this session. Open the Plugr window once, then ask again.' };
+  const inRange = sinceFilter(since);
+  const rows = idx.missing
+    .filter((m) => kind === 'all' || (kind === 'not-installed' ? m.kind === 'missing' : m.kind === 'older'))
+    .map((m) => {
+      const ps = [...m.projects].map((id) => idx.projById.get(id)).filter(inRange);
+      const last = ps.reduce((a, p) => (p.lastModified && (!a || p.lastModified > a) ? p.lastModified : a), null);
+      return { name: m.name, status: m.kind === 'older' ? 'older version' : 'not installed', youHave: m.olderVersionOf || undefined,
+        formats: [...m.formats], projects: ps.length, lastUsed: last ? last.slice(0, 10) : null };
+    })
+    .filter((r) => r.projects > 0)
+    .sort((a, b) => b.projects - a.projects);
+  return {
+    total: rows.length,
+    truncated: rows.length > limit,
+    plugins: rows.slice(0, limit),
+    note: 'Projects using these may open with missing devices. "older version" means a newer version is installed; the project still loads the old one by name.',
   };
 }
 
@@ -577,6 +707,7 @@ const TOOLS = {
   usage_by_type: usageByType,
   list_projects: listProjects,
   get_project: getProject,
+  missing_plugins: missingPlugins,
 };
 
 module.exports = { buildIndex, TOOLS, DEFAULT_PROJECT_STATUSES, _internal: { bucketOf, isMajorUpgrade, familyKey, resolveProduct, productKey } };

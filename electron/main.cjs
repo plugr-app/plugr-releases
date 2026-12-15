@@ -1071,68 +1071,91 @@ ipcMain.handle('sync:setEnabled', async (_event, { enabled } = {}) => {
 // or { developer: 'Custom Name' } or { extraCategories: [...] }.
 // Pass `patch: null` (or no patch) with the special key '__clear' to reset
 // all overrides for that item.
+// One override patch applied to the overrides map, with the cleanup that
+// keeps the file from collecting falsy keys. Shared by overrides:set and
+// overrides:setMany (the connector's bulk changes).
+function applyOverridePatch(overrides, id, patch) {
+  if (patch && patch.__clear) {
+    delete overrides[id];
+  } else {
+    overrides[id] = { ...(overrides[id] || {}), ...(patch || {}) };
+    // Cleanup falsy / empty overrides so the file doesn't bloat.
+    if (overrides[id].favorite === false) delete overrides[id].favorite;
+    // Hidden flag: only persist when explicitly true. Unhide stores
+    // `false`, we strip it so the override entry can collapse away
+    // entirely if it was the only field.
+    if (overrides[id].hidden === false) delete overrides[id].hidden;
+    // "Not the same plugin" duplicate-group unlink — only persist
+    // when explicitly true so an undo (null/false) collapses away.
+    if (!overrides[id].notDuplicate) delete overrides[id].notDuplicate;
+    // Ignore flags: only persist when explicitly true so an undo
+    // (null/false) collapses the entry away instead of leaving a
+    // falsy key behind that future reads have to special-case.
+    if (!overrides[id].ignoreMajorUpgrades) delete overrides[id].ignoreMajorUpgrades;
+    if (!overrides[id].ignoreAllUpdates) delete overrides[id].ignoreAllUpdates;
+    if (overrides[id].category === null) delete overrides[id].category;
+    if (overrides[id].subcategory === null) delete overrides[id].subcategory;
+    if (overrides[id].developer === null || overrides[id].developer === '') delete overrides[id].developer;
+    // Free-text notes — null / empty string means "no note", strip
+    // so the entry collapses away when there's nothing else on it.
+    if (overrides[id].notes == null || overrides[id].notes === '') delete overrides[id].notes;
+    // Free-form tags — empty array or null collapses to "no tags".
+    // We also normalize: lowercase, trim, dedupe — so 'Trap', 'trap '
+    // and 'TRAP' all collapse to one entry.
+    if (Array.isArray(overrides[id].tags)) {
+      const cleaned = [];
+      const seen = new Set();
+      for (const raw of overrides[id].tags) {
+        if (typeof raw !== 'string') continue;
+        const t = raw.trim().toLowerCase();
+        if (!t || seen.has(t)) continue;
+        seen.add(t);
+        cleaned.push(t);
+      }
+      if (cleaned.length === 0) delete overrides[id].tags;
+      else overrides[id].tags = cleaned;
+    }
+    if (Array.isArray(overrides[id].extraCategories) && overrides[id].extraCategories.length === 0) {
+      delete overrides[id].extraCategories;
+    }
+    if (overrides[id].formatLagAcknowledgedAt === null) delete overrides[id].formatLagAcknowledgedAt;
+    if (overrides[id].dismissedUpdateVersion === null) delete overrides[id].dismissedUpdateVersion;
+    if (overrides[id].ignoredUpdateVersion === null) delete overrides[id].ignoredUpdateVersion;
+    if (overrides[id].ignoreAllUpdates === null || overrides[id].ignoreAllUpdates === false) delete overrides[id].ignoreAllUpdates;
+    // Per-plugin companion app — an object when set; null/absent = cleared.
+    if (!overrides[id].companionApp) delete overrides[id].companionApp;
+    if (!overrides[id].noCompanion) delete overrides[id].noCompanion;
+    // "Installed the vendor's latest; it still reports the old number" — an
+    // object {latest, installed} when set; null/absent = cleared.
+    if (!overrides[id].installedLatestAs) delete overrides[id].installedLatestAs;
+    if (Object.keys(overrides[id]).length === 0) delete overrides[id];
+  }
+}
+
 ipcMain.handle('overrides:set', async (_event, { id, patch }) => {
   try {
     if (!id) return { ok: false, error: 'no id' };
     const existing = (await loadCache(userDataDir())) || {};
     const overrides = { ...(existing.userOverrides || {}) };
-    if (patch && patch.__clear) {
-      delete overrides[id];
-    } else {
-      overrides[id] = { ...(overrides[id] || {}), ...(patch || {}) };
-      // Cleanup falsy / empty overrides so the file doesn't bloat.
-      if (overrides[id].favorite === false) delete overrides[id].favorite;
-      // Hidden flag: only persist when explicitly true. Unhide stores
-      // `false`, we strip it so the override entry can collapse away
-      // entirely if it was the only field.
-      if (overrides[id].hidden === false) delete overrides[id].hidden;
-      // "Not the same plugin" duplicate-group unlink — only persist
-      // when explicitly true so an undo (null/false) collapses away.
-      if (!overrides[id].notDuplicate) delete overrides[id].notDuplicate;
-      // Ignore flags: only persist when explicitly true so an undo
-      // (null/false) collapses the entry away instead of leaving a
-      // falsy key behind that future reads have to special-case.
-      if (!overrides[id].ignoreMajorUpgrades) delete overrides[id].ignoreMajorUpgrades;
-      if (!overrides[id].ignoreAllUpdates) delete overrides[id].ignoreAllUpdates;
-      if (overrides[id].category === null) delete overrides[id].category;
-      if (overrides[id].subcategory === null) delete overrides[id].subcategory;
-      if (overrides[id].developer === null || overrides[id].developer === '') delete overrides[id].developer;
-      // Free-text notes — null / empty string means "no note", strip
-      // so the entry collapses away when there's nothing else on it.
-      if (overrides[id].notes == null || overrides[id].notes === '') delete overrides[id].notes;
-      // Free-form tags — empty array or null collapses to "no tags".
-      // We also normalize: lowercase, trim, dedupe — so 'Trap', 'trap '
-      // and 'TRAP' all collapse to one entry.
-      if (Array.isArray(overrides[id].tags)) {
-        const cleaned = [];
-        const seen = new Set();
-        for (const raw of overrides[id].tags) {
-          if (typeof raw !== 'string') continue;
-          const t = raw.trim().toLowerCase();
-          if (!t || seen.has(t)) continue;
-          seen.add(t);
-          cleaned.push(t);
-        }
-        if (cleaned.length === 0) delete overrides[id].tags;
-        else overrides[id].tags = cleaned;
-      }
-      if (Array.isArray(overrides[id].extraCategories) && overrides[id].extraCategories.length === 0) {
-        delete overrides[id].extraCategories;
-      }
-      if (overrides[id].formatLagAcknowledgedAt === null) delete overrides[id].formatLagAcknowledgedAt;
-      if (overrides[id].dismissedUpdateVersion === null) delete overrides[id].dismissedUpdateVersion;
-      if (overrides[id].ignoredUpdateVersion === null) delete overrides[id].ignoredUpdateVersion;
-      if (overrides[id].ignoreAllUpdates === null || overrides[id].ignoreAllUpdates === false) delete overrides[id].ignoreAllUpdates;
-      // Per-plugin companion app — an object when set; null/absent = cleared.
-      if (!overrides[id].companionApp) delete overrides[id].companionApp;
-      if (!overrides[id].noCompanion) delete overrides[id].noCompanion;
-      // "Installed the vendor's latest; it still reports the old number" — an
-      // object {latest, installed} when set; null/absent = cleared.
-      if (!overrides[id].installedLatestAs) delete overrides[id].installedLatestAs;
-      if (Object.keys(overrides[id]).length === 0) delete overrides[id];
-    }
+    applyOverridePatch(overrides, id, patch);
     await patchCache({ userOverrides: overrides });
     return { ok: true, overrides };
+  } catch (err) {
+    return { ok: false, error: String(err && err.message || err) };
+  }
+});
+
+// Many patches, one cache read and one write: a suite of 50 plugins used
+// to take ~25 s as 50 separate read-modify-write cycles of a 10 MB file.
+ipcMain.handle('overrides:setMany', async (_event, { entries }) => {
+  try {
+    const list = Array.isArray(entries) ? entries.filter((e) => e && e.id) : [];
+    if (!list.length) return { ok: true, count: 0 };
+    const existing = (await loadCache(userDataDir())) || {};
+    const overrides = { ...(existing.userOverrides || {}) };
+    for (const e of list) applyOverridePatch(overrides, e.id, e.patch);
+    await patchCache({ userOverrides: overrides });
+    return { ok: true, count: list.length };
   } catch (err) {
     return { ok: false, error: String(err && err.message || err) };
   }
@@ -3246,7 +3269,7 @@ const connectorPending = new Map();
 let connectorUsage = null;
 ipcMain.on('connector:usage', (_e, snap) => {
   if (!snap || typeof snap.byItem !== 'object') return;
-  connectorUsage = { version: (connectorUsage ? connectorUsage.version : 0) + 1, byItem: snap.byItem };
+  connectorUsage = { version: (connectorUsage ? connectorUsage.version : 0) + 1, byItem: snap.byItem, missing: Array.isArray(snap.missing) ? snap.missing : null };
 });
 let connectorReadyWaiters = [];
 let connectorRendererReady = false;

@@ -86,6 +86,7 @@ contextBridge.exposeInMainWorld('pluginHub', {
   loadCache: () => ipcRenderer.invoke('cache:load'),
   clearCache: () => ipcRenderer.invoke('cache:clear'),
   setOverride: (id, patch) => ipcRenderer.invoke('overrides:set', { id, patch }),
+  setOverridesMany: (entries) => ipcRenderer.invoke('overrides:setMany', { entries }),
   saveRegistryAddition: (key, addition) => ipcRenderer.invoke('registry:saveAddition', { key, addition }),
   clearUpdatesForIds: (ids) => ipcRenderer.invoke('updates:clearForIds', ids),
   getRegistryCompanionMap: () => ipcRenderer.invoke('registry:getCompanionMap'),

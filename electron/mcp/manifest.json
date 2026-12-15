@@ -2,7 +2,7 @@
   "manifest_version": "0.2",
   "name": "plugr",
   "display_name": "Plugr",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "description": "Ask Claude about every plugin and music app on your Mac, and let it do the busywork: what's out of date, which update app installs it, rescanning after updates, ignoring paid upgrades, tidying your library.",
   "long_description": "Connects Claude to Plugr, the plugin manager for music producers. Claude can read your Plugr library (versions, update status, update apps like Native Access, Softube Central and Plugin Alliance, cleanup candidates and DAW project usage) and act on it: rescan plugins after you update them, check for updates, ignore updates you don't want, mark favorites, tag and categorize plugins, organize your projects with tags, statuses and ratings, and open update apps, release notes or Finder for you. It never deletes, moves or installs anything. Plugr must be installed on this Mac.",
   "author": {
@@ -106,6 +106,10 @@
     {
       "name": "set_project_info",
       "description": "Tag projects and set their status, rating or notes."
+    },
+    {
+      "name": "missing_plugins",
+      "description": "Plugins your projects use that aren't installed, and older versions they still load."
     }
   ],
   "keywords": [

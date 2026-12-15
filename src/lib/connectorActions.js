@@ -42,7 +42,17 @@ export function resolveProduct(items, query, _groupKeyOf, groupKeyOf = productKe
     if (!hits.length) continue;
     const groups = new Map();
     for (const it of hits) if (!groups.has(groupKeyOf(it))) groups.set(groupKeyOf(it), it);
-    if (groups.size === 1) return { items: expand(hits) };
+    if (groups.size === 1) {
+      // A suite name ("RX 11", "Neutron 5", "Ozone 12") covers its modules
+      // too ("RX 11 De-click"): the user means the whole suite.
+      const one = [...groups.values()][0];
+      const prefix = norm(one.name);
+      const suite = /\d$/.test(String(one.name).trim())
+        ? items.filter((it) => norm(it.developer) === norm(one.developer) && norm(it.name).startsWith(prefix) && norm(it.name) !== prefix
+          && new RegExp(`^${String(one.name).trim().replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\s`, 'i').test(String(it.name)))
+        : [];
+      return { items: expand(hits.concat(suite)), suiteModules: suite.length ? new Set(suite.map(groupKeyOf)).size : 0 };
+    }
     const names = [...groups.values()].slice(0, 15).map(label);
     return { error: `"${q}" matches ${groups.size} products: ${names.join('; ')}${groups.size > 15 ? '; …' : ''}. Use one of those names.` };
   }
@@ -57,6 +67,7 @@ function resolveMany(ctx, queries) {
   for (const q of list) {
     const r = resolveProduct(ctx.items, q, ctx.groupKeyOf);
     if (r.error) { errors.push(r.error); continue; }
+    if (r.suiteModules) errors.push(`"${q}" also covers the ${r.suiteModules} other plugins in that suite.`);
     for (const it of r.items) if (!seen.has(it.id)) { seen.add(it.id); items.push(it); }
   }
   return { items, errors };
@@ -68,6 +79,10 @@ function productNames(items) {
   const by = new Map();
   for (const it of items) { const k = norm(label(it)); if (!by.has(k)) by.set(k, label(it)); }
   return [...by.values()];
+}
+
+function shortList(list, n = 10) {
+  return list.length > n ? [...list.slice(0, n), `…and ${list.length - n} more`] : list;
 }
 
 function cleanTags(list) {
@@ -113,6 +128,21 @@ function statusRow(it, u) {
     majorUpgrade: !!(u && isMajorUpgrade(it, u)),
     ignored: !!(u && isUpdateMuted(it, u)),
   };
+}
+
+// Suites ship one plugin per module at one version (Neutron 5, RX 11):
+// one row per suite instead of fifteen.
+function collapseSuites(rows) {
+  const groups = new Map();
+  const out = [];
+  for (const r of rows) {
+    const m = String(r.name || '').match(/^(.+?\s\d+)(?:\s+.+)?$/);
+    const k = m ? `${m[1]}|${r.installed}|${r.latest}` : null;
+    if (!k) { out.push({ row: r }); continue; }
+    if (!groups.has(k)) { const g = { row: r, base: m[1], n: 0 }; groups.set(k, g); out.push(g); }
+    groups.get(k).n++;
+  }
+  return out.map((g) => (g.n > 1 ? { ...g.row, name: `${g.base} (${g.n} plugins in the suite)` } : g.row));
 }
 
 // Collapse per-format rows into one line per product when every format
@@ -162,7 +192,9 @@ export async function runConnectorAction(ctx, name, args) {
         rescanned: ids.length,
         versionChanges: (res.changed || []).map((c) => ({ name: c.name, from: c.from, to: c.to })),
         missingFromDisk: (res.missing || []).map((m) => m.name),
-        stillOutdated: summarizeRows(rows.filter((r) => r.status === 'outdated' && !r.ignored)),
+        freeUpdatesStillPending: collapseSuites(summarizeRows(rows.filter((r) => r.status === 'outdated' && !r.ignored && !r.majorUpgrade))),
+        paidMajorUpgradesAvailable: collapseSuites(summarizeRows(rows.filter((r) => r.status === 'outdated' && !r.ignored && r.majorUpgrade)))
+          .map((r) => `${r.name} ${r.installed} → ${r.latest}`),
         upToDate: rows.filter((r) => r.status === 'current' || r.status === 'ahead').length,
         notes: errors.length ? errors : undefined,
         hint: (res.missing || []).length ? 'Some bundles are gone from disk (renamed or uninstalled) — run scan_library to pick up new or renamed plugins.' : undefined,
@@ -196,19 +228,20 @@ export async function runConnectorAction(ctx, name, args) {
       if (!(mode in IGNORE_PATCH)) return { error: `mode must be one of: ${Object.keys(IGNORE_PATCH).join(', ')}` };
       const r = resolveMany(ctx, a.plugins);
       if (!r.items.length) return { error: r.errors.join(' ') };
-      let done = 0;
+      const entries = [];
       const skipped = [];
       for (const it of r.items) {
         let patch = IGNORE_PATCH[mode];
         if (mode === 'this-version') {
           const u = ctx.updates[it.id];
-          if (!u || u.status !== 'outdated' || !u.latestVersion) { skipped.push(`${label(it)} (${it.format}): no update to ignore`); continue; }
+          if (!u || u.status !== 'outdated' || !u.latestVersion) { skipped.push(`${label(it)} (${it.format})`); continue; }
           patch = { ignoredUpdateVersion: u.latestVersion };
         }
-        await ctx.setItemOverride(it.id, patch);
-        done++;
+        entries.push({ id: it.id, patch });
       }
-      return { mode, changed: done, products: productNames(r.items), skipped: skipped.length ? skipped : undefined, notes: r.errors.length ? r.errors : undefined };
+      await ctx.setItemOverridesMany(entries);
+      return { mode, changed: entries.length, products: shortList(productNames(r.items)),
+        noUpdateToIgnore: skipped.length ? shortList(skipped) : undefined, notes: r.errors.length ? r.errors : undefined };
     }
 
     case 'set_plugin_info': {
@@ -225,18 +258,25 @@ export async function runConnectorAction(ctx, name, args) {
       if (!Object.keys(patch).length && !add.length && !remove.size) return { error: 'Nothing to change: pass favorite, hidden, category, subcategory, addTags, removeTags, tags (replaces all) or notes.' };
       if (!ctx.canEdit()) return { error: "Editing plugins needs a Plugr license or an active trial. The user can subscribe from Plugr's Help menu." };
       const tagsAfter = {};
-      // One key per call so each paid-feature gate sees the change it guards.
+      const entries = [];
       for (const it of r.items) {
-        for (const [k, v] of Object.entries(patch)) await ctx.setItemOverride(it.id, { [k]: v });
+        const p2 = { ...patch };
         if (add.length || remove.size) {
           const base = patch.tags || (Array.isArray(it.tags) ? it.tags : []);
           const next = [...base.filter((t) => !remove.has(norm(t)))];
           for (const t of add) if (!next.some((x) => norm(x) === norm(t))) next.push(t);
-          await ctx.setItemOverride(it.id, { tags: next });
+          p2.tags = next;
           tagsAfter[label(it)] = next;
         }
+        entries.push({ id: it.id, patch: p2 });
       }
-      return { changed: r.items.length, products: productNames(r.items), set: patch, tagsNow: Object.keys(tagsAfter).length ? tagsAfter : undefined, notes: r.errors.length ? r.errors : undefined };
+      // The paid-feature gate for the most specific thing being changed.
+      const gate = 'favorite' in patch ? 'pluginFavorite' : 'hidden' in patch ? 'pluginHiddenToggle'
+        : ('category' in patch || 'subcategory' in patch) ? 'pluginCategoryEdit' : ('tags' in patch || add.length || remove.size) ? 'pluginTags' : 'pluginNotes';
+      const ok = await ctx.setItemOverridesMany(entries, gate, 'Editing plugins');
+      if (ok === false) return { error: "Editing plugins needs a Plugr license or an active trial. The user can subscribe from Plugr's Help menu." };
+      const tagsNow = Object.keys(tagsAfter).length ? Object.fromEntries(Object.entries(tagsAfter).slice(0, 10)) : undefined;
+      return { changed: r.items.length, products: shortList(productNames(r.items)), set: patch, tagsNow, notes: r.errors.length ? r.errors : undefined };
     }
 
     case 'set_project_info': {
