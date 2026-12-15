@@ -3321,19 +3321,97 @@ function connectorPaths() {
   };
 }
 
+// How another app starts the connector. A packaged Plugr runs it with its own
+// binary as plain Node (ELECTRON_RUN_AS_NODE), so users need no Node.js.
+function connectorLaunch() {
+  const p = connectorPaths();
+  if (app.isPackaged) return { command: process.execPath, args: [p.server], env: { ELECTRON_RUN_AS_NODE: '1' } };
+  return { command: 'node', args: [p.server], env: {} };
+}
+
+// ChatGPT's Mac app (the one that merged with Codex) runs local MCP servers
+// listed in ~/.codex/config.toml. The older ChatGPT app has no codex-cli and
+// can't.
+const CODEX_CONFIG = () => path.join(require('node:os').homedir(), '.codex', 'config.toml');
+function chatgptAppPath() {
+  const fs = require('node:fs');
+  const os = require('node:os');
+  return ['/Applications/ChatGPT.app', path.join(os.homedir(), 'Applications', 'ChatGPT.app')]
+    .find((x) => fs.existsSync(path.join(x, 'Contents', 'Resources', 'codex-cli'))) || null;
+}
+// Drop every [mcp_servers.plugr] / [mcp_servers.plugr.*] table, keep the rest.
+function stripPlugrTables(text) {
+  const out = [];
+  let skipping = false;
+  for (const line of String(text || '').split('\n')) {
+    const h = line.match(/^\s*\[\s*([^\]]+?)\s*\]\s*$/);
+    if (h) skipping = /^mcp_servers\.(?:"plugr"|plugr)(?:\.|$)/.test(h[1]);
+    if (!skipping) out.push(line);
+  }
+  return out.join('\n').replace(/\n{3,}$/,'\n\n');
+}
+function chatgptConnected() {
+  try { return /^\s*\[\s*mcp_servers\.(?:"plugr"|plugr)\s*\]\s*$/m.test(require('node:fs').readFileSync(CODEX_CONFIG(), 'utf8')); } catch { return false; }
+}
+function writeCodexConfig(text) {
+  const fs = require('node:fs');
+  const file = CODEX_CONFIG();
+  fs.mkdirSync(path.dirname(file), { recursive: true });
+  const tmp = `${file}.plugr-tmp`;
+  fs.writeFileSync(tmp, text);
+  fs.renameSync(tmp, file);
+}
+
 ipcMain.handle('connector:info', async () => {
   const fs = require('node:fs');
   const p = connectorPaths();
+  const l = connectorLaunch();
   const claudeApp = ['/Applications/Claude.app', path.join(require('node:os').homedir(), 'Applications', 'Claude.app')].find((x) => fs.existsSync(x)) || null;
+  const envFlags = Object.entries(l.env).map(([k, v]) => `-e ${k}=${v} `).join('');
+  const entry = { command: l.command, args: l.args };
+  if (Object.keys(l.env).length) entry.env = l.env;
   return {
     ok: true,
     mcpbAvailable: fs.existsSync(p.mcpb),
     claudeDesktopInstalled: !!claudeApp,
     serverPath: p.server,
-    claudeCodeCommand: `claude mcp add plugr -- node "${p.server}"`,
+    claudeCodeCommand: `claude mcp add plugr ${envFlags}-- "${l.command}" "${p.server}"`,
     // Standard local-server entry for other MCP apps (Cursor, VS Code, …).
-    mcpConfigJson: JSON.stringify({ mcpServers: { plugr: { command: 'node', args: [p.server] } } }, null, 2),
+    mcpConfigJson: JSON.stringify({ mcpServers: { plugr: entry } }, null, 2),
+    chatgptInstalled: !!chatgptAppPath(),
+    chatgptConnected: chatgptConnected(),
   };
+});
+
+ipcMain.handle('connector:connectChatGPT', async () => {
+  const fs = require('node:fs');
+  if (!chatgptAppPath()) return { ok: false, error: 'Install the ChatGPT app for Mac first (chatgpt.com/download).' };
+  const l = connectorLaunch();
+  if (!fs.existsSync(l.args[0])) return { ok: false, error: 'The connector is missing from this copy of Plugr. Reinstall Plugr from plugr.co.' };
+  let text = '';
+  try { text = fs.readFileSync(CODEX_CONFIG(), 'utf8'); } catch { /* new file */ }
+  const q = (s) => JSON.stringify(String(s)); // TOML basic strings take JSON escapes
+  let block = `[mcp_servers.plugr]\ncommand = ${q(l.command)}\nargs = [${l.args.map(q).join(', ')}]\n`;
+  if (Object.keys(l.env).length) {
+    block += `\n[mcp_servers.plugr.env]\n${Object.entries(l.env).map(([k, v]) => `${k} = ${q(v)}`).join('\n')}\n`;
+  }
+  const kept = stripPlugrTables(text).replace(/\s*$/, '');
+  try {
+    writeCodexConfig(`${kept}${kept ? '\n\n' : ''}${block}`);
+  } catch (err) {
+    return { ok: false, error: `Couldn't update ChatGPT's settings: ${err.message}` };
+  }
+  return { ok: true };
+});
+
+ipcMain.handle('connector:disconnectChatGPT', async () => {
+  const fs = require('node:fs');
+  let text;
+  try { text = fs.readFileSync(CODEX_CONFIG(), 'utf8'); } catch { return { ok: true }; }
+  try { writeCodexConfig(stripPlugrTables(text).replace(/\s*$/, '\n')); } catch (err) {
+    return { ok: false, error: `Couldn't update ChatGPT's settings: ${err.message}` };
+  }
+  return { ok: true };
 });
 
 ipcMain.handle('connector:install', async () => {

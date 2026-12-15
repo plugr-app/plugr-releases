@@ -530,6 +530,16 @@ function ClaudeConnectorSection({ api, pushToast }) {
   }, [api]);
   if (!api || !api.getClaudeConnectorInfo) return null;
 
+  const connectChatGPT = async (on) => {
+    const res = on ? await api.connectChatGPT() : await api.disconnectChatGPT();
+    if (res && res.ok) {
+      setInfo((cur) => (cur ? { ...cur, chatgptConnected: on } : cur));
+      pushToast && pushToast({ kind: 'info', message: on ? 'Plugr is connected. Restart ChatGPT, then ask it about your plugins in a new chat.' : 'Plugr is disconnected from ChatGPT.', durationMs: 6000 });
+    } else {
+      pushToast && pushToast({ kind: 'error', title: "Couldn't update ChatGPT", message: (res && res.error) || 'Unknown error' });
+    }
+  };
+
   const install = async () => {
     const res = await api.installClaudeConnector();
     if (res && res.ok) {
@@ -541,9 +551,9 @@ function ClaudeConnectorSection({ api, pushToast }) {
 
   return (
     <>
-      <h3 style={{ marginTop: 28 }}>Claude</h3>
+      <h3 style={{ marginTop: 28 }}>Claude &amp; ChatGPT</h3>
       <p style={{ fontSize: 13, opacity: 0.8 }}>
-        Connect Plugr to Claude and ask it about your library in plain English: what's out of date, which update app installs what, which plugins your projects never use. Claude can also do the busywork: rescan plugins after you update them, ignore paid upgrades, tag and organize. It never deletes, moves or installs anything.
+        Connect Plugr to Claude or ChatGPT and ask about your library in plain English: what's out of date, which update app installs what, which plugins your projects never use. It can also do the busywork: rescan plugins after you update them, ignore paid upgrades, tag and organize. It never deletes, moves or installs anything.
       </p>
       <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 10, marginTop: 12 }}>
         <button
@@ -558,6 +568,25 @@ function ClaudeConnectorSection({ api, pushToast }) {
         {info && !info.claudeDesktopInstalled && (
           <span style={{ fontSize: 12, opacity: 0.7 }}>Needs the Claude desktop app.</span>
         )}
+        {info && (info.chatgptConnected ? (
+          <span style={{ fontSize: 13 }}>
+            Connected to ChatGPT ✓{' '}
+            <button type="button" className="linkish" onClick={() => connectChatGPT(false)}>Disconnect</button>
+          </span>
+        ) : (
+          <button
+            type="button"
+            className="btn"
+            onClick={() => connectChatGPT(true)}
+            disabled={!info.chatgptInstalled || !api.connectChatGPT}
+            title={!info.chatgptInstalled ? 'Install the ChatGPT app for Mac first (chatgpt.com/download)' : undefined}
+          >
+            Connect to ChatGPT
+          </button>
+        ))}
+        {info && !info.chatgptInstalled && !info.chatgptConnected && (
+          <span style={{ fontSize: 12, opacity: 0.7 }}>Needs the ChatGPT Mac app.</span>
+        )}
       </div>
       {info && info.claudeCodeCommand && (
         <div style={{ marginTop: 12, fontSize: 12 }}>
@@ -567,12 +596,12 @@ function ClaudeConnectorSection({ api, pushToast }) {
       )}
       {info && info.mcpConfigJson && (
         <div style={{ marginTop: 10, fontSize: 12 }}>
-          <span style={{ opacity: 0.7 }}>Another app that supports local MCP servers (Cursor, VS Code and others)? Add this to its MCP settings. Needs Node.js installed.</span>
+          <span style={{ opacity: 0.7 }}>Another app that supports local MCP servers (Cursor, VS Code and others)? Add this to its MCP settings.</span>
           <CopyRow text={info.mcpConfigJson} multiline />
         </div>
       )}
       <p style={{ fontSize: 12, opacity: 0.6, marginTop: 10 }}>
-        Part of paid Plugr, and included in the free trial. Plugr needs to be open (it can run in the menu bar). Your library stays on this Mac: Claude reads it through Plugr, and only what Claude needs for your question is sent to Anthropic as part of the conversation.
+        Part of paid Plugr, and included in the free trial. Plugr needs to be open (it can run in the menu bar). Your library stays on this Mac: the AI app reads it through Plugr, and only what it needs for your question goes to Anthropic or OpenAI as part of the conversation. ChatGPT works in its Mac app, not on the web.
       </p>
     </>
   );

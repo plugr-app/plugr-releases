@@ -236,5 +236,7 @@ contextBridge.exposeInMainWorld('pluginHub', {
   connectorUsage: (snap) => ipcRenderer.send('connector:usage', snap),
   getClaudeConnectorInfo: () => ipcRenderer.invoke('connector:info'),
   installClaudeConnector: () => ipcRenderer.invoke('connector:install'),
+  connectChatGPT: () => ipcRenderer.invoke('connector:connectChatGPT'),
+  disconnectChatGPT: () => ipcRenderer.invoke('connector:disconnectChatGPT'),
 
 });

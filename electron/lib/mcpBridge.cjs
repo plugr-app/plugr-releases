@@ -63,8 +63,8 @@ function start({ anchorDir, loadCache, loadProjects, version, runAction, checkAc
         const gate = await checkAccess();
         if (gate && gate.ok === false) {
           return send(402, { error: gate.reason && /trial has ended/i.test(gate.reason)
-            ? "Plugr's free trial has ended, so Claude can't use Plugr until it's subscribed. The user can subscribe from Plugr → Help → License, or at plugr.co/pricing."
-            : (gate.reason || 'Using Plugr with Claude needs a Plugr subscription.') });
+            ? "Plugr's free trial has ended, so AI apps can't use Plugr until it's subscribed. The user can subscribe from Plugr → Help → License, or at plugr.co/pricing."
+            : (gate.reason || 'Using Plugr from an AI app needs a Plugr subscription.') });
         }
       }
       if (url.pathname === '/action') {
