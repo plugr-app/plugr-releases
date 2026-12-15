@@ -101,18 +101,23 @@ function extractVersion(text, regexSource, pick) {
   let re;
   try { re = new RegExp(regexSource, 'i'); } catch { return null; }
   const stripped = stripHtml(text || '');
-  if (pick === 'max') {
+  if (pick === 'max' || pick === 'max-all') {
+    // 'max' takes the highest match from the visible text, falling back to
+    // the raw HTML only when the text has none. 'max-all' takes the highest
+    // across BOTH, for pages where one version sits in the visible changelog
+    // and a newer one only in embedded data (Plugin Alliance's installer
+    // JSON, where the changelog can lag the actual download).
     let reG;
     try { reG = new RegExp(regexSource, 'gi'); } catch { return null; }
+    let best = null;
     for (const body of [stripped, text || '']) {
-      let best = null;
       for (const m of body.matchAll(reG)) {
         const v = versionFromMatch(m);
         if (v && (best == null || versionGreater(v, best))) best = v;
       }
-      if (best) return best;
+      if (best && pick === 'max') return best;
     }
-    return null;
+    return best;
   }
   let m = stripped.match(re);
   if (!m) m = (text || '').match(re);
