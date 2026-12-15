@@ -12,11 +12,12 @@
     "dev": "concurrently -k -n vite,electron -c blue,green \"npm:dev:vite\" \"npm:dev:electron\"",
     "build:renderer": "vite build",
     "start": "npm run build:renderer && electron .",
-    "package:mac": "npm run build:renderer && electron-builder --mac --dir",
-    "dist:mac": "npm run build:renderer && electron-builder --mac",
-    "dist:mac:signed": "npm run build:renderer && electron-builder --mac --publish never",
-    "release:mac": "npm run build:renderer && electron-builder --mac --publish always",
-    "promote-cache": "node tools/promote-cache-additions.js"
+    "package:mac": "npm run build:renderer && npm run build:connector && electron-builder --mac --dir",
+    "dist:mac": "npm run build:renderer && npm run build:connector && electron-builder --mac",
+    "dist:mac:signed": "npm run build:renderer && npm run build:connector && electron-builder --mac --publish never",
+    "release:mac": "npm run build:renderer && npm run build:connector && electron-builder --mac --publish always",
+    "promote-cache": "node tools/promote-cache-additions.js",
+    "build:connector": "bash tools/build-mcpb.sh"
   },
   "dependencies": {
     "bplist-parser": "^0.3.2",
@@ -51,6 +52,16 @@
     ],
     "asarUnpack": [
       "assets/**/*"
+    ],
+    "extraResources": [
+      {
+        "from": "dist/Plugr.mcpb",
+        "to": "Plugr.mcpb"
+      },
+      {
+        "from": "electron/mcp/server.cjs",
+        "to": "claude-connector/index.js"
+      }
     ],
     "mac": {
       "category": "public.app-category.music",

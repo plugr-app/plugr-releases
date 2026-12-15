@@ -223,4 +223,16 @@ contextBridge.exposeInMainWorld('pluginHub', {
     return () => ipcRenderer.removeListener('plugins:fdaRequired', wrapper);
   },
 
+  // Claude connector. Main forwards an action the connector asked for; the
+  // renderer runs it (src/lib/connectorActions.js) and replies by reqId.
+  onConnectorAction: (cb) => {
+    const wrapper = (_e, payload) => cb(payload);
+    ipcRenderer.on('connector:action', wrapper);
+    return () => ipcRenderer.removeListener('connector:action', wrapper);
+  },
+  connectorResult: (reqId, result) => ipcRenderer.send('connector:result', { reqId, result }),
+  connectorReady: () => ipcRenderer.send('connector:ready'),
+  getClaudeConnectorInfo: () => ipcRenderer.invoke('connector:info'),
+  installClaudeConnector: () => ipcRenderer.invoke('connector:install'),
+
 });

@@ -254,6 +254,9 @@ function PreferencesTab({ defaultTabPref, onDefaultTabPrefChange, currencyPref, 
         </label>
       </div>
 
+      {/* Claude ─────────────────────────────────────────────────── */}
+      <ClaudeConnectorSection api={api} pushToast={pushToast} />
+
       {/* Background & startup ──────────────────────────────────── */}
       <BackgroundModeSection api={api} pushToast={pushToast} />
 
@@ -499,6 +502,70 @@ const inputStyle = {
 // so deal-alert notifications still fire; "Launch at login" registers
 // Plugr as a macOS login item. Both default OFF — surprise background
 // processes are a bad first impression.
+// Connect Plugr to Claude (electron/mcp/). Claude Desktop installs the
+// bundled .mcpb in one click; Claude Code and other MCP apps get a command.
+function ClaudeConnectorSection({ api, pushToast }) {
+  const [info, setInfo] = React.useState(null);
+  const [copied, setCopied] = React.useState(false);
+  React.useEffect(() => {
+    let cancelled = false;
+    if (api && api.getClaudeConnectorInfo) {
+      api.getClaudeConnectorInfo().then((res) => { if (!cancelled && res && res.ok) setInfo(res); }).catch(() => {});
+    }
+    return () => { cancelled = true; };
+  }, [api]);
+  if (!api || !api.getClaudeConnectorInfo) return null;
+
+  const install = async () => {
+    const res = await api.installClaudeConnector();
+    if (res && res.ok) {
+      pushToast && pushToast({ kind: 'info', message: 'Claude is opening. Click Install there to finish connecting Plugr.', durationMs: 6000 });
+    } else {
+      pushToast && pushToast({ kind: 'error', title: "Couldn't open the connector", message: (res && res.error) || 'Unknown error' });
+    }
+  };
+  const copy = async () => {
+    try { await navigator.clipboard.writeText(info.claudeCodeCommand); setCopied(true); setTimeout(() => setCopied(false), 2000); } catch { /* ignore */ }
+  };
+
+  return (
+    <>
+      <h3 style={{ marginTop: 28 }}>Claude</h3>
+      <p style={{ fontSize: 13, opacity: 0.8 }}>
+        Connect Plugr to Claude and ask it about your library in plain English: what's out of date, which update app installs what, which plugins your projects never use. Claude can also do the busywork: rescan plugins after you update them, ignore paid upgrades, tag and organize. It never deletes, moves or installs anything.
+      </p>
+      <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 10, marginTop: 12 }}>
+        <button
+          type="button"
+          className="btn primary"
+          onClick={install}
+          disabled={!info || !info.mcpbAvailable}
+          title={info && !info.claudeDesktopInstalled ? 'Install the Claude desktop app first (claude.ai/download)' : undefined}
+        >
+          Connect to Claude
+        </button>
+        {info && !info.claudeDesktopInstalled && (
+          <span style={{ fontSize: 12, opacity: 0.7 }}>Needs the Claude desktop app.</span>
+        )}
+      </div>
+      {info && info.claudeCodeCommand && (
+        <div style={{ marginTop: 12, fontSize: 12 }}>
+          <span style={{ opacity: 0.7 }}>Using Claude Code or another MCP app? Run:</span>
+          <div style={{ display: 'flex', gap: 8, alignItems: 'center', marginTop: 6 }}>
+            <code style={{ flex: 1, minWidth: 0, overflowX: 'auto', whiteSpace: 'nowrap', padding: '6px 8px', borderRadius: 6, background: 'var(--surface-2, rgba(255,255,255,0.06))' }}>
+              {info.claudeCodeCommand}
+            </code>
+            <button type="button" className="btn" onClick={copy}>{copied ? 'Copied' : 'Copy'}</button>
+          </div>
+        </div>
+      )}
+      <p style={{ fontSize: 12, opacity: 0.6, marginTop: 10 }}>
+        Plugr needs to be open (it can run in the menu bar). Your library stays on this Mac: Claude reads it through Plugr, and only what Claude needs for your question is sent to Anthropic as part of the conversation.
+      </p>
+    </>
+  );
+}
+
 function BackgroundModeSection({ api, pushToast }) {
   const [state, setState] = React.useState({ runInMenuBar: false, launchAtLogin: false });
   const [loading, setLoading] = React.useState(true);

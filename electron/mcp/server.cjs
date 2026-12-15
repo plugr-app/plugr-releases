@@ -2,15 +2,16 @@
 // Plugr — Claude connector (MCP server over stdio, zero dependencies).
 //
 // Claude Desktop launches this; it talks to the RUNNING Plugr app through
-// the localhost bridge in electron/lib/mcpBridge.cjs. Read-only: every tool
-// is annotated readOnlyHint, and the bridge has no write routes.
+// the localhost bridge in electron/lib/mcpBridge.cjs. Read tools are
+// annotated readOnlyHint; action tools change Plugr's own data or open
+// things, and none deletes or moves a file.
 'use strict';
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const http = require('node:http');
 
-const VERSION = '0.1.0';
+const VERSION = '0.2.0';
 const BRIDGE = path.join(os.homedir(), 'Library', 'Application Support', 'plugr', 'claude-connector.json');
 
 const RO = { readOnlyHint: true, destructiveHint: false, openWorldHint: false };
@@ -68,22 +69,104 @@ const TOOLS = [
   },
 ].map((t) => ({ ...t, annotations: { title: t.title, ...RO } }));
 
+// Actions — they change Plugr's own data (update status, ignore flags,
+// favorites, tags…) or open an app/page/Finder window. None deletes or
+// moves a file, so none is destructive.
+const ACT = (extra) => ({ readOnlyHint: false, destructiveHint: false, openWorldHint: false, ...extra });
+const PLUGINS = { type: 'array', items: { type: 'string' }, description: 'Plugin names ("Serum", or "Xfer Records Serum" when a name is ambiguous). Each name covers every installed format of that plugin.' };
+const ACTIONS = [
+  {
+    name: 'rescan_plugins',
+    title: 'Rescan plugins',
+    description: 'Re-read the installed version of some plugins from disk and re-check their updates — use right after the user (or an update app) installed updates. Give plugin names, or an update app name to rescan everything it manages (e.g. "Native Access" after it finished). Returns version changes and what is still outdated. Does not find newly installed plugins; use scan_library for that.',
+    inputSchema: { type: 'object', properties: { plugins: PLUGINS, updateApp: { type: 'string', description: 'Update app name, e.g. "Native Access", "Softube Central"' } } },
+    annotations: ACT({ idempotentHint: true, openWorldHint: true }),
+  },
+  {
+    name: 'check_updates',
+    title: 'Check for updates',
+    description: 'Check developers\' sites for newer versions. With plugin names, checks just those and returns the results. Without, starts a check of the whole library (a few minutes) and returns immediately.',
+    inputSchema: { type: 'object', properties: { plugins: PLUGINS } },
+    annotations: ACT({ idempotentHint: true, openWorldHint: true }),
+  },
+  {
+    name: 'scan_library',
+    title: 'Scan the library',
+    description: 'Full scan of every plugin folder and /Applications: finds newly installed, renamed and removed plugins. Starts it and returns immediately; takes a minute or two.',
+    inputSchema: { type: 'object', properties: {} },
+    annotations: ACT({ idempotentHint: true }),
+  },
+  {
+    name: 'ignore_update',
+    title: 'Ignore an update',
+    description: 'Silence an update in Plugr. mode "this-version" ignores the current latest version only (comes back when a newer one ships), "major-upgrades" ignores paid major upgrades but keeps free updates within the installed major, "all" ignores every update for the plugin, "stop" un-ignores. Ask the user before ignoring on their behalf.',
+    inputSchema: { type: 'object', properties: { plugins: PLUGINS, mode: { type: 'string', enum: ['this-version', 'major-upgrades', 'all', 'stop'] } }, required: ['plugins'] },
+    annotations: ACT({ idempotentHint: true }),
+  },
+  {
+    name: 'set_plugin_info',
+    title: 'Edit plugin info',
+    description: 'Set favorite, hidden, category/subcategory, tags (replaces the list) or notes on plugins in Plugr. Only Plugr\'s own records change; the plugin files are untouched.',
+    inputSchema: { type: 'object', properties: {
+      plugins: PLUGINS,
+      favorite: { type: 'boolean' },
+      hidden: { type: 'boolean' },
+      category: { type: 'string', description: 'Instrument, Effect, MIDI or Application' },
+      subcategory: { type: 'string', description: 'e.g. Synth, Sampler, Drums, EQ, Dynamics, Reverb, Delay, Modulation, Distortion, Pitch, Imaging, Utility, Creative, Multi-Effect' },
+      tags: { type: 'array', items: { type: 'string' } },
+      notes: { type: 'string' },
+    }, required: ['plugins'] },
+    annotations: ACT({ idempotentHint: true }),
+  },
+  {
+    name: 'open_update_app',
+    title: 'Open an update app',
+    description: 'Open a vendor update app (Native Access, Softube Central, Arturia Software Center, …) on this Mac so its updates can be installed.',
+    inputSchema: { type: 'object', properties: { name: { type: 'string' } }, required: ['name'] },
+    annotations: ACT({}),
+  },
+  {
+    name: 'open_page',
+    title: 'Open a plugin page',
+    description: 'Open a plugin\'s update/release-notes page, download page or developer homepage in the user\'s browser.',
+    inputSchema: { type: 'object', properties: { plugin: { type: 'string' }, which: { type: 'string', enum: ['update', 'download', 'homepage'] } }, required: ['plugin'] },
+    annotations: ACT({ openWorldHint: true }),
+  },
+  {
+    name: 'reveal_in_finder',
+    title: 'Show in Finder',
+    description: 'Reveal a plugin\'s file in Finder (optionally a specific format: VST3, AU, AAX, CLAP, VST2, App).',
+    inputSchema: { type: 'object', properties: { plugin: { type: 'string' }, format: { type: 'string' } }, required: ['plugin'] },
+    annotations: ACT({}),
+  },
+  {
+    name: 'show_in_plugr',
+    title: 'Show in Plugr',
+    description: 'Bring Plugr to the front with a plugin selected, so the user sees its details.',
+    inputSchema: { type: 'object', properties: { plugin: { type: 'string' } }, required: ['plugin'] },
+    annotations: ACT({ idempotentHint: true }),
+  },
+].map((t) => ({ ...t, annotations: { title: t.title, ...t.annotations } }));
+const ACTION_NAMES = new Set(ACTIONS.map((t) => t.name));
+const ALL_TOOLS = [...TOOLS, ...ACTIONS];
+
 function readBridge() {
   try { return JSON.parse(fs.readFileSync(BRIDGE, 'utf8')); } catch { return null; }
 }
 
-function callBridge(name, args) {
+function callBridge(name, args, route = 'tool') {
   return new Promise((resolve, reject) => {
     const b = readBridge();
     if (!b) return reject(new Error('Plugr is not running. Open Plugr on this Mac and try again.'));
-    const q = `/tool?name=${encodeURIComponent(name)}&args=${encodeURIComponent(JSON.stringify(args || {}))}`;
+    const q = `/${route}?name=${encodeURIComponent(name)}&args=${encodeURIComponent(JSON.stringify(args || {}))}`;
     const req = http.request({ host: '127.0.0.1', port: b.port, path: q, method: 'GET',
-      headers: { authorization: `Bearer ${b.token}` }, timeout: 20000 }, (res) => {
+      headers: { authorization: `Bearer ${b.token}` }, timeout: route === 'action' ? 120000 : 20000 }, (res) => {
       let body = '';
       res.setEncoding('utf8');
       res.on('data', (c) => { body += c; });
       res.on('end', () => {
         let data; try { data = JSON.parse(body); } catch { data = { error: body }; }
+        if (res.statusCode === 404 && route === 'action') return reject(new Error('This version of Plugr can\'t do that yet. Update Plugr (Help → Check for Updates) and try again.'));
         if (res.statusCode !== 200) return reject(new Error(data.error || `Plugr returned ${res.statusCode}`));
         resolve(data);
       });
@@ -105,18 +188,18 @@ async function handle(msg) {
         protocolVersion: (params && params.protocolVersion) || '2025-06-18',
         capabilities: { tools: { listChanged: false } },
         serverInfo: { name: 'plugr', title: 'Plugr', version: VERSION },
-        instructions: 'Plugr knows every plugin and music app on this Mac, which are out of date, which update app installs each update, and which DAW projects use what. All tools are read-only. Counts are per installed file (VST3/AU/AAX each count). Updates must be installed in the vendor update apps, one app at a time (macOS installs packages serially); after an update app finishes, the user should rescan in Plugr.',
+        instructions: 'Plugr knows every plugin and music app on this Mac, which are out of date, which update app installs each update, and which DAW projects use what. Read tools never change anything. Action tools change only Plugr\'s own records (update status, ignore flags, favorites, tags, notes) or open an app, page or Finder window; none deletes, moves or installs a file. Counts are per installed file (VST3/AU/AAX each count). Updates are installed in the vendor update apps, one app at a time (macOS installs packages serially): open_update_app, let the user install, then rescan_plugins with that updateApp to confirm. Ask before ignoring updates or hiding plugins on the user\'s behalf.',
       } });
     }
     if (method === 'ping') return send({ jsonrpc: '2.0', id, result: {} });
-    if (method === 'tools/list') return send({ jsonrpc: '2.0', id, result: { tools: TOOLS } });
+    if (method === 'tools/list') return send({ jsonrpc: '2.0', id, result: { tools: ALL_TOOLS } });
     if (method === 'tools/call') {
       const name = params && params.name;
-      if (!TOOLS.find((t) => t.name === name)) {
+      if (!ALL_TOOLS.find((t) => t.name === name)) {
         return send({ jsonrpc: '2.0', id, error: { code: -32602, message: `Unknown tool: ${name}` } });
       }
       try {
-        const data = await callBridge(name, (params && params.arguments) || {});
+        const data = await callBridge(name, (params && params.arguments) || {}, ACTION_NAMES.has(name) ? 'action' : 'tool');
         return send({ jsonrpc: '2.0', id, result: { content: [{ type: 'text', text: JSON.stringify(data, null, 1) }] } });
       } catch (e) {
         return send({ jsonrpc: '2.0', id, result: { isError: true, content: [{ type: 'text', text: e.message }] } });

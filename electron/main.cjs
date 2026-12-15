@@ -659,6 +659,7 @@ app.whenReady().then(async () => {
       loadCache: () => loadCache(userDataDir()),
       loadProjects: () => loadProjectStore(userDataDir()),
       version: app.getVersion(),
+      runAction: (name, args) => runConnectorAction(name, args),
     });
   } catch (e) { console.warn('[claude-connector] failed to start', e); }
   // Resolve the data dir BEFORE anything else touches the cache:
@@ -3231,6 +3232,84 @@ ipcMain.handle('shell:openRegistryFile', async () => {
 });
 
 // Send a message from main → renderer (used by Help menu items).
+// ── Claude connector actions ───────────────────────────────────────────
+// The connector (electron/mcp/server.cjs) reaches main through the
+// localhost bridge; actions that change anything are forwarded to the
+// renderer, which runs them through the same handlers, gates and state as
+// the UI (src/lib/connectorActions.js) and answers by reqId.
+const connectorPending = new Map();
+let connectorReadyWaiters = [];
+let connectorRendererReady = false;
+ipcMain.on('connector:ready', () => {
+  connectorRendererReady = true;
+  const w = connectorReadyWaiters; connectorReadyWaiters = [];
+  w.forEach((fn) => fn());
+});
+ipcMain.on('connector:result', (_e, msg) => {
+  const p = msg && connectorPending.get(msg.reqId);
+  if (!p) return;
+  connectorPending.delete(msg.reqId);
+  clearTimeout(p.timer);
+  p.resolve(msg.result);
+});
+
+function waitForConnectorRenderer(ms) {
+  if (connectorRendererReady && mainWindow && !mainWindow.isDestroyed()) return Promise.resolve();
+  return new Promise((resolve, reject) => {
+    const t = setTimeout(() => reject(new Error('Plugr took too long to open its window.')), ms);
+    connectorReadyWaiters.push(() => { clearTimeout(t); resolve(); });
+  });
+}
+
+async function runConnectorAction(name, args) {
+  if (!mainWindow || mainWindow.isDestroyed()) {
+    connectorRendererReady = false;
+    createWindow();
+    mainWindow.on('closed', () => { connectorRendererReady = false; });
+  }
+  await waitForConnectorRenderer(30000);
+  if (name === 'show_in_plugr') { try { mainWindow.show(); mainWindow.focus(); app.focus({ steal: true }); } catch { /* ignore */ } }
+  const reqId = require('node:crypto').randomUUID();
+  return new Promise((resolve, reject) => {
+    const timer = setTimeout(() => {
+      connectorPending.delete(reqId);
+      reject(new Error('Plugr is still working on that. Check again in a minute.'));
+    }, 110000);
+    connectorPending.set(reqId, { resolve, timer });
+    mainWindow.webContents.send('connector:action', { reqId, name, args: args || {} });
+  });
+}
+
+function connectorPaths() {
+  const base = app.isPackaged ? process.resourcesPath : path.join(__dirname, '..');
+  return {
+    mcpb: app.isPackaged ? path.join(base, 'Plugr.mcpb') : path.join(base, 'dist', 'Plugr.mcpb'),
+    server: app.isPackaged ? path.join(base, 'claude-connector', 'index.js') : path.join(__dirname, 'mcp', 'server.cjs'),
+  };
+}
+
+ipcMain.handle('connector:info', async () => {
+  const fs = require('node:fs');
+  const p = connectorPaths();
+  const claudeApp = ['/Applications/Claude.app', path.join(require('node:os').homedir(), 'Applications', 'Claude.app')].find((x) => fs.existsSync(x)) || null;
+  return {
+    ok: true,
+    mcpbAvailable: fs.existsSync(p.mcpb),
+    claudeDesktopInstalled: !!claudeApp,
+    serverPath: p.server,
+    claudeCodeCommand: `claude mcp add plugr -- node "${p.server}"`,
+  };
+});
+
+ipcMain.handle('connector:install', async () => {
+  const fs = require('node:fs');
+  const p = connectorPaths();
+  if (!fs.existsSync(p.mcpb)) return { ok: false, error: app.isPackaged ? 'The connector file is missing from this copy of Plugr. Reinstall Plugr from plugr.co.' : 'Dev build: run tools/build-mcpb.sh first.' };
+  const err = await shell.openPath(p.mcpb);
+  if (err) return { ok: false, error: err };
+  return { ok: true };
+});
+
 function sendToRenderer(channel, payload) {
   if (mainWindow && !mainWindow.isDestroyed()) {
     mainWindow.webContents.send(channel, payload);

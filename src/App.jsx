@@ -76,6 +76,7 @@ import ThemePicker from './components/ThemePicker.jsx';
 import EasterEgg from './components/EasterEgg.jsx';
 import Toasts from './components/Toasts.jsx';
 import { buildLibraryCsv } from './lib/exportCsv.js';
+import { runConnectorAction } from './lib/connectorActions.js';
 import { buildProjectMatch, buildPerItemSummary, splitUnmatched } from './lib/projectMatcher.js';
 import TabBar from './components/TabBar.jsx';
 import ProjectsView, { AudioVolumeProvider } from './components/ProjectsView.jsx';
@@ -2908,14 +2909,16 @@ export default function App() {
   // check re-reads what the developer PUBLISHES. Fixing an "outdated"
   // after updating needs the first; a full scan is still the only thing
   // that notices newly installed plugins or formats.
-  const rescanAndCheck = useCallback(async (ids) => {
+  // Returns { changed, missing, results } so the Claude connector can
+  // report what happened; the UI callers ignore it.
+  const rescanAndCheck = useCallback(async (ids, { quiet = false } = {}) => {
     const list = (ids || []).filter(Boolean);
-    if (list.length === 0) return;
+    if (list.length === 0) return { error: 'Nothing to rescan.' };
     try {
       const res = await api.rescanItems(list);
       if (!res || !res.ok) {
-        pushToast({ kind: 'error', title: "Couldn't rescan", message: (res && res.error) || 'Unknown error' });
-        return;
+        if (!quiet) pushToast({ kind: 'error', title: "Couldn't rescan", message: (res && res.error) || 'Unknown error' });
+        return { error: (res && res.error) || 'Rescan failed.' };
       }
       const { library: nextLib, changed, missing } = res.data || {};
       if (nextLib) setLibrary(nextLib);
@@ -2924,9 +2927,11 @@ export default function App() {
       // stale ones — so pass the items from the library we just got back.
       const wanted = new Set(list);
       const itemsForCheck = ((nextLib && nextLib.items) || []).filter((it) => wanted.has(it.id));
+      let results = [];
       if (itemsForCheck.length > 0) {
-        const upd = await checkUpdatesGated(itemsForCheck);
+        const upd = await checkUpdatesGated(itemsForCheck, { quiet });
         if (upd && upd.ok && upd.data && Array.isArray(upd.data.results)) {
+          results = upd.data.results;
           setUpdates((prev) => {
             const next = { ...prev };
             for (const r of upd.data.results) next[r.id] = r;
@@ -2953,10 +2958,54 @@ export default function App() {
         message += ` ${missingCount} no longer on disk — run a full scan.`;
       }
       pushToast({ kind: missingCount > 0 ? 'warning' : 'success', message, durationMs: 5000 });
+      return { changed: changed || [], missing: missing || [], results };
     } catch (e) {
-      pushToast({ kind: 'error', title: "Couldn't rescan", message: String(e && e.message || e) });
+      if (!quiet) pushToast({ kind: 'error', title: "Couldn't rescan", message: String(e && e.message || e) });
+      return { error: String(e && e.message || e) };
     }
   }, [pushToast]);
+
+  // Claude connector: main forwards each action here so it runs through the
+  // same handlers, gates and state as the UI (see lib/connectorActions.js).
+  // The ref is refreshed every render; the listener subscribes once.
+  const connectorCtxRef = useRef(null);
+  connectorCtxRef.current = {
+    api,
+    items: displayedItems,
+    updates: effectiveUpdates,
+    groupKeyOf,
+    rescanAndCheck,
+    setItemOverride,
+    runScan: () => runScan(),
+    runUpdateCheck: () => runUpdateCheck(),
+    canEdit: () => !(entitlements && entitlements.features && entitlements.features.pluginNotes === false),
+    checkItems: async (items) => {
+      const upd = await checkUpdatesGated(items, { quiet: true });
+      if (!upd || !upd.ok) return { error: (upd && upd.error) || 'Check failed.' };
+      const results = (upd.data && upd.data.results) || [];
+      if (results.length) {
+        setUpdates((prev) => {
+          const next = { ...prev };
+          for (const r of results) next[r.id] = r;
+          return next;
+        });
+        if (upd.data.checkedAt) setUpdatesCheckedAt(upd.data.checkedAt);
+      }
+      return { results, blocked: Math.max(0, items.length - results.length) };
+    },
+    showItem: (it) => jumpToPluginInLibrary(it.id),
+  };
+  useEffect(() => {
+    if (!api.onConnectorAction) return undefined;
+    const off = api.onConnectorAction(async ({ reqId, name, args }) => {
+      let result;
+      try { result = await runConnectorAction(connectorCtxRef.current, name, args); }
+      catch (e) { result = { error: String((e && e.message) || e) }; }
+      api.connectorResult(reqId, result);
+    });
+    if (api.connectorReady) api.connectorReady();
+    return off;
+  }, []);
 
   // Mirror link/unlink. The data layer is already wired (applyOverrides
   // surfaces mirrorFromId; effectiveUpdates resolves it) — these

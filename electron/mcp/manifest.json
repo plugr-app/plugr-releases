@@ -2,10 +2,13 @@
   "manifest_version": "0.2",
   "name": "plugr",
   "display_name": "Plugr",
-  "version": "0.1.0",
-  "description": "Ask Claude about every plugin and music app on your Mac: what's out of date, which update app installs it, what's safe to clean up, and which projects use what.",
-  "long_description": "Connects Claude to Plugr, the plugin manager for music producers. Claude can read your Plugr library — versions, update status, update apps (Native Access, Softube Central, Plugin Alliance and more), cleanup candidates and DAW project usage — and help you plan an update run. Read-only: the connector cannot change, install or delete anything. Plugr must be running on this Mac.",
-  "author": { "name": "Plugr", "url": "https://plugr.co" },
+  "version": "0.2.0",
+  "description": "Ask Claude about every plugin and music app on your Mac, and let it do the busywork: what's out of date, which update app installs it, rescanning after updates, ignoring paid upgrades, tidying your library.",
+  "long_description": "Connects Claude to Plugr, the plugin manager for music producers. Claude can read your Plugr library (versions, update status, update apps like Native Access, Softube Central and Plugin Alliance, cleanup candidates and DAW project usage) and act on it: rescan plugins after you update them, check for updates, ignore updates you don't want, mark favorites, tag and categorize plugins, and open update apps, release notes or Finder for you. It never deletes, moves or installs anything. Plugr must be installed on this Mac.",
+  "author": {
+    "name": "Plugr",
+    "url": "https://plugr.co"
+  },
   "homepage": "https://plugr.co",
   "support": "https://plugr.co/support/",
   "icon": "icon.png",
@@ -14,19 +17,92 @@
     "entry_point": "server/index.js",
     "mcp_config": {
       "command": "node",
-      "args": ["${__dirname}/server/index.js"]
+      "args": [
+        "${__dirname}/server/index.js"
+      ]
     }
   },
   "tools": [
-    { "name": "get_summary", "description": "Library overview: counts, update status, update apps vs direct downloads, disk space." },
-    { "name": "list_updates", "description": "Available updates per product, with the update app that installs each." },
-    { "name": "list_update_apps", "description": "Vendor update apps for this library and what each has to update." },
-    { "name": "get_plugin", "description": "Everything Plugr knows about one plugin or app." },
-    { "name": "explain_status", "description": "Why a plugin shows as outdated, current, manual or failed." },
-    { "name": "find_cleanup", "description": "Duplicates, old versions, VST2 leftovers and Intel-only plugins, with sizes and project usage." },
-    { "name": "project_usage", "description": "Which DAW projects use a plugin." }
+    {
+      "name": "get_summary",
+      "description": "Library overview: counts, update status, update apps vs direct downloads, disk space."
+    },
+    {
+      "name": "list_updates",
+      "description": "Available updates per product, with the update app that installs each."
+    },
+    {
+      "name": "list_update_apps",
+      "description": "Vendor update apps for this library and what each has to update."
+    },
+    {
+      "name": "get_plugin",
+      "description": "Everything Plugr knows about one plugin or app."
+    },
+    {
+      "name": "explain_status",
+      "description": "Why a plugin shows as outdated, current, manual or failed."
+    },
+    {
+      "name": "find_cleanup",
+      "description": "Duplicates, old versions, VST2 leftovers and Intel-only plugins, with sizes and project usage."
+    },
+    {
+      "name": "project_usage",
+      "description": "Which DAW projects use a plugin."
+    },
+    {
+      "name": "rescan_plugins",
+      "description": "Re-read installed versions after updating and re-check them."
+    },
+    {
+      "name": "check_updates",
+      "description": "Check developers' sites for newer versions."
+    },
+    {
+      "name": "scan_library",
+      "description": "Full scan for newly installed, renamed or removed plugins."
+    },
+    {
+      "name": "ignore_update",
+      "description": "Ignore an update, paid major upgrades, or all updates for a plugin."
+    },
+    {
+      "name": "set_plugin_info",
+      "description": "Favorite, hide, categorize, tag or add notes to plugins."
+    },
+    {
+      "name": "open_update_app",
+      "description": "Open a vendor update app such as Native Access."
+    },
+    {
+      "name": "open_page",
+      "description": "Open a plugin's release notes, download page or homepage."
+    },
+    {
+      "name": "reveal_in_finder",
+      "description": "Show a plugin's file in Finder."
+    },
+    {
+      "name": "show_in_plugr",
+      "description": "Bring Plugr to the front with a plugin selected."
+    }
   ],
-  "keywords": ["music", "plugins", "audio", "vst", "producer", "updates"],
+  "keywords": [
+    "music",
+    "plugins",
+    "audio",
+    "vst",
+    "producer",
+    "updates"
+  ],
   "license": "Proprietary",
-  "compatibility": { "platforms": ["darwin"], "runtimes": { "node": ">=18.0.0" } }
+  "compatibility": {
+    "platforms": [
+      "darwin"
+    ],
+    "runtimes": {
+      "node": ">=18.0.0"
+    }
+  }
 }
