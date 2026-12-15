@@ -8,6 +8,36 @@
 const { app, BrowserWindow, ipcMain, shell, Menu, Tray, dialog, protocol, net, nativeImage, Notification } = require('electron');
 const path = require('node:path');
 
+// MCP mode: an AI app (ChatGPT, Claude Code, …) launched this binary to run
+// the connector. Normally ELECTRON_RUN_AS_NODE makes Electron skip this file
+// entirely, but some hosts drop that variable — then we get here, and must
+// run the stdio server instead of starting a second copy of Plugr.
+const MCP_MODE = process.argv.includes('--plugr-mcp')
+  || process.argv.some((a) => /claude-connector[\\/]index\.js$/.test(a));
+if (MCP_MODE) {
+  try { if (app.dock) app.dock.hide(); } catch { /* ignore */ }
+  require(app.isPackaged
+    ? path.join(process.resourcesPath, 'claude-connector', 'index.js')
+    : path.join(__dirname, 'mcp', 'server.cjs'));
+  return;
+}
+
+// One Plugr at a time (packaged only, so `npm run dev` still runs beside an
+// installed copy). A second launch focuses the existing window.
+if (app.isPackaged && !app.requestSingleInstanceLock()) {
+  app.quit();
+  return;
+}
+app.on('second-instance', () => {
+  try {
+    if (typeof mainWindow !== 'undefined' && mainWindow && !mainWindow.isDestroyed()) {
+      if (mainWindow.isMinimized()) mainWindow.restore();
+      mainWindow.show();
+      mainWindow.focus();
+    }
+  } catch { /* ignore */ }
+});
+
 // Register a privileged custom protocol for streaming local audio
 // files into the renderer's <audio> elements. The renderer can't
 // load file:// URLs directly (CSP / Electron security default), so

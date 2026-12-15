@@ -118,7 +118,12 @@ function start({ anchorDir, loadCache, loadProjects, version, runAction, checkAc
 function stop(anchorDir) {
   try { if (server) server.close(); } catch { /* ignore */ }
   server = null;
-  try { fs.unlinkSync(path.join(anchorDir, BRIDGE_FILE)); } catch { /* ignore */ }
+  // Only remove the file this process wrote: another Plugr may own it now.
+  try {
+    const file = path.join(anchorDir, BRIDGE_FILE);
+    const cur = JSON.parse(fs.readFileSync(file, 'utf8'));
+    if (cur && cur.pid === process.pid) fs.unlinkSync(file);
+  } catch { /* ignore */ }
 }
 
 module.exports = { start, stop, BRIDGE_FILE };
