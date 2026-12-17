@@ -34,6 +34,17 @@ export function LibraryTopControls({
     wasBusyRef.current = busy;
   }, [busy, totalCount]);
   useEffect(() => { if (busy) setSummaryOpen(false); }, [busy]);
+  // The search box grows into the bar's free space and shrinks with the
+  // window; below ~300px the full hint gets cut off, so it becomes "Search".
+  const searchBoxRef = useRef(null);
+  const [searchNarrow, setSearchNarrow] = useState(false);
+  useEffect(() => {
+    const el = searchBoxRef.current;
+    if (!el || typeof ResizeObserver === 'undefined') return undefined;
+    const ro = new ResizeObserver(([entry]) => setSearchNarrow(entry.contentRect.width < 300));
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
   const summaryLines = [
     [totalCount > 0 ? `${totalCount.toLocaleString()} plugins and apps` : null, totalBytes ? formatBytes(totalBytes) : null],
     [outdatedCount > 0 ? `${outdatedCount} update${outdatedCount === 1 ? '' : 's'}` : 'All up to date', coverage && coverage.total > 0 ? `${coverage.pct}% auto-checked` : null],
@@ -48,12 +59,12 @@ export function LibraryTopControls({
           {summaryLines.map((l, i) => <div key={i} className={i === summaryLines.length - 1 ? 'library-summary-meta' : undefined}>{l}</div>)}
         </div>
       )}
-      <div className="topbar-search">
+      <div className="topbar-search" ref={searchBoxRef}>
         <Icon name="search" size={14} />
         <input
           ref={searchRef}
           type="search"
-          placeholder="Search"
+          placeholder={searchNarrow ? 'Search' : 'Search plugins, developers, categories…'}
           value={search}
           onChange={(e) => onSearchChange(e.target.value)}
         />

@@ -376,14 +376,17 @@ export default function TabBar({
       </div>
       {rightAccessories && (
         <div
+          className="tabbar-right"
           style={{
             display: 'flex',
             alignItems: 'center',
+            justifyContent: 'flex-end',
             gap: '6px',
+            // Takes the bar's free space so the search box can grow into
+            // it; the empty part still drags the window, and the controls
+            // opt out of the drag region in CSS (.tabbar-right > *).
+            flex: '1 1 auto',
             minWidth: 0,
-            // Buttons inside opt back out of the window-drag region so
-            // clicks don't get hijacked by macOS's window-move handler.
-            WebkitAppRegion: 'no-drag',
           }}
         >
           {rightAccessories}

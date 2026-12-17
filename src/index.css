@@ -3438,7 +3438,7 @@ select:focus-visible,
 .topbar-search {
   display: flex; align-items: center; gap: 7px;
   height: 30px; padding: 0 10px;
-  flex: 0 1 260px; min-width: 120px;
+  flex: 0 1 440px; min-width: 110px; margin-left: 24px;
   background: var(--bg-2);
   border: 1px solid var(--line);
   border-radius: 8px;
@@ -3510,3 +3510,5 @@ select:focus-visible,
   color: var(--accent);
 }
 .list-controls .btn.icon-toggle.active:hover { background: color-mix(in srgb, var(--accent) 24%, var(--bg-2)); }
+
+.tabbar-right > * { -webkit-app-region: no-drag; }
