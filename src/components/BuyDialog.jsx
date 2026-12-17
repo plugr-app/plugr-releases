@@ -118,7 +118,7 @@ function TierCard({ tier, launchOffer, onBuy }) {
       position: 'relative',
       padding: '16px 16px 18px',
       background: 'var(--bg-2)',
-      border: `1px solid ${tier.badge ? 'var(--accent, #6ec1ff)' : 'var(--line, rgba(127,127,127,0.18))'}`,
+      border: `1px solid ${tier.badge ? 'var(--accent)' : 'var(--line, rgba(127,127,127,0.18))'}`,
       borderRadius: '10px',
       display: 'flex',
       flexDirection: 'column',
@@ -126,7 +126,7 @@ function TierCard({ tier, launchOffer, onBuy }) {
       {tier.badge && (
         <div style={{
           position: 'absolute', top: '-10px', left: '50%', transform: 'translateX(-50%)',
-          background: 'var(--accent, #6ec1ff)',
+          background: 'var(--accent)',
           color: 'var(--bg-0)',
           padding: '2px 10px',
           borderRadius: '999px',
@@ -151,7 +151,7 @@ function TierCard({ tier, launchOffer, onBuy }) {
         <span style={{ fontSize: '12px', opacity: 0.65 }}>{tier.cadence}</span>
       </div>
       {launchOffer && (
-        <div style={{ marginTop: '4px', fontSize: '11px', color: 'var(--accent, #6ec1ff)', fontWeight: 600 }}>
+        <div style={{ marginTop: '4px', fontSize: '11px', color: 'var(--accent)', fontWeight: 600 }}>
           Launch offer
         </div>
       )}
@@ -166,7 +166,7 @@ function TierCard({ tier, launchOffer, onBuy }) {
           marginTop: '16px',
           padding: '10px',
           width: '100%',
-          background: configured ? 'var(--accent, #6ec1ff)' : 'var(--bg-3)',
+          background: configured ? 'var(--accent)' : 'var(--bg-3)',
           color: configured ? 'var(--bg-0)' : 'var(--muted)',
           border: 'none',
           borderRadius: '6px',

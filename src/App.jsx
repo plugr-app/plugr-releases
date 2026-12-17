@@ -5329,7 +5329,7 @@ export default function App() {
                     <button
                       type="button"
                       onClick={() => setProjectFilter(projectFilter && projectFilter.kind === 'mostUsed' ? null : { kind: 'mostUsed' })}
-                      style={{ background: 'none', border: 'none', color: 'var(--accent, #6ec1ff)', cursor: 'pointer', fontWeight: 600, padding: 0, fontSize: 'inherit' }}
+                      style={{ background: 'none', border: 'none', color: 'var(--accent)', cursor: 'pointer', fontWeight: 600, padding: 0, fontSize: 'inherit' }}
                       title="Click to filter to just the plugins used in your projects"
                     >
                       {(groupFormats ? usedGroupKeys.size : projectMatch.usedItemIds.size).toLocaleString()}
@@ -5346,7 +5346,7 @@ export default function App() {
                     <button
                       type="button"
                       onClick={() => setProjectFilter(projectFilter && projectFilter.kind === 'older' ? null : { kind: 'older' })}
-                      style={{ background: 'none', border: '1px solid var(--accent-soft, rgba(255,255,255,0.15))', borderRadius: '4px', color: 'var(--text-muted, rgba(255,255,255,0.7))', cursor: 'pointer', fontSize: '11px', padding: '3px 8px' }}
+                      style={{ background: 'none', border: '1px solid var(--line)', borderRadius: '4px', color: 'var(--muted)', cursor: 'pointer', fontSize: '11px', padding: '3px 8px' }}
                       title="Plugins your projects use in an older version than the one installed"
                     >
                       {unmatchedSplit.older.length} older version{unmatchedSplit.older.length === 1 ? '' : 's'}
@@ -5356,7 +5356,7 @@ export default function App() {
                     <button
                       type="button"
                       onClick={() => setProjectFilter(projectFilter && projectFilter.kind === 'unmatched' ? null : { kind: 'unmatched' })}
-                      style={{ background: 'none', border: '1px solid var(--accent-soft, rgba(255,255,255,0.15))', borderRadius: '4px', color: 'var(--text-muted, rgba(255,255,255,0.7))', cursor: 'pointer', fontSize: '11px', padding: '3px 8px' }}
+                      style={{ background: 'none', border: '1px solid var(--line)', borderRadius: '4px', color: 'var(--muted)', cursor: 'pointer', fontSize: '11px', padding: '3px 8px' }}
                       title="Plugins referenced by projects that aren't installed on this Mac"
                     >
                       {unmatchedSplit.missing.length} not installed

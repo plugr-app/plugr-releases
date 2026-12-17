@@ -84,12 +84,12 @@ function KanbanCard({ project, rating, tags, isDragging, isSelected, onClick }) 
     <div
       style={{
         background: isSelected
-          ? 'color-mix(in srgb, var(--accent, #6ec1ff) 10%, var(--panel-bg, rgba(255,255,255,0.04)))'
+          ? 'color-mix(in srgb, var(--accent) 10%, var(--panel-bg, rgba(255,255,255,0.04)))'
           : 'var(--panel-bg, rgba(255,255,255,0.04))',
         border: isSelected
-          ? '1px solid var(--accent, #6ec1ff)'
+          ? '1px solid var(--accent)'
           : isDragging
-            ? '1px solid color-mix(in srgb, var(--accent, #6ec1ff) 60%, transparent)'
+            ? '1px solid color-mix(in srgb, var(--accent) 60%, transparent)'
             : '1px solid var(--border-color, rgba(127,127,127,0.15))',
         borderRadius: 7,
         padding: '10px 11px 9px',
@@ -131,7 +131,7 @@ function KanbanCard({ project, rating, tags, isDragging, isSelected, onClick }) 
           {shownTags.map((t) => (
             <span key={t} style={{ fontSize: 10, padding: '1px 5px', borderRadius: 3, fontWeight: 500,
               background: 'var(--accent-soft, rgba(110,193,255,0.15))',
-              color: 'var(--accent, #6ec1ff)',
+              color: 'var(--accent)',
               maxWidth: 80, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>#{t}</span>
           ))}
           {tagOverflow > 0 && (
@@ -158,10 +158,10 @@ function KanbanColumn({
         flex: '0 0 220px', display: 'flex', flexDirection: 'column', maxHeight: '100%',
         borderRadius: 10,
         background: isDragOver
-          ? 'color-mix(in srgb, var(--accent, #6ec1ff) 7%, transparent)'
+          ? 'color-mix(in srgb, var(--accent) 7%, transparent)'
           : 'color-mix(in srgb, var(--bg-0, #1a1a1a) 40%, transparent)',
         border: isDragOver
-          ? '2px dashed color-mix(in srgb, var(--accent, #6ec1ff) 60%, transparent)'
+          ? '2px dashed color-mix(in srgb, var(--accent) 60%, transparent)'
           : '2px solid var(--border-color, rgba(127,127,127,0.10))',
         transition: 'background 130ms, border-color 130ms',
       }}
@@ -212,7 +212,7 @@ function KanbanColumn({
         )}
         {projects.length > 0 && isDragOver && (
           <div style={{ height: 36, borderRadius: 6, marginTop: 2,
-            border: '2px dashed color-mix(in srgb, var(--accent, #6ec1ff) 40%, transparent)',
+            border: '2px dashed color-mix(in srgb, var(--accent) 40%, transparent)',
             opacity: 0.5 }} />
         )}
       </div>
@@ -362,7 +362,7 @@ function KanbanDetailPanel({
               <span key={t} style={{ display: 'inline-flex', alignItems: 'center', gap: 3,
                 fontSize: 10.5, padding: '2px 7px', borderRadius: 4, fontWeight: 500,
                 background: 'var(--accent-soft, rgba(110,193,255,0.15))',
-                color: 'var(--accent, #6ec1ff)' }}>
+                color: 'var(--accent)' }}>
                 #{t}
                 <button type="button" onClick={() => removeTag(t)}
                   style={{ background: 'none', border: 'none', cursor: 'pointer',

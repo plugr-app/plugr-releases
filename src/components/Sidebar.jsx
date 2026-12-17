@@ -478,7 +478,7 @@ export default function Sidebar({
           onClick={() => onFavoritesOnlyChange(!favoritesOnly)}
           label="★ Favorites"
           count={favoritesCount || 0}
-          activeColor="var(--accent, #6ec1ff)"
+          activeColor="var(--accent)"
           title={favoritesOnly ? 'Showing favorites only — click to show all' : 'Click to show only favorites'}
         />
         {onShowHiddenChange && (
@@ -487,7 +487,7 @@ export default function Sidebar({
             onClick={() => onShowHiddenChange(!showHidden)}
             label="⊘ Hidden"
             count={hiddenCount || 0}
-            activeColor="var(--accent, #6ec1ff)"
+            activeColor="var(--accent)"
             title={showHidden ? 'Showing hidden plugins only — click to go back to normal view' : 'Click to view (and unhide) plugins you have hidden'}
           />
         )}

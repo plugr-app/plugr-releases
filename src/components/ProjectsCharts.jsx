@@ -47,7 +47,7 @@ function pluginsOnly(libraryItems) {
 }
 
 const PALETTE = [
-  'var(--accent, #6ec1ff)',
+  'var(--accent)',
   'var(--cat-effect-color, #ff8a65)',
   'var(--cat-instrument-color, #ba68c8)',
   'var(--cat-midi-color, #4db6ac)',
@@ -112,7 +112,7 @@ function UnattributedFooter({ count, unnamed = 0, onSelect, selected }) {
         cursor: handleClick ? 'pointer' : 'default',
         padding: '2px 4px',
         borderRadius: '4px',
-        background: selected ? 'color-mix(in srgb, var(--accent, #6ec1ff) 14%, transparent)' : 'transparent',
+        background: selected ? 'color-mix(in srgb, var(--accent) 14%, transparent)' : 'transparent',
         transition: 'background 120ms ease',
       }}
     >
@@ -196,7 +196,7 @@ function HorizontalBars({ rows, maxRows = 20, accent, onSelect, selectedKey, tot
               padding: '2px 4px',
               borderRadius: 4,
               cursor: onSelect ? 'pointer' : 'default',
-              background: isSelected ? 'color-mix(in srgb, var(--accent, #6ec1ff) 14%, transparent)' : 'transparent',
+              background: isSelected ? 'color-mix(in srgb, var(--accent) 14%, transparent)' : 'transparent',
               transition: 'background 120ms ease',
               minWidth: 0,
               maxWidth: '100%',
@@ -606,7 +606,7 @@ export function CategoryDonut({ projects, libraryItems, size = 240, onSelect, se
                   borderRadius: 4,
                   cursor: handleSelect ? 'pointer' : 'default',
                   background: isSelected
-                    ? 'color-mix(in srgb, var(--accent, #6ec1ff) 14%, transparent)'
+                    ? 'color-mix(in srgb, var(--accent) 14%, transparent)'
                     : isHovered
                       ? 'rgba(127,127,127,0.08)'
                       : 'transparent',

@@ -224,7 +224,7 @@ export function VolumeControl({ value, onChange }) {
             step="0.01"
             value={v}
             onChange={(e) => onChange && onChange(Number(e.target.value))}
-            style={{ width: '140px', cursor: 'pointer', accentColor: 'var(--accent, #6ec1ff)' }}
+            style={{ width: '140px', cursor: 'pointer', accentColor: 'var(--accent)' }}
             aria-label="Volume"
           />
           <span style={{

@@ -1,40 +1,5 @@
-import React, { useEffect, useState } from 'react';
-// Brand lockup — two variants of the "Plugr" PNG so the wordmark
-// stays legible against both light and dark surfaces. Both files
-// keep the gradient color on the "P" icon; they differ in the
-// "lugr" wordmark color:
-//   plugr-logo.png       → dark "lugr"  → reads on LIGHT surfaces
-//   plugr-logo-dark.png  → white "lugr" → reads on DARK surfaces
-// (The file is named "-dark" for "intended for dark themes", not
-// because the logo itself is dark — the opposite, in fact.)
-import plugrLogo      from '../assets/plugr-logo.png';
-import plugrLogoDark  from '../assets/plugr-logo-dark.png';
-
-// Light-surface themes. Everything else (Dark, Logical, Bitty,
-// Cubert, Fruity, Grim, Protea, Rationale + 'auto' when macOS is in
-// dark mode) gets the white-wordmark variant.
-const LIGHT_THEMES = new Set(['light', 'abalone']);
-
-// Read the current resolved data-theme from <html> and re-render
-// whenever it changes. App.jsx writes the resolved value (e.g. 'auto'
-// becomes 'light' or 'dark' depending on macOS), so this hook always
-// matches what the user actually sees.
-function useResolvedTheme() {
-  const [theme, setTheme] = useState(() =>
-    (typeof document !== 'undefined' && document.documentElement.getAttribute('data-theme')) || 'dark'
-  );
-  useEffect(() => {
-    const html = document.documentElement;
-    const update = () => setTheme(html.getAttribute('data-theme') || 'dark');
-    // MutationObserver is cheap here — data-theme changes at most
-    // once per theme pick / OS appearance flip.
-    const obs = new MutationObserver(update);
-    obs.observe(html, { attributes: true, attributeFilter: ['data-theme'] });
-    update();
-    return () => obs.disconnect();
-  }, []);
-  return theme;
-}
+import React from 'react';
+import PlugrWordmark from './PlugrWordmark.jsx';
 
 // Top-level tab bar that switches between the Library page (plugin
 // organizer) and the Projects page (DAW project organizer). Renders
@@ -70,7 +35,6 @@ export default function TabBar({
   onShowTab,
   onHideTabBlocked,
 }) {
-  const resolvedTheme = useResolvedTheme();
   // Local state for the per-tab context menu + "+ restore" popover.
   // Both are mutually exclusive — opening one closes the other.
   const [menuForTabId, setMenuForTabId] = React.useState(null);
@@ -94,9 +58,6 @@ export default function TabBar({
     const visibleIds = new Set((tabs || []).map((t) => t.id));
     return allTabs.filter((t) => hiddenTabs.includes(t.id) && !visibleIds.has(t.id));
   }, [allTabs, hiddenTabs, tabs]);
-  // Light surfaces → default logo (dark wordmark reads on white).
-  // Dark surfaces → white-wordmark variant.
-  const brandLogo = LIGHT_THEMES.has(resolvedTheme) ? plugrLogo : plugrLogoDark;
   const list = tabs || [
     { id: 'library',  label: 'Plugins & Apps',  hint: 'Plugin & app organizer' },
     { id: 'projects', label: 'Projects',        hint: 'DAW project organizer' },
@@ -152,22 +113,16 @@ export default function TabBar({
           title="Plugr"
           style={{
             display: 'flex', alignItems: 'center', gap: 8,
-            padding: '4px 6px 4px 2px',
+            padding: '2px 6px 0 2px',
             background: 'transparent', border: 'none', cursor: 'pointer',
             color: 'inherit', WebkitAppRegion: 'no-drag',
           }}
         >
-          {/* Full brand lockup (icon + "Plugr" wordmark) as a single
-           * raster image. The src swaps to the all-black variant on
-           * light themes so the gradient doesn't disappear against
-           * the bright surface. Auto width preserves aspect ratio. */}
-          <img
-            src={brandLogo}
-            alt="Plugr"
-            height={26}
-            style={{ display: 'block', height: 26, width: 'auto' }}
-            draggable={false}
-          />
+          {/* Plugr wordmark (brand kit v2). Swaps between the silver and
+           * ink versions with the theme. 92px keeps it above the kit's
+           * 90px minimum; the plug and the "g" hang below the baseline,
+           * so the bar aligns it by eye rather than by box. */}
+          <PlugrWordmark width={92} />
         </button>
 
         <div style={{ display: 'flex', gap: '4px', alignItems: 'flex-end' }}>
@@ -194,7 +149,7 @@ export default function TabBar({
               border: 'none',
               outline: 'none',
               borderBottom: on
-                ? '2px solid var(--accent, #6ec1ff)'
+                ? '2px solid var(--accent)'
                 : '2px solid transparent',
               marginBottom: '-1px',     // overlap the parent border
               background: 'transparent',
@@ -216,7 +171,7 @@ export default function TabBar({
               // Keyboard focus shows the bottom-border accent without
               // the chunky default outline. Mouse focus does nothing
               // extra (hover handles that case).
-              if (!on) e.currentTarget.style.borderBottomColor = 'var(--accent, #6ec1ff)';
+              if (!on) e.currentTarget.style.borderBottomColor = 'var(--accent)';
             }}
             onBlur={(e) => {
               if (!on) e.currentTarget.style.borderBottomColor = 'transparent';
@@ -250,8 +205,8 @@ export default function TabBar({
                   fontSize: 10,
                   fontWeight: 700,
                   lineHeight: 1.4,
-                  color: '#fff',
-                  background: 'var(--accent, #6ec1ff)',
+                  color: 'var(--on-accent, #fff)',
+                  background: 'var(--accent)',
                   verticalAlign: 'middle',
                   minWidth: 14,
                   textAlign: 'center',

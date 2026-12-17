@@ -90,7 +90,7 @@ export default function PluginCard({ item, update, selected, onClick, onContextM
               marginTop: '4px',
               borderRadius: '4px',
               background: 'transparent',
-              color: 'var(--accent, #6ec1ff)',
+              color: 'var(--accent)',
               alignSelf: 'flex-start',
               fontWeight: 500,
             }}
@@ -156,7 +156,7 @@ function CardTagStrip({ tags }) {
             padding: '1px 5px',
             borderRadius: '3px',
             background: 'var(--accent-soft, rgba(110,193,255,0.15))',
-            color: 'var(--accent, #6ec1ff)',
+            color: 'var(--accent)',
             fontWeight: 500,
             whiteSpace: 'nowrap',
             maxWidth: '110px',

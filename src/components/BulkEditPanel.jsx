@@ -665,7 +665,7 @@ function ChipInputRow({ label, placeholder, chips, chipColor, draft, setDraft, o
               ? 'var(--accent-soft, rgba(110,193,255,0.18))'
               : 'var(--danger-soft, rgba(239,154,154,0.18))',
             color: isAdd
-              ? 'var(--accent, #6ec1ff)'
+              ? 'var(--accent)'
               : 'var(--danger, #ef9a9a)',
             fontSize: '12px', fontWeight: 500, whiteSpace: 'nowrap',
           }}>

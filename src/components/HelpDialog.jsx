@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import LicenseSection from './LicenseSection.jsx';
 import { DEALS_ENABLED } from '../util/features.js';
-import plugrLogo from '../assets/plugr-logo.png';
+import PlugrWordmark from './PlugrWordmark.jsx';
 
 // In-app help. Tabs: Preferences, Locations, Sync, Tips, Updates, License, About.
 // Plain language, examples, no jargon assumed.
@@ -180,8 +180,8 @@ function PreferencesTab({ defaultTabPref, onDefaultTabPrefChange, currencyPref, 
                 padding: '6px 14px',
                 borderRadius: 999,
                 border: '1px solid var(--border-color, rgba(255,255,255,0.12))',
-                background: active ? 'var(--accent, #6ec1ff)' : 'transparent',
-                color: active ? '#0a0d12' : 'inherit',
+                background: active ? 'var(--accent)' : 'transparent',
+                color: active ? 'var(--on-accent, #0a0d12)' : 'inherit',
                 fontWeight: active ? 600 : 500,
                 cursor: 'pointer',
               }}
@@ -444,7 +444,7 @@ function BugReportDialog({ onClose, api, pushToast }) {
           </p>
 
           <label style={{ display: 'block', fontSize: 12, fontWeight: 600, marginTop: 16, marginBottom: 4 }}>
-            Title <span style={{ color: 'var(--accent, #6ec1ff)' }}>*</span>
+            Title <span style={{ color: 'var(--accent)' }}>*</span>
           </label>
           <input
             type="text" value={title} onChange={(e) => setTitle(e.target.value)}
@@ -454,7 +454,7 @@ function BugReportDialog({ onClose, api, pushToast }) {
           />
 
           <label style={{ display: 'block', fontSize: 12, fontWeight: 600, marginTop: 12, marginBottom: 4 }}>
-            What happened? <span style={{ color: 'var(--accent, #6ec1ff)' }}>*</span>
+            What happened? <span style={{ color: 'var(--accent)' }}>*</span>
           </label>
           <textarea
             value={description} onChange={(e) => setDescription(e.target.value)}
@@ -492,7 +492,7 @@ function BugReportDialog({ onClose, api, pushToast }) {
               className="btn"
               onClick={submit}
               disabled={!canSubmit || submitted}
-              style={{ background: 'var(--accent, #6ec1ff)', color: '#0a0d12', fontWeight: 600 }}
+              style={{ background: 'var(--accent)', color: 'var(--on-accent, #0a0d12)', fontWeight: 600 }}
             >
               {submitted ? 'Sent ✓' : submitting ? 'Sending…' : 'Send report'}
             </button>
@@ -988,7 +988,7 @@ function AboutTab({ api }) {
   return (
     <div className="help-prose">
       <div style={{ textAlign: 'center', marginBottom: 28 }}>
-        <img src={plugrLogo} alt="Plugr" style={{ width: 160, display: 'block', margin: '0 auto 10px' }} />
+        <PlugrWordmark width={180} style={{ margin: '0 auto 14px' }} />
         {version && (
           <div className="muted" style={{ fontSize: 13 }}>Version {version}</div>
         )}

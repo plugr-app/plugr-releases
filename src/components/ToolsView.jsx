@@ -121,7 +121,7 @@ function TapTempo() {
             lineHeight: 1,
             letterSpacing: '-1px',
             fontVariantNumeric: 'tabular-nums',
-            color: bpm != null ? 'var(--accent, #6ec1ff)' : 'var(--text-muted, rgba(255,255,255,0.3))',
+            color: bpm != null ? 'var(--accent)' : 'var(--text-muted, rgba(255,255,255,0.3))',
             transition: 'color 120ms',
           }}
         >
@@ -539,7 +539,7 @@ function CamelotWheel() {
 
 function CamelotKey({ code, label, selected, compat, onClick }) {
   const bg = selected
-    ? 'var(--accent, #6ec1ff)'
+    ? 'var(--accent)'
     : compat
       ? 'var(--success-bg, rgba(76, 192, 96, 0.22))'
       : 'transparent';
@@ -702,8 +702,8 @@ const tapButtonStyle = {
   marginTop: 18,
   borderRadius: '50%',
   border: 'none',
-  background: 'var(--accent, #6ec1ff)',
-  color: '#fff',
+  background: 'var(--accent)',
+  color: 'var(--on-accent, #fff)',
   fontSize: 18,
   fontWeight: 700,
   letterSpacing: '3px',

@@ -258,7 +258,7 @@ function HeaderCell({ children, first, last, align, sortKey, currentSort, onSort
     textTransform: 'uppercase',
     letterSpacing: '0.5px',
     opacity: isActive ? 1 : 0.85,
-    color: isActive ? 'var(--accent, #6ec1ff)' : 'inherit',
+    color: isActive ? 'var(--accent)' : 'inherit',
     // Sticky: dock under the toolbar when scrolling. Each header
     // cell is its own grid child, so each gets its own sticky
     // positioning — they all stick at the same offset, giving the
@@ -272,7 +272,7 @@ function HeaderCell({ children, first, last, align, sortKey, currentSort, onSort
     background: 'var(--bg-0)',
     backdropFilter: 'saturate(180%) blur(6px)',
     WebkitBackdropFilter: 'saturate(180%) blur(6px)',
-    borderBottom: `1px solid ${isActive ? 'var(--accent, #6ec1ff)' : 'var(--border-color, rgba(127,127,127,0.18))'}`,
+    borderBottom: `1px solid ${isActive ? 'var(--accent)' : 'var(--border-color, rgba(127,127,127,0.18))'}`,
     textAlign: align || 'left',
   };
   if (!sortable) {
@@ -306,7 +306,7 @@ function HeaderCell({ children, first, last, align, sortKey, currentSort, onSort
         // the active column is the strongest indicator.
         transition: 'background 100ms ease',
       }}
-      onMouseEnter={(e) => { if (!isActive) e.currentTarget.style.background = 'color-mix(in srgb, var(--accent, #6ec1ff) 8%, var(--bg-0))'; }}
+      onMouseEnter={(e) => { if (!isActive) e.currentTarget.style.background = 'color-mix(in srgb, var(--accent) 8%, var(--bg-0))'; }}
       onMouseLeave={(e) => { if (!isActive) e.currentTarget.style.background = 'var(--bg-0)'; }}
     >
       <span>{children}</span>
@@ -1030,12 +1030,12 @@ function ProjectsViewInner({
                 display: 'inline-flex', alignItems: 'center',
                 borderRadius: 5, border: '1px solid', cursor: 'pointer',
                 background: viewMode === 'list'
-                  ? 'color-mix(in srgb, var(--accent, #6ec1ff) 20%, transparent)'
+                  ? 'color-mix(in srgb, var(--accent) 20%, transparent)'
                   : 'transparent',
                 borderColor: viewMode === 'list'
-                  ? 'var(--accent, #6ec1ff)'
+                  ? 'var(--accent)'
                   : 'rgba(127,127,127,0.2)',
-                color: viewMode === 'list' ? 'var(--accent, #6ec1ff)' : 'inherit',
+                color: viewMode === 'list' ? 'var(--accent)' : 'inherit',
                 opacity: viewMode === 'list' ? 1 : 0.5,
               }}
               title="List view"
@@ -1048,12 +1048,12 @@ function ProjectsViewInner({
                 display: 'inline-flex', alignItems: 'center',
                 borderRadius: 5, border: '1px solid', cursor: 'pointer',
                 background: viewMode === 'kanban'
-                  ? 'color-mix(in srgb, var(--accent, #6ec1ff) 20%, transparent)'
+                  ? 'color-mix(in srgb, var(--accent) 20%, transparent)'
                   : 'transparent',
                 borderColor: viewMode === 'kanban'
-                  ? 'var(--accent, #6ec1ff)'
+                  ? 'var(--accent)'
                   : 'rgba(127,127,127,0.2)',
-                color: viewMode === 'kanban' ? 'var(--accent, #6ec1ff)' : 'inherit',
+                color: viewMode === 'kanban' ? 'var(--accent)' : 'inherit',
                 opacity: viewMode === 'kanban' ? 1 : 0.5,
               }}
               title="Kanban board"
@@ -1082,9 +1082,9 @@ function ProjectsViewInner({
                 fontSize: '12px',
                 fontWeight: 500,
                 borderRadius: 999,
-                border: '1px solid var(--accent, #6ec1ff)',
-                background: 'color-mix(in srgb, var(--accent, #6ec1ff) 14%, transparent)',
-                color: 'var(--accent, #6ec1ff)',
+                border: '1px solid var(--accent)',
+                background: 'color-mix(in srgb, var(--accent) 14%, transparent)',
+                color: 'var(--accent)',
                 cursor: 'pointer',
                 display: 'inline-flex',
                 alignItems: 'center',
@@ -1651,7 +1651,7 @@ const ProjectRowCells = React.memo(function ProjectRowCells({
                           type="button"
                           onClick={() => onJumpToPluginInLibrary && onJumpToPluginInLibrary(libHit.id)}
                           title={`Jump to ${libHit.name} in your library`}
-                          style={{ background: 'none', border: 'none', color: 'var(--accent, #6ec1ff)', cursor: 'pointer', textAlign: 'left', padding: 0, font: 'inherit' }}
+                          style={{ background: 'none', border: 'none', color: 'var(--accent)', cursor: 'pointer', textAlign: 'left', padding: 0, font: 'inherit' }}
                         >
                           {libHit.name}
                         </button>
@@ -2009,7 +2009,7 @@ function BouncesSection({ bounces, project, onAddManualBounce, onDropBounces, on
         // even when not actively dragging. Active drag promotes to a
         // solid accent border + tinted bg so the target is obvious.
         border: dragActive
-          ? '2px dashed var(--accent, #6ec1ff)'
+          ? '2px dashed var(--accent)'
           : isEmpty
             ? '1px dashed var(--line, rgba(255,255,255,0.12))'
             : '1px solid transparent',
@@ -2048,7 +2048,7 @@ function BouncesSection({ bounces, project, onAddManualBounce, onDropBounces, on
       {isEmpty ? (
         <div style={{ fontSize: '12px', opacity: 0.6, padding: '6px 0 2px', lineHeight: 1.5 }}>
           {dragActive ? (
-            <strong style={{ color: 'var(--accent, #6ec1ff)' }}>Drop audio files to attach as bounces…</strong>
+            <strong style={{ color: 'var(--accent)' }}>Drop audio files to attach as bounces…</strong>
           ) : (
             <>
               <strong>Drop audio files here</strong> to attach them, or click <strong>+ Add bounce…</strong>.
@@ -2087,9 +2087,9 @@ function BouncesSection({ bounces, project, onAddManualBounce, onDropBounces, on
             style={{
               marginTop: 2, padding: '8px 12px', borderRadius: 6,
               border: dragActive
-                ? '2px dashed var(--accent, #6ec1ff)'
+                ? '2px dashed var(--accent)'
                 : '1px dashed var(--line, rgba(255,255,255,0.14))',
-              color: dragActive ? 'var(--accent, #6ec1ff)' : 'var(--muted)',
+              color: dragActive ? 'var(--accent)' : 'var(--muted)',
               fontSize: 11.5,
               fontWeight: dragActive ? 600 : 500,
               textAlign: 'center',
@@ -2269,7 +2269,7 @@ function BounceRow({ bounce, displayName, nextBouncePath, onReveal, onRemove }) 
           {formatSizeBytes(bounce.sizeBytes)}
           {' · '}{formatDate(bounce.mtime)}
           {bounce.source === 'manual' && (
-            <span style={{ marginLeft: '6px', padding: '0 6px', borderRadius: '8px', background: 'var(--accent-soft, rgba(110,193,255,0.18))', color: 'var(--accent, #6ec1ff)', fontSize: '10px', fontWeight: 500 }}>
+            <span style={{ marginLeft: '6px', padding: '0 6px', borderRadius: '8px', background: 'var(--accent-soft, rgba(110,193,255,0.18))', color: 'var(--accent)', fontSize: '10px', fontWeight: 500 }}>
               manual
             </span>
           )}
@@ -2330,8 +2330,8 @@ function PlayButton({ isPlaying, onClick, disabled }) {
         width: SIZE, height: SIZE,
         borderRadius: '50%',
         border: 'none',
-        background: 'var(--accent, #6ec1ff)',
-        color: 'var(--bg, #1a1d22)',
+        background: 'var(--accent)',
+        color: 'var(--on-accent, #1a1d22)',
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'center',
@@ -2523,7 +2523,7 @@ function Waveform({ path, audioRef }) {
   const HALF_H = VIEW_H / 2;
   const slot = VIEW_W / peaks.length;
   const barW = Math.max(1, slot * 0.7);
-  const accent = 'var(--accent, #6ec1ff)';
+  const accent = 'var(--accent)';
   const dim = 'rgba(255,255,255,0.10)';
 
   // Fractional playhead position in 0..1. Falls back to 0 if we
@@ -2695,7 +2695,7 @@ function KeyCell({ detectedKey, overrideKey, onSetOverride }) {
         padding: '2px 10px',
         borderRadius: '4px',
         background: 'var(--accent-soft, rgba(110,193,255,0.15))',
-        color: 'var(--accent, #6ec1ff)',
+        color: 'var(--accent)',
         fontSize: '12px',
         fontWeight: 600,
         letterSpacing: '0.2px',
@@ -2774,7 +2774,7 @@ function KeyCell({ detectedKey, overrideKey, onSetOverride }) {
                 onClick={() => { onSetOverride && onSetOverride(k); setOpen(false); }}
                 style={{
                   background: k === currentValue ? 'var(--accent-soft, rgba(110,193,255,0.18))' : 'transparent',
-                  color: k === currentValue ? 'var(--accent, #6ec1ff)' : 'inherit',
+                  color: k === currentValue ? 'var(--accent)' : 'inherit',
                   border: 'none',
                   padding: '5px 8px',
                   borderRadius: '4px',
@@ -2903,7 +2903,7 @@ function RatingPicker({ value, onChange }) {
                   borderRadius: '50%',
                   background: c.bg,
                   color: c.fg,
-                  border: isSelected ? `2px solid var(--accent, #6ec1ff)` : `1.5px solid ${c.border}`,
+                  border: isSelected ? `2px solid var(--accent)` : `1.5px solid ${c.border}`,
                   fontSize: '13px',
                   fontWeight: 800,
                   cursor: 'pointer',
@@ -2978,7 +2978,7 @@ function TempoRangeSlider({ bounds, value, onChange, active }) {
         gap: '2px',
         padding: '4px 12px 6px 12px',
         borderRadius: '6px',
-        border: `1px solid ${active ? 'var(--accent, #6ec1ff)' : 'var(--border-color, rgba(255,255,255,0.1))'}`,
+        border: `1px solid ${active ? 'var(--accent)' : 'var(--border-color, rgba(255,255,255,0.1))'}`,
         background: 'var(--input-bg, rgba(255,255,255,0.04))',
         minWidth: '220px',
       }}
@@ -2991,7 +2991,7 @@ function TempoRangeSlider({ bounds, value, onChange, active }) {
          *  the filter is narrowing results. Inactive state is muted
          *  so the row reads as "ready to filter". */}
         <span style={{
-          color: active ? 'var(--accent, #6ec1ff)' : 'inherit',
+          color: active ? 'var(--accent)' : 'inherit',
           fontWeight: active ? 700 : 500,
           fontSize: '13px',
         }}>
@@ -3018,7 +3018,7 @@ function TempoRangeSlider({ bounds, value, onChange, active }) {
           width: `${pctHigh - pctLow}%`,
           height: '4px',
           transform: 'translateY(-50%)',
-          background: 'var(--accent, #6ec1ff)',
+          background: 'var(--accent)',
           borderRadius: '2px',
         }} />
         {/* Low thumb. Native <input type="range"> places the thumb's
@@ -3209,7 +3209,7 @@ function StatusPicker({ value, statuses, statusById, onChange, onOpenManage }) {
             onClick={() => { setOpen(false); onOpenManage && onOpenManage(); }}
             style={{
               padding: '5px 10px', borderRadius: '4px',
-              background: 'transparent', border: 'none', color: 'var(--accent, #6ec1ff)',
+              background: 'transparent', border: 'none', color: 'var(--accent)',
               fontSize: '12px', cursor: 'pointer', textAlign: 'left',
             }}
           >Manage statuses…</button>
@@ -3455,9 +3455,9 @@ function MultiSelectDropdown({ label, allLabel, options, selected, onToggle, onC
           paddingRight: active ? '28px' : '10px',
           fontSize: '13px',
           borderRadius: '4px',
-          border: `1px solid ${active ? 'var(--accent, #6ec1ff)' : 'var(--border-color, rgba(255,255,255,0.1))'}`,
-          background: active ? 'color-mix(in srgb, var(--accent, #6ec1ff) 12%, var(--input-bg, rgba(255,255,255,0.04)))' : 'var(--input-bg, rgba(255,255,255,0.04))',
-          color: active ? 'var(--accent, #6ec1ff)' : 'inherit',
+          border: `1px solid ${active ? 'var(--accent)' : 'var(--border-color, rgba(255,255,255,0.1))'}`,
+          background: active ? 'color-mix(in srgb, var(--accent) 12%, var(--input-bg, rgba(255,255,255,0.04)))' : 'var(--input-bg, rgba(255,255,255,0.04))',
+          color: active ? 'var(--accent)' : 'inherit',
           fontWeight: active ? 600 : 400,
           cursor: 'pointer',
           position: 'relative',
@@ -3521,7 +3521,7 @@ function MultiSelectDropdown({ label, allLabel, options, selected, onToggle, onC
                   padding: '6px 10px',
                   width: '100%',
                   borderRadius: '4px',
-                  background: checked ? 'color-mix(in srgb, var(--accent, #6ec1ff) 14%, transparent)' : 'transparent',
+                  background: checked ? 'color-mix(in srgb, var(--accent) 14%, transparent)' : 'transparent',
                   border: 'none', color: 'inherit',
                   cursor: 'pointer',
                   fontSize: '12.5px',
@@ -3534,8 +3534,8 @@ function MultiSelectDropdown({ label, allLabel, options, selected, onToggle, onC
                 <span style={{
                   display: 'inline-flex', alignItems: 'center', justifyContent: 'center',
                   width: '14px', height: '14px', borderRadius: '3px',
-                  border: `1px solid ${checked ? 'var(--accent, #6ec1ff)' : 'var(--line, rgba(127,127,127,0.5))'}`,
-                  background: checked ? 'var(--accent, #6ec1ff)' : 'transparent',
+                  border: `1px solid ${checked ? 'var(--accent)' : 'var(--line, rgba(127,127,127,0.5))'}`,
+                  background: checked ? 'var(--accent)' : 'transparent',
                   color: checked ? 'var(--bg-0)' : 'transparent',
                   fontSize: '10px', fontWeight: 800, flex: '0 0 auto',
                 }}>✓</span>
@@ -3629,9 +3629,9 @@ function PluginFamilyPicker({ families, selectedKey, totalProjects, onPick, onCl
           paddingRight: active ? '28px' : '10px',
           fontSize: '13px',
           borderRadius: '4px',
-          border: `1px solid ${active ? 'var(--accent, #6ec1ff)' : 'var(--border-color, rgba(255,255,255,0.1))'}`,
-          background: active ? 'color-mix(in srgb, var(--accent, #6ec1ff) 12%, var(--input-bg, rgba(255,255,255,0.04)))' : 'var(--input-bg, rgba(255,255,255,0.04))',
-          color: active ? 'var(--accent, #6ec1ff)' : 'inherit',
+          border: `1px solid ${active ? 'var(--accent)' : 'var(--border-color, rgba(255,255,255,0.1))'}`,
+          background: active ? 'color-mix(in srgb, var(--accent) 12%, var(--input-bg, rgba(255,255,255,0.04)))' : 'var(--input-bg, rgba(255,255,255,0.04))',
+          color: active ? 'var(--accent)' : 'inherit',
           fontWeight: active ? 600 : 400,
           cursor: 'pointer',
           position: 'relative',
@@ -3713,7 +3713,7 @@ function PluginFamilyPicker({ families, selectedKey, totalProjects, onPick, onCl
                       alignItems: 'center',
                       padding: '6px 10px',
                       borderRadius: '4px',
-                      background: isSel ? 'color-mix(in srgb, var(--accent, #6ec1ff) 14%, transparent)' : 'transparent',
+                      background: isSel ? 'color-mix(in srgb, var(--accent) 14%, transparent)' : 'transparent',
                       border: 'none',
                       color: 'inherit',
                       cursor: 'pointer',

@@ -689,7 +689,7 @@ function Controls({ sortId, onSortChange, filterId, onFilterChange }) {
         onClick={() => onFilterChange(f.id)}
         style={{
           ...chipStyle,
-          background: active ? 'var(--accent, #6ec1ff)' : 'transparent',
+          background: active ? 'var(--accent)' : 'transparent',
           color: active ? '#0a0d12' : 'inherit',
           fontWeight: active ? 600 : 500,
         }}
@@ -812,7 +812,7 @@ function DealCard({ deal, api, hero, isSaved, onToggleSaved, lowPriceBadge, onDi
     ? 'var(--success, #4cc060)'
     : isMassive
       ? 'var(--warning, #ff9744)'
-      : 'var(--accent, #6ec1ff)';
+      : 'var(--accent)';
   const accentBg = isFree
     ? 'rgba(76, 192, 96, 0.18)'
     : isMassive
@@ -1077,7 +1077,7 @@ function DealCard({ deal, api, hero, isSaved, onToggleSaved, lowPriceBadge, onDi
               : 'var(--accent-bg, rgba(110, 193, 255, 0.18))',
             color: lowPriceBadge === 'LOWEST EVER'
               ? 'var(--success, #4cc060)'
-              : 'var(--accent, #6ec1ff)',
+              : 'var(--accent)',
           }}>
             ★ {lowPriceBadge}
           </div>
@@ -1203,7 +1203,7 @@ const progressBarOuterStyle = {
 const progressBarInnerStyle = {
   display: 'block',
   height: '100%',
-  background: 'var(--accent, #6ec1ff)',
+  background: 'var(--accent)',
   transition: 'width 200ms ease',
 };
 

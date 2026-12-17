@@ -75,7 +75,7 @@
           "arch": "universal"
         }
       ],
-      "icon": "build/icon.png",
+      "icon": "build/icon.icns",
       "identity": "JOSHUA HOWARD ISAACS (C9G97WCSS3)",
       "hardenedRuntime": true,
       "gatekeeperAssess": false,

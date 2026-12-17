@@ -12,20 +12,36 @@
  * either theme — only their gradient *endpoints* differ between themes,
  * which is solved with --strip-end (light or dark surface) below.
  */
+/*
+ * Plugr's own look (Dark + Light) follows the brand kit v2 tokens
+ * (plugr-tokens.css): bg/surface/surface-2 → --bg-0/1/2, border → --line,
+ * text → --text, text-muted → --muted, accent → --accent. --bg-3, --line-2,
+ * --muted-2 and --accent-2 are in-between steps picked from the same
+ * family, and every text color here clears 4.5:1 on --bg-0..--bg-2.
+ * The studio palettes below define their own values and are untouched.
+ *
+ * Values that palettes do NOT define (accent RGB for tints, text on the
+ * accent, the primary button) live in the brand-only blocks after this
+ * one. The bare :root block keeps the old values for the palettes, so
+ * switching to a palette looks exactly as it did before the rebrand.
+ */
+:root {
+  --accent-rgb: 124, 140, 255;
+}
 :root,
 :root[data-theme="dark"],
 [data-theme="dark"] {
-  --bg-0: #0e0f12;
-  --bg-1: #15171c;
-  --bg-2: #1c1f25;
-  --bg-3: #242832;
-  --line: #2b3040;
-  --line-2: #353b4a;
-  --text: #e6e8ef;
-  --muted: #8a90a3;
-  --muted-2: #5d6478;
-  --accent: #7c8cff;
-  --accent-2: #5b6cd9;
+  --bg-0: #100E1C;
+  --bg-1: #1A172B;
+  --bg-2: #252139;
+  --bg-3: #2E2946;
+  --line: #393455;
+  --line-2: #4A4469;
+  --text: #F4F2FC;
+  --muted: #B5B0D0;
+  --muted-2: #8F89B2;
+  --accent: #B9B3EC;
+  --accent-2: #8F87D9;
   --good: #4ad29a;
   --warn: #ffb454;
   --bad: #ff6b6b;
@@ -60,23 +76,41 @@
   --fmt-waves: #16181d; /* Waves brand black; the pill carries its own outline */
 }
 
+/* Brand-only values for Plugr Dark (also the default before a theme is
+ * set). Studio palettes never match these selectors. */
+:root:not([data-theme]),
+:root[data-theme="dark"],
+[data-theme="dark"] {
+  --accent-rgb: 185, 179, 236;          /* accent #B9B3EC */
+  --accent-soft: rgba(185, 179, 236, .18);
+  --accent-bg: rgba(185, 179, 236, .18);
+  --on-accent: #14112A;                 /* button-text: ink on lavender */
+  --btn-primary-bg: #E9E6FA;            /* button: silver */
+  --btn-primary-bg-hover: #FFFFFF;      /* button-hover */
+  --btn-primary-fg: #14112A;            /* button-text */
+  --btn-primary-hover-filter: none;
+  /* Components read --text-muted with a white fallback; point it at the
+   * palette's muted text so it stays readable. */
+  --text-muted: var(--muted);
+}
+
 :root[data-theme="light"],
 [data-theme="light"] {
-  --bg-0: #f7f8fa;
-  --bg-1: #ffffff;
-  --bg-2: #f1f3f7;
-  --bg-3: #e7eaf2;
-  --line: #e2e5ed;
-  --line-2: #cdd2dd;
-  --text: #1c2030;
-  --muted: #686e7e;
-  --muted-2: #9097a8;
-  --accent: #4f5fd3;
-  --accent-2: #3d4cb8;
-  --good: #2a9968;
-  --warn: #b56f0c;
-  --bad: #c63a3a;
-  --shadow: 0 4px 18px rgba(20, 30, 60, .08);
+  --bg-0: #F7F6FC;
+  --bg-1: #FFFFFF;
+  --bg-2: #ECE9F7;
+  --bg-3: #E2DEF1;
+  --line: #DAD6EC;
+  --line-2: #C6C0DE;
+  --text: #1A1730;
+  --muted: #5C5680;
+  --muted-2: #67618C;
+  --accent: #5B53A0;
+  --accent-2: #4A4388;
+  --good: #1A6F4A;
+  --warn: #94590A;
+  --bad: #B3302F;
+  --shadow: 0 4px 18px rgba(26, 23, 48, .08);
 
   /* In light mode, gradients fade to a near-white surface, not dark. */
   --strip-end: rgba(255, 255, 255, .55);
@@ -89,6 +123,20 @@
   --cat-midi-grad: #c47a32;
   --cat-application-grad: #389878;
   --cat-other-grad: #6e7484;
+
+  /* Brand-only values (studio palettes keep the old ones). */
+  --accent-rgb: 91, 83, 160;            /* accent #5B53A0 */
+  --accent-soft: rgba(91, 83, 160, .14);
+  --accent-bg: rgba(91, 83, 160, .14);
+  --on-accent: #FFFFFF;                 /* button-text on ink */
+  --btn-primary-bg: #2A2549;            /* button: ink */
+  --btn-primary-bg-hover: #3F3968;      /* button-hover */
+  --btn-primary-fg: #FFFFFF;            /* button-text */
+  --btn-primary-hover-filter: none;
+  /* Components read these with white fallbacks, which vanish on a light
+   * surface (pre-existing; fixed for Plugr Light only). */
+  --text-muted: var(--muted);
+  --border-color: var(--line);
 }
 
 /* ---------- Named studio palettes ----------
@@ -602,11 +650,16 @@ code {
 .btn:active { transform: translateY(1px); }
 .btn:disabled { opacity: .5; cursor: not-allowed; }
 .btn.primary {
-  background: linear-gradient(135deg, #5b6cd9, #7c8cff);
+  /* Brand themes: silver (dark) / ink (light) from the brand blocks.
+   * Studio palettes keep the original gradient through the fallbacks. */
+  background: var(--btn-primary-bg, linear-gradient(135deg, #5b6cd9, #7c8cff));
   border-color: transparent;
-  color: #fff;
+  color: var(--btn-primary-fg, #fff);
 }
-.btn.primary:hover { filter: brightness(1.1); }
+.btn.primary:hover {
+  filter: var(--btn-primary-hover-filter, brightness(1.1));
+  background: var(--btn-primary-bg-hover, var(--btn-primary-bg, linear-gradient(135deg, #5b6cd9, #7c8cff)));
+}
 
 /* ---------- Sidebar ---------- */
 .sidebar {
@@ -699,11 +752,11 @@ code {
 }
 .row.pickable:hover { background: var(--bg-2); }
 .row.pickable.active {
-  background: rgba(124,140,255,.14);
+  background: rgba(var(--accent-rgb), .14);
   color: var(--text);
 }
 .row.pickable.active .row-count {
-  background: rgba(124,140,255,.25);
+  background: rgba(var(--accent-rgb), .25);
   color: var(--accent);
 }
 .row.toggle.on .row-label { color: var(--text); }
@@ -900,9 +953,9 @@ code {
   border-color: rgba(74,210,154,.4);
 }
 .badge.badge-ahead {
-  background: rgba(124,140,255,.16);
+  background: rgba(var(--accent-rgb), .16);
   color: var(--accent);
-  border-color: rgba(124,140,255,.4);
+  border-color: rgba(var(--accent-rgb), .4);
 }
 .badge.badge-error, .badge.badge-parse-failed {
   background: rgba(255,107,107,.12);
@@ -1138,7 +1191,7 @@ body.is-col-resizing * { cursor: col-resize !important; }
   cursor: pointer;
 }
 .list-row:hover { background: var(--bg-2); }
-.list-row.selected { background: rgba(124,140,255,.12); }
+.list-row.selected { background: rgba(var(--accent-rgb), .12); }
 .col-name { display: flex; align-items: center; gap: 8px; font-weight: 500; }
 .col-name .dot {
   width: 8px; height: 8px; border-radius: 50%;
@@ -1282,9 +1335,9 @@ body.is-col-resizing * { cursor: col-resize !important; }
 /* "Find sources for unchecked" — accent-colored to draw attention */
 .discover-all-row {
   margin-top: 6px;
-  background: rgba(124,140,255,.12) !important;
+  background: rgba(var(--accent-rgb), .12) !important;
   color: var(--accent) !important;
-  border: 1px solid rgba(124,140,255,.3);
+  border: 1px solid rgba(var(--accent-rgb), .3);
 }
 .discover-all-row .row-label {
   color: var(--accent);
@@ -1293,7 +1346,7 @@ body.is-col-resizing * { cursor: col-resize !important; }
   line-height: 1.25;
   word-break: break-word;
 }
-.discover-all-row:hover { background: rgba(124,140,255,.2) !important; }
+.discover-all-row:hover { background: rgba(var(--accent-rgb), .2) !important; }
 
 /* Sidebar rows with a hover-revealed bulk-action button */
 .row-with-action {
@@ -1501,8 +1554,8 @@ body.is-col-resizing * { cursor: col-resize !important; }
   color: var(--text);
 }
 .cat-pill.primary {
-  background: rgba(124,140,255,.12);
-  border-color: rgba(124,140,255,.3);
+  background: rgba(var(--accent-rgb), .12);
+  border-color: rgba(var(--accent-rgb), .3);
   color: var(--accent);
 }
 .cat-pill-x {
@@ -1795,7 +1848,7 @@ body.is-col-resizing * { cursor: col-resize !important; }
   color: var(--muted);
 }
 .tut-side-row.is-active {
-  background: rgba(124,140,255,.14);
+  background: rgba(var(--accent-rgb), .14);
   color: var(--accent);
 }
 .tut-side-pill {
@@ -1849,8 +1902,8 @@ body.is-col-resizing * { cursor: col-resize !important; }
 .tut-detail-label { color: var(--muted); }
 .tut-detail-value { display: flex; align-items: center; gap: 6px; }
 .tut-cat-pill {
-  background: rgba(124,140,255,.14);
-  border: 1px solid rgba(124,140,255,.3);
+  background: rgba(var(--accent-rgb), .14);
+  border: 1px solid rgba(var(--accent-rgb), .3);
   color: var(--accent);
   padding: 2px 8px;
   border-radius: 999px;
@@ -1958,7 +2011,7 @@ body.is-col-resizing * { cursor: col-resize !important; }
   border-radius: 4px;
 }
 .egg-step-num.beat { color: var(--muted); }
-.egg-step-num.is-now { color: var(--accent); background: rgba(124,140,255,.12); }
+.egg-step-num.is-now { color: var(--accent); background: rgba(var(--accent-rgb), .12); }
 .egg-cell {
   aspect-ratio: 1 / 1;
   background: var(--bg-2);
@@ -1997,12 +2050,12 @@ body.is-col-resizing * { cursor: col-resize !important; }
 .tut-companion-mock { padding: 14px 10px; display: flex; justify-content: center; }
 .tut-cta {
   background: linear-gradient(135deg, var(--accent-2), var(--accent));
-  color: #fff;
+  color: var(--on-accent, #fff);
   font-size: 12px;
   font-weight: 600;
   padding: 8px 14px;
   border-radius: 8px;
-  box-shadow: 0 0 0 0 rgba(124,140,255,.55);
+  box-shadow: 0 0 0 0 rgba(var(--accent-rgb), .55);
   animation: update-pulse 2.4s ease-in-out infinite;
 }
 @media (prefers-reduced-motion: reduce) {
@@ -2023,8 +2076,8 @@ body.is-col-resizing * { cursor: col-resize !important; }
   font-weight: 600;
 }
 .tut-pill-box {
-  background: rgba(124,140,255,.08);
-  border: 1px solid rgba(124,140,255,.3);
+  background: rgba(var(--accent-rgb), .08);
+  border: 1px solid rgba(var(--accent-rgb), .3);
   border-radius: 10px;
   padding: 12px 14px;
   margin: 12px 0 16px;
@@ -2209,8 +2262,8 @@ body.is-col-resizing * { cursor: col-resize !important; }
 .discover-tried code { font-size: 11px; word-break: break-all; }
 
 .discover-fallback {
-  background: rgba(124,140,255,.08);
-  border: 1px solid rgba(124,140,255,.3);
+  background: rgba(var(--accent-rgb), .08);
+  border: 1px solid rgba(var(--accent-rgb), .3);
   border-radius: 10px;
   padding: 12px 14px;
   margin: 14px 0;
@@ -2230,7 +2283,7 @@ body.is-col-resizing * { cursor: col-resize !important; }
   border: none;
   padding: 0;
   font: inherit;
-  color: var(--accent, #7c8cff);
+  color: var(--accent);
   cursor: pointer;
   text-decoration: underline;
   text-underline-offset: 2px;
@@ -2286,8 +2339,8 @@ body.is-col-resizing * { cursor: col-resize !important; }
 
 /* ---------- Community share-consent card ---------- */
 .share-card {
-  background: rgba(124,140,255,.08);
-  border: 1px solid rgba(124,140,255,.3);
+  background: rgba(var(--accent-rgb), .08);
+  border: 1px solid rgba(var(--accent-rgb), .3);
   border-radius: 10px;
   padding: 14px 16px;
   margin: 16px 0;
@@ -2310,8 +2363,8 @@ body.is-col-resizing * { cursor: col-resize !important; }
 
 /* No-source card in detail panel */
 .no-source-card {
-  background: rgba(124,140,255,.08);
-  border: 1px solid rgba(124,140,255,.3);
+  background: rgba(var(--accent-rgb), .08);
+  border: 1px solid rgba(var(--accent-rgb), .3);
   border-radius: 10px;
   padding: 12px 14px;
   margin-bottom: 14px;
@@ -2637,7 +2690,7 @@ body.is-col-resizing * { cursor: col-resize !important; }
 }
 .toast-error   .toast-icon { background: rgba(255,107,107,.18); color: var(--bad); }
 .toast-success .toast-icon { background: rgba(74,210,154,.18); color: var(--good); }
-.toast-info    .toast-icon { background: rgba(124,140,255,.18); color: var(--accent); }
+.toast-info    .toast-icon { background: rgba(var(--accent-rgb), .18); color: var(--accent); }
 .toast-title { font-weight: 600; margin-bottom: 4px; color: var(--text); }
 .toast-message { font-size: 12.5px; line-height: 1.5; word-break: break-word; color: var(--text); }
 .toast-close {
@@ -2663,8 +2716,8 @@ body.is-col-resizing * { cursor: col-resize !important; }
 }
 .filter-chip {
   display: inline-flex; align-items: center; gap: 4px;
-  background: rgba(124,140,255,.14);
-  border: 1px solid rgba(124,140,255,.3);
+  background: rgba(var(--accent-rgb), .14);
+  border: 1px solid rgba(var(--accent-rgb), .3);
   color: var(--accent);
   font-size: 11px;
   font-weight: 500;
@@ -2675,8 +2728,8 @@ body.is-col-resizing * { cursor: col-resize !important; }
   max-width: 100%;
 }
 .filter-chip:hover {
-  background: rgba(124,140,255,.22);
-  border-color: rgba(124,140,255,.5);
+  background: rgba(var(--accent-rgb), .22);
+  border-color: rgba(var(--accent-rgb), .5);
 }
 .filter-chip .chip-label {
   white-space: nowrap;
@@ -2691,7 +2744,7 @@ body.is-col-resizing * { cursor: col-resize !important; }
   border-radius: 50%;
   flex-shrink: 0;
 }
-.filter-chip:hover .chip-x { background: rgba(124,140,255,.3); }
+.filter-chip:hover .chip-x { background: rgba(var(--accent-rgb), .3); }
 .clear-all { display: block; margin-top: 6px; font-size: 11px; padding: 0; }
 
 /* ---------- Sidebar sort toggle ---------- */
@@ -2743,12 +2796,12 @@ body.is-col-resizing * { cursor: col-resize !important; }
  * preference disables the animation. */
 .btn.update-cta {
   position: relative;
-  box-shadow: 0 0 0 0 rgba(124, 140, 255, .55);
+  box-shadow: 0 0 0 0 rgba(var(--accent-rgb), .55);
   animation: update-pulse 2.4s ease-in-out infinite;
 }
 @keyframes update-pulse {
-  0%, 100% { box-shadow: 0 0 0 0 rgba(124, 140, 255, .35); }
-  50% { box-shadow: 0 0 0 6px rgba(124, 140, 255, 0); }
+  0%, 100% { box-shadow: 0 0 0 0 rgba(var(--accent-rgb), .35); }
+  50% { box-shadow: 0 0 0 6px rgba(var(--accent-rgb), 0); }
 }
 @media (prefers-reduced-motion: reduce) {
   .btn.update-cta { animation: none; }
@@ -2765,7 +2818,7 @@ body.is-col-resizing * { cursor: col-resize !important; }
   width: 56px; height: 56px;
   border-radius: 12px;
   background: linear-gradient(135deg, var(--accent), var(--accent-2));
-  color: #fff;
+  color: var(--on-accent, #fff);
   font-weight: 700;
   font-size: 22px;
   display: flex; align-items: center; justify-content: center;
@@ -2886,7 +2939,7 @@ body.is-col-resizing * { cursor: col-resize !important; }
   font-size: 12px;
   font-weight: 600;
   background: var(--accent);
-  color: #fff;
+  color: var(--on-accent, #fff);
   border: 0;
   border-radius: 6px;
   cursor: pointer;
@@ -2944,7 +2997,7 @@ body.is-col-resizing * { cursor: col-resize !important; }
   width: 14px;
   height: 14px;
   border-radius: 50%;
-  background: var(--accent, #6ec1ff);
+  background: var(--accent);
   border: 2px solid var(--bg-1, #1a1a1a);
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.4);
   cursor: grab;
@@ -2963,7 +3016,7 @@ body.is-col-resizing * { cursor: col-resize !important; }
   width: 14px;
   height: 14px;
   border-radius: 50%;
-  background: var(--accent, #6ec1ff);
+  background: var(--accent);
   border: 2px solid var(--bg-1, #1a1a1a);
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.4);
   cursor: grab;
@@ -3176,7 +3229,7 @@ body.is-col-resizing * { cursor: col-resize !important; }
 .plugr-context-menu-item:hover:not(.is-disabled),
 .plugr-context-menu-item:focus-visible:not(.is-disabled) {
   background: var(--accent);
-  color: #fff;
+  color: var(--on-accent, #fff);
   outline: none;
 }
 .plugr-context-menu-item.is-danger {

@@ -253,7 +253,7 @@ function StatusPill({ entitlements }) {
     good:    { bg: 'color-mix(in srgb, var(--good, #2a9968) 14%, transparent)', fg: 'var(--good, #2a9968)' },
     warn:    { bg: 'color-mix(in srgb, var(--warn, #ffb454) 14%, transparent)', fg: 'var(--warn, #ffb454)' },
     block:   { bg: 'color-mix(in srgb, var(--bad,  #ef6262) 14%, transparent)', fg: 'var(--bad,  #ef6262)' },
-    neutral: { bg: 'color-mix(in srgb, var(--accent, #6ec1ff) 14%, transparent)', fg: 'var(--accent, #6ec1ff)' },
+    neutral: { bg: 'color-mix(in srgb, var(--accent) 14%, transparent)', fg: 'var(--accent)' },
   }[tone];
   return (
     <span style={{

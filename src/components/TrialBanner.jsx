@@ -77,10 +77,10 @@ export default function TrialBanner({ entitlements, onUpgrade }) {
 
   const colors = {
     neutral: {
-      bg:     'color-mix(in srgb, var(--accent, #6ec1ff) 8%, transparent)',
+      bg:     'color-mix(in srgb, var(--accent) 8%, transparent)',
       fg:     'var(--text)',
-      border: 'color-mix(in srgb, var(--accent, #6ec1ff) 28%, transparent)',
-      cta:    'var(--accent, #6ec1ff)',
+      border: 'color-mix(in srgb, var(--accent) 28%, transparent)',
+      cta:    'var(--accent)',
     },
     warn: {
       bg:     'color-mix(in srgb, var(--warn, #ffb454) 14%, transparent)',

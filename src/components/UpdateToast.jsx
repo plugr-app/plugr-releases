@@ -105,7 +105,7 @@ export default function UpdateToast({ api }) {
         aria-live="polite"
         style={{
           ...sharedWrapStyle,
-          border: '1px solid color-mix(in srgb, var(--accent, #6ec1ff) 40%, transparent)',
+          border: '1px solid color-mix(in srgb, var(--accent) 40%, transparent)',
           display: 'flex',
           flexDirection: 'column',
           gap: '8px',
@@ -127,7 +127,7 @@ export default function UpdateToast({ api }) {
           <div style={{
             height: '100%',
             borderRadius: '2px',
-            background: 'var(--accent, #6ec1ff)',
+            background: 'var(--accent)',
             width: pct !== null ? `${pct}%` : '100%',
             transition: pct !== null ? 'width 0.4s ease' : 'none',
             // Indeterminate animation when we don't have a percent yet
@@ -160,7 +160,7 @@ export default function UpdateToast({ api }) {
         aria-live="polite"
         style={{
           ...sharedWrapStyle,
-          border: '1px solid var(--accent, #6ec1ff)',
+          border: '1px solid var(--accent)',
           display: 'grid',
           gridTemplateColumns: '1fr auto auto',
           gap: '10px',
@@ -182,7 +182,7 @@ export default function UpdateToast({ api }) {
           className="btn btn-small"
           onClick={() => api.installUpdate()}
           style={{
-            background: 'var(--accent, #6ec1ff)',
+            background: 'var(--accent)',
             color: 'var(--bg-0)',
             border: 'none',
           }}

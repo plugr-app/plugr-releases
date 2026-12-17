@@ -383,15 +383,15 @@ async function showTrayUpdateMenu() {
 function createTray() {
   if (tray) return tray;
   try {
-    // Tray icon: prefer a dedicated 16x16 template asset (which macOS
-    // tints automatically to match the menu bar). Fall back to the
-    // bundled .icns if the template asset isn't shipped yet — looks a
-    // little hot but works. Last-ditch fallback is an empty image so
-    // we at least get a click target labeled "Plugr".
+    // Tray icon: the brand kit's menu bar template (18pt, black on
+    // transparent). Electron picks up the @2x/@3x files beside it
+    // automatically, and the "Template" name plus setTemplateImage
+    // below let macOS tint it for light and dark menu bars. Fall back
+    // to the bundled .icns, then to an empty image with a text title
+    // so we at least get a click target labeled "Plugr".
     const fs = require('fs');
     const candidates = [
-      path.join(__dirname, '..', 'assets', 'plugr-tray-Template.png'),
-      path.join(__dirname, '..', 'assets', 'plugr-tray.png'),
+      path.join(__dirname, '..', 'assets', 'PlugrMenuBarTemplate.png'),
       path.join(__dirname, '..', 'build', 'icon.icns'),
     ];
     let icon = null;
@@ -457,7 +457,7 @@ function createWindow() {
     height: 900,
     minWidth: 1024,
     minHeight: 640,
-    backgroundColor: '#0e0f12',
+    backgroundColor: '#100E1C', // brand bg (dark default) — shown before the renderer paints
     titleBarStyle: 'hiddenInset',
     trafficLightPosition: { x: 14, y: 14 },
     webPreferences: {

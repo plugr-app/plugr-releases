@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import plugrIcon from '../assets/plugr-icon.png';
+import plugrIcon from '../assets/plugr-icon.svg';
 import { DEALS_ENABLED } from '../util/features.js';
 
 // Inline mini-mockups so each tutorial step shows what it's describing,

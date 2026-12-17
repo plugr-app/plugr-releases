@@ -255,7 +255,7 @@ function LibraryView({
                         padding: '0 5px',
                         borderRadius: '3px',
                         background: 'var(--accent-soft, rgba(110,193,255,0.15))',
-                        color: 'var(--accent, #6ec1ff)',
+                        color: 'var(--accent)',
                         fontWeight: 500,
                         whiteSpace: 'nowrap',
                         maxWidth: '90px',

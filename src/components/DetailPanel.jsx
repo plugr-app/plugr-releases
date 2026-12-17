@@ -1066,7 +1066,7 @@ function NotesSection({ notes, onSave }) {
           fontSize: '10px',
           fontWeight: 400,
           opacity: savedHint ? 0.6 : 0,
-          color: 'var(--accent, #6ec1ff)',
+          color: 'var(--accent)',
           transition: 'opacity 200ms',
           letterSpacing: '0.3px',
         }}>saved</span>
@@ -1179,7 +1179,7 @@ function TagsSection({ tags, knownTags, onChange }) {
             padding: '2px 6px 2px 8px',
             borderRadius: '4px',
             background: 'var(--accent-soft, rgba(110,193,255,0.18))',
-            color: 'var(--accent, #6ec1ff)',
+            color: 'var(--accent)',
             fontSize: '12px',
             fontWeight: 500,
             whiteSpace: 'nowrap',
