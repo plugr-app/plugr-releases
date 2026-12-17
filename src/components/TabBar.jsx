@@ -113,7 +113,7 @@ export default function TabBar({
           title="Plugr"
           style={{
             display: 'flex', alignItems: 'center', gap: 8,
-            padding: '2px 6px 0 2px',
+            padding: '7px 8px 7px 2px', alignSelf: 'center',
             background: 'transparent', border: 'none', cursor: 'pointer',
             color: 'inherit', WebkitAppRegion: 'no-drag',
           }}
