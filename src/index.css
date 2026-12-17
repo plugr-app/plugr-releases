@@ -3389,3 +3389,44 @@ select:focus-visible,
 }
 .sidebar-section:hover .section-header-row .section-drag-handle,
 .section-header-row .section-drag-handle:focus-visible { opacity: 1; }
+
+/* ---------- Top chrome cleanup (2026-12-17) ----------
+ * One control height across the toolbar, quiet square icon buttons in the
+ * title row, a tinted (not solid) on-state for Combine formats so it stops
+ * competing with Check for Updates, and busy buttons that keep full
+ * opacity with a spinner instead of fading to a disabled grey. */
+.toolbar { --ctl-h: 30px; }
+.toolbar-search, .select-wrap, .view-toggle, .toolbar .btn { height: var(--ctl-h); }
+.toolbar-search { padding: 0 10px; }
+.select-wrap { padding: 0 6px 0 10px; }
+.view-toggle button { height: 100%; padding: 0 9px; display: inline-flex; align-items: center; }
+.toolbar .btn { display: inline-flex; align-items: center; gap: 6px; padding: 0 12px; white-space: nowrap; }
+.toolbar-actions { gap: 6px; }
+.toolbar-view .btn.icon-toggle { width: 34px; height: var(--ctl-h); padding: 0; }
+.toolbar-view .btn.icon-toggle.active {
+  background: color-mix(in srgb, var(--accent) 16%, var(--bg-2));
+  border-color: color-mix(in srgb, var(--accent) 60%, var(--line));
+  color: var(--accent);
+}
+.toolbar-view .btn.icon-toggle.active:hover {
+  background: color-mix(in srgb, var(--accent) 24%, var(--bg-2));
+  color: var(--accent);
+}
+.toolbar .btn.ghost { background: transparent; border-color: transparent; color: var(--muted); padding: 0 10px; }
+.toolbar .btn.ghost:hover { background: var(--bg-2); color: var(--text); }
+.toolbar .btn.busy:disabled { opacity: 1; cursor: default; }
+.toolbar .btn:not(.primary).busy:disabled { color: var(--muted); }
+.btn-count {
+  font-size: 11px; line-height: 1; padding: 3px 6px; border-radius: 999px;
+  background: var(--bg-3); color: var(--text); font-variant-numeric: tabular-nums;
+}
+.btn-spinner {
+  width: 12px; height: 12px; flex-shrink: 0;
+  border: 1.6px solid currentColor; border-top-color: transparent; border-radius: 50%;
+  animation: spin 800ms linear infinite; opacity: .85;
+}
+.tabbar .btn.icon-btn {
+  width: 28px; height: 28px; border-radius: 7px;
+  background: transparent; border-color: transparent; color: var(--muted);
+}
+.tabbar .btn.icon-btn:hover { background: var(--bg-2); color: var(--text); }

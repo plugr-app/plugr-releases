@@ -3687,6 +3687,33 @@ export default function App() {
     }
     return m;
   }, [listItems, groupMembers]);
+  // A combined card's "Used in N projects" must count every format: the
+  // AU and VST3 of one plugin are often used by different projects, and
+  // reading only the representative's count showed 149 for a plugin used
+  // in 182. Union the projects, sum the instances.
+  const listProjectUsage = useMemo(() => {
+    if (!groupMembers) return perItemProjectSummary;
+    const m = new Map(perItemProjectSummary);
+    for (const r of listItems) {
+      const g = groupMembers.get(r.id);
+      if (!g || g.length < 2) continue;
+      const projects = new Map();
+      let instanceCount = 0;
+      for (const x of g) {
+        const u = perItemProjectSummary.get(x.id);
+        if (!u) continue;
+        instanceCount += u.instanceCount || 0;
+        for (const p of u.projects || []) if (!projects.has(p.id)) projects.set(p.id, p);
+      }
+      if (projects.size === 0) { m.delete(r.id); continue; }
+      m.set(r.id, {
+        projectCount: projects.size,
+        instanceCount,
+        projects: [...projects.values()].sort((a, b) => (a.name || '').localeCompare(b.name || '')),
+      });
+    }
+    return m;
+  }, [groupMembers, listItems, perItemProjectSummary]);
   const expandGroupIds = useCallback((ids) => {
     if (!groupMembers) return ids;
     const out = new Set(ids);
@@ -5039,7 +5066,7 @@ export default function App() {
               onClick={() => { setHelpInitialTab('tips'); setShowHelp(true); }}
               title="Help and tips"
               aria-label="Help"
-            >?</button>
+            ><Icon name="help" size={15} /></button>
           </>
         )}
       />
@@ -5392,7 +5419,7 @@ export default function App() {
               }}
                 columnWidths={columnWidths}
                 onColumnWidthsChange={updateColumnWidths}
-                projectUsageById={perItemProjectSummary}
+                projectUsageById={listProjectUsage}
                 onItemContextMenu={handleItemContextMenu}
               />
               )}

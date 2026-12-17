@@ -370,7 +370,7 @@ export default function TabBar({
           style={{
             display: 'flex',
             alignItems: 'center',
-            gap: '6px',
+            gap: '2px',
             // Buttons inside opt back out of the window-drag region so
             // clicks don't get hijacked by macOS's window-move handler.
             WebkitAppRegion: 'no-drag',

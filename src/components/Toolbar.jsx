@@ -108,17 +108,21 @@ export default function Toolbar({
 
       <div className="toolbar-actions">
 
-        <button className="btn" onClick={onScan} disabled={scanning} title="Scan plugin and application folders">
-          {scanning ? 'Scanning…' : 'Scan Library'}
-        </button>
-
         {onCategorize && (
-          <button className="btn" onClick={onCategorize} title={`${uncategorizedCount || 'Some'} plugins have no category. Categorize them with help from your own AI (stays on your Mac)`}>
-            Categorize…
+          <button className="btn ghost" onClick={onCategorize} title={`${uncategorizedCount || 'Some'} plugins have no category. Categorize them with help from your own AI (stays on your Mac)`}>
+            <Icon name="sparkles" size={14} />
+            Categorize
+            {uncategorizedCount > 0 && <span className="btn-count">{uncategorizedCount.toLocaleString()}</span>}
           </button>
         )}
 
-        <button className="btn primary" onClick={onCheckUpdates} disabled={checking || totalCount === 0} title="Check for updates against the developer registry">
+        <button className={`btn ${scanning ? 'busy' : ''}`} onClick={onScan} disabled={scanning} title="Scan plugin and application folders">
+          {scanning ? <span className="btn-spinner" aria-hidden="true" /> : <Icon name="refresh" size={14} />}
+          {scanning ? 'Scanning…' : 'Scan'}
+        </button>
+
+        <button className={`btn primary ${checking ? 'busy' : ''}`} onClick={onCheckUpdates} disabled={checking || totalCount === 0} title="Check for updates against the developer registry">
+          {checking && <span className="btn-spinner" aria-hidden="true" />}
           {checking ? 'Checking…' : 'Check for Updates'}
         </button>
 
@@ -180,20 +184,8 @@ export function VolumeControl({ value, onChange }) {
         aria-label="Volume"
         style={{ display: 'flex', alignItems: 'center', justifyContent: 'center' }}
       >
-        {/* Speaker icon with 0, 1, or 2 "wave" arcs depending on level */}
-        <svg viewBox="0 0 20 20" width="14" height="14" fill="none" stroke="currentColor"
-             strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
-          <path d="M3 7 V13 H6 L11 17 V3 L6 7 Z" fill="currentColor" stroke="currentColor" />
-          {!muted && (lowOnly || !muted) && (
-            <path d="M13.5 8 Q15 10 13.5 12" />
-          )}
-          {!muted && !lowOnly && (
-            <path d="M15.5 6 Q18 10 15.5 14" />
-          )}
-          {muted && (
-            <line x1="14" y1="7" x2="18" y2="13" />
-          )}
-        </svg>
+        {/* Same line-icon set as the theme and help buttons beside it. */}
+        <Icon name={muted ? 'volume-off' : (lowOnly ? 'volume-low' : 'volume')} size={15} />
       </button>
       {open && (
         <div style={{
