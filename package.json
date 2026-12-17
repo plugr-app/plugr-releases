@@ -61,6 +61,10 @@
       {
         "from": "electron/mcp/server.cjs",
         "to": "claude-connector/index.js"
+      },
+      {
+        "from": "build/Assets.car",
+        "to": "Assets.car"
       }
     ],
     "mac": {
@@ -76,6 +80,9 @@
         }
       ],
       "icon": "build/icon.icns",
+      "extendInfo": {
+        "CFBundleIconName": "AppIcon"
+      },
       "identity": "JOSHUA HOWARD ISAACS (C9G97WCSS3)",
       "hardenedRuntime": true,
       "gatekeeperAssess": false,
