@@ -3462,9 +3462,17 @@ select:focus-visible,
 
 .lib-header {
   display: flex; align-items: center; justify-content: space-between; gap: 8px 12px; flex-wrap: wrap;
-  min-height: 48px; padding: 8px 16px;
+  min-height: 48px; padding: 8px 20px;
   border-bottom: 1px solid var(--line);
   font-size: 13px;
+  /* A bar over the list column only (not the sidebar or detail panel) that
+   * stays put while the cards scroll under it. The negative margins pull it
+   * out to the edges of .main-area's padding so it reads as a bar. */
+  /* top matches .main-area's padding-top: sticky offsets are measured
+   * from the padding edge, so 0 would leave a 16px gap of cards above it. */
+  position: sticky; top: -16px; z-index: 6;
+  margin: -16px -20px 16px;
+  background: var(--bg-1);
 }
 .lib-header-text { flex: 1 1 280px; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .lib-header-right {
