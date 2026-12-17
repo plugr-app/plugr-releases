@@ -481,7 +481,7 @@ export default function DetailPanel({
             background: 'color-mix(in srgb, var(--accent) 6%, transparent)',
             border: '1px solid color-mix(in srgb, var(--accent) 18%, transparent)',
             fontSize: 12,
-            color: 'var(--text-muted, rgba(127,127,127,0.85))',
+            color: 'var(--text-muted)',
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'space-between',
@@ -548,7 +548,7 @@ export default function DetailPanel({
           background: 'color-mix(in srgb, var(--accent) 6%, transparent)',
           border: '1px solid color-mix(in srgb, var(--accent) 18%, transparent)',
           fontSize: 12,
-          color: 'var(--text-muted, rgba(127,127,127,0.85))',
+          color: 'var(--text-muted)',
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'space-between',
@@ -703,7 +703,7 @@ export default function DetailPanel({
           background: 'color-mix(in srgb, var(--accent) 6%, transparent)',
           border: '1px solid color-mix(in srgb, var(--accent) 18%, transparent)',
           fontSize: 12,
-          color: 'var(--text-muted, rgba(127,127,127,0.85))',
+          color: 'var(--text-muted)',
         }}>
           {formatLagAcknowledged ? (
             <span>
@@ -1178,7 +1178,7 @@ function TagsSection({ tags, knownTags, onChange }) {
             gap: '4px',
             padding: '2px 6px 2px 8px',
             borderRadius: '4px',
-            background: 'var(--accent-soft, rgba(110,193,255,0.18))',
+            background: 'var(--accent-soft)',
             color: 'var(--accent)',
             fontSize: '12px',
             fontWeight: 500,

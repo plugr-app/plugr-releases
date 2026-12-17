@@ -205,7 +205,7 @@ export default function TabBar({
                   fontSize: 10,
                   fontWeight: 700,
                   lineHeight: 1.4,
-                  color: 'var(--on-accent, #fff)',
+                  color: 'var(--on-accent)',
                   background: 'var(--accent)',
                   verticalAlign: 'middle',
                   minWidth: 14,

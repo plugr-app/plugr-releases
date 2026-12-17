@@ -165,7 +165,7 @@ function DawLogo({ dawType, size = 16 }) {
         style={{
           display: 'inline-flex', alignItems: 'center', justifyContent: 'center',
           width: size, height: size, borderRadius: '4px',
-          background: 'var(--accent-soft, rgba(127,127,127,0.25))',
+          background: 'var(--accent-soft)',
           color: 'inherit', fontSize: size * 0.55, fontWeight: 700, flex: '0 0 auto',
         }}
         aria-hidden="true"
@@ -1822,7 +1822,7 @@ function TagChips({ tags, knownTags, onChange }) {
             }}
             onBlur={() => { commit(draft); setAdding(false); }}
             placeholder="add tag…"
-            style={{ minWidth: '80px', maxWidth: '120px', padding: '1px 6px', fontSize: '11px', borderRadius: '10px', border: '1px solid var(--accent-soft, rgba(255,255,255,0.15))', background: 'transparent', color: 'inherit' }}
+            style={{ minWidth: '80px', maxWidth: '120px', padding: '1px 6px', fontSize: '11px', borderRadius: '10px', border: '1px solid var(--accent-soft)', background: 'transparent', color: 'inherit' }}
           />
           {/* Autocomplete source — knownTags shared across all chip
            *  instances. We render the same datalist next to every
@@ -1838,7 +1838,7 @@ function TagChips({ tags, knownTags, onChange }) {
           style={{
             background: 'transparent',
             border: '1px dashed var(--border-color, rgba(255,255,255,0.15))',
-            color: 'var(--text-muted, rgba(255,255,255,0.6))',
+            color: 'var(--text-muted)',
             padding: '1px 8px',
             borderRadius: '10px',
             fontSize: '11px',
@@ -2015,7 +2015,7 @@ function BouncesSection({ bounces, project, onAddManualBounce, onDropBounces, on
             : '1px solid transparent',
         borderRadius: 8,
         padding: isEmpty || dragActive ? '10px 12px' : '0',
-        background: dragActive ? 'var(--accent-bg, rgba(110, 193, 255, 0.08))' : 'transparent',
+        background: dragActive ? 'var(--accent-bg)' : 'transparent',
         transition: 'background 0.12s ease, border-color 0.12s ease',
       }}
     >
@@ -2269,7 +2269,7 @@ function BounceRow({ bounce, displayName, nextBouncePath, onReveal, onRemove }) 
           {formatSizeBytes(bounce.sizeBytes)}
           {' · '}{formatDate(bounce.mtime)}
           {bounce.source === 'manual' && (
-            <span style={{ marginLeft: '6px', padding: '0 6px', borderRadius: '8px', background: 'var(--accent-soft, rgba(110,193,255,0.18))', color: 'var(--accent)', fontSize: '10px', fontWeight: 500 }}>
+            <span style={{ marginLeft: '6px', padding: '0 6px', borderRadius: '8px', background: 'var(--accent-soft)', color: 'var(--accent)', fontSize: '10px', fontWeight: 500 }}>
               manual
             </span>
           )}
@@ -2331,7 +2331,7 @@ function PlayButton({ isPlaying, onClick, disabled }) {
         borderRadius: '50%',
         border: 'none',
         background: 'var(--accent)',
-        color: 'var(--on-accent, #1a1d22)',
+        color: 'var(--on-accent)',
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'center',
@@ -2694,7 +2694,7 @@ function KeyCell({ detectedKey, overrideKey, onSetOverride }) {
         display: 'inline-block',
         padding: '2px 10px',
         borderRadius: '4px',
-        background: 'var(--accent-soft, rgba(110,193,255,0.15))',
+        background: 'var(--accent-soft)',
         color: 'var(--accent)',
         fontSize: '12px',
         fontWeight: 600,
@@ -2773,7 +2773,7 @@ function KeyCell({ detectedKey, overrideKey, onSetOverride }) {
                 type="button"
                 onClick={() => { onSetOverride && onSetOverride(k); setOpen(false); }}
                 style={{
-                  background: k === currentValue ? 'var(--accent-soft, rgba(110,193,255,0.18))' : 'transparent',
+                  background: k === currentValue ? 'var(--accent-soft)' : 'transparent',
                   color: k === currentValue ? 'var(--accent)' : 'inherit',
                   border: 'none',
                   padding: '5px 8px',
@@ -2861,7 +2861,7 @@ function RatingPicker({ value, onChange }) {
             height: 22,
             borderRadius: '50%',
             border: '1px dashed var(--border-color, rgba(127,127,127,0.4))',
-            color: 'var(--text-muted, rgba(127,127,127,0.6))',
+            color: 'var(--text-muted)',
             fontSize: '11px',
             fontWeight: 600,
           }}>?</span>
@@ -2927,7 +2927,7 @@ function RatingPicker({ value, onChange }) {
                 padding: '2px 8px',
                 borderRadius: '4px',
                 background: 'transparent',
-                color: 'var(--text-muted, rgba(255,255,255,0.6))',
+                color: 'var(--text-muted)',
                 border: '1px solid var(--border-color, rgba(255,255,255,0.15))',
                 fontSize: '11px',
                 cursor: 'pointer',
@@ -3141,7 +3141,7 @@ function StatusPicker({ value, statuses, statusById, onChange, onOpenManage }) {
             display: 'inline-flex', alignItems: 'center', justifyContent: 'center',
             padding: '2px 10px', borderRadius: '11px',
             border: '1px dashed var(--border-color, rgba(127,127,127,0.4))',
-            color: 'var(--text-muted, rgba(127,127,127,0.6))',
+            color: 'var(--text-muted)',
             fontSize: '11px',
           }}>set status…</span>
         )}
@@ -3177,7 +3177,7 @@ function StatusPicker({ value, statuses, statusById, onChange, onOpenManage }) {
                 style={{
                   display: 'flex', alignItems: 'center', gap: '8px',
                   padding: '6px 10px', borderRadius: '4px',
-                  background: selected ? 'var(--accent-soft, rgba(110,193,255,0.15))' : 'transparent',
+                  background: selected ? 'var(--accent-soft)' : 'transparent',
                   border: 'none', color: 'inherit', cursor: 'pointer',
                   fontSize: '12.5px', textAlign: 'left',
                 }}
@@ -3198,7 +3198,7 @@ function StatusPicker({ value, statuses, statusById, onChange, onOpenManage }) {
               onClick={() => { onChange && onChange(null); setOpen(false); }}
               style={{
                 marginTop: '2px', padding: '5px 10px', borderRadius: '4px',
-                background: 'transparent', border: 'none', color: 'var(--text-muted, rgba(255,255,255,0.6))',
+                background: 'transparent', border: 'none', color: 'var(--text-muted)',
                 fontSize: '12px', cursor: 'pointer', textAlign: 'left',
               }}
             >Clear status</button>

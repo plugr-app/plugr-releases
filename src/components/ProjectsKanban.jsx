@@ -130,7 +130,7 @@ function KanbanCard({ project, rating, tags, isDragging, isSelected, onClick }) 
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: 3, marginTop: 6 }}>
           {shownTags.map((t) => (
             <span key={t} style={{ fontSize: 10, padding: '1px 5px', borderRadius: 3, fontWeight: 500,
-              background: 'var(--accent-soft, rgba(110,193,255,0.15))',
+              background: 'var(--accent-soft)',
               color: 'var(--accent)',
               maxWidth: 80, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>#{t}</span>
           ))}
@@ -361,7 +361,7 @@ function KanbanDetailPanel({
             {(tags || []).map((t) => (
               <span key={t} style={{ display: 'inline-flex', alignItems: 'center', gap: 3,
                 fontSize: 10.5, padding: '2px 7px', borderRadius: 4, fontWeight: 500,
-                background: 'var(--accent-soft, rgba(110,193,255,0.15))',
+                background: 'var(--accent-soft)',
                 color: 'var(--accent)' }}>
                 #{t}
                 <button type="button" onClick={() => removeTag(t)}

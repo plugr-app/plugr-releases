@@ -662,7 +662,7 @@ function ChipInputRow({ label, placeholder, chips, chipColor, draft, setDraft, o
             display: 'inline-flex', alignItems: 'center', gap: '4px',
             padding: '2px 6px 2px 8px', borderRadius: '4px',
             background: isAdd
-              ? 'var(--accent-soft, rgba(110,193,255,0.18))'
+              ? 'var(--accent-soft)'
               : 'var(--danger-soft, rgba(239,154,154,0.18))',
             color: isAdd
               ? 'var(--accent)'

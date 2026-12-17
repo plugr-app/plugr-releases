@@ -46,18 +46,28 @@ function pluginsOnly(libraryItems) {
   });
 }
 
+// Chart colors come from the active theme, so charts match the rest of
+// the app in every theme: bars use the accent; the category donut uses
+// the same category colors as the library cards. Anything that isn't a
+// known category gets tonal steps of the accent instead of a rainbow.
+const CATEGORY_COLORS = {
+  effect: 'var(--cat-effect-grad)',
+  instrument: 'var(--cat-instrument-grad)',
+  midi: 'var(--cat-midi-grad)',
+  application: 'var(--cat-application-grad)',
+  other: 'var(--cat-other-grad)',
+};
 const PALETTE = [
   'var(--accent)',
-  'var(--cat-effect-color, #ff8a65)',
-  'var(--cat-instrument-color, #ba68c8)',
-  'var(--cat-midi-color, #4db6ac)',
-  'var(--cat-application-color, #ffd54f)',
-  'var(--cat-other-color, #90a4ae)',
-  '#f06292',
-  '#7986cb',
-  '#aed581',
-  '#fff176',
+  'color-mix(in srgb, var(--accent) 70%, var(--bg-1))',
+  'color-mix(in srgb, var(--accent) 50%, var(--bg-1))',
+  'color-mix(in srgb, var(--accent) 35%, var(--bg-1))',
+  'var(--muted-2)',
 ];
+const sliceColor = (d, i) =>
+  CATEGORY_COLORS[String(d.key || d.label || '').toLowerCase()] ||
+  CATEGORY_COLORS[String(d.label || '').toLowerCase()] ||
+  PALETTE[i % PALETTE.length];
 
 function ChartShell({ title, subtitle, children, footer, height = 280 }) {
   return (
@@ -414,7 +424,7 @@ export function TopDevelopersChart({ projects, libraryItems, maxRows = 15, onSel
       <HorizontalBars
         rows={realRows}
         maxRows={maxRows}
-        accent={PALETTE[1]}
+        accent={PALETTE[0]}
         onSelect={onSelect}
         selectedKey={selectedKey}
         totalDenominator={attributedTotal}
@@ -498,7 +508,7 @@ export function CategoryDonut({ projects, libraryItems, size = 240, onSelect, se
     offset += length;
     return {
       ...d,
-      color: PALETTE[i % PALETTE.length],
+      color: sliceColor(d, i),
       dash: `${length} ${circumference - length}`,
       offset: -start + circumference / 4,    // rotate to start at 12 o'clock
     };

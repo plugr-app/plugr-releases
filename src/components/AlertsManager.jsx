@@ -106,7 +106,7 @@ export default function AlertsManager({ api, libraryItems, onClose, onAlertsChan
             <div style={{
               textAlign: 'center',
               padding: '32px 16px',
-              color: 'var(--text-muted, rgba(255,255,255,0.55))',
+              color: 'var(--text-muted)',
               fontSize: 13,
             }}>
               No alerts yet. Use the form below to add one.

@@ -155,7 +155,7 @@ function CardTagStrip({ tags }) {
             fontSize: '10px',
             padding: '1px 5px',
             borderRadius: '3px',
-            background: 'var(--accent-soft, rgba(110,193,255,0.15))',
+            background: 'var(--accent-soft)',
             color: 'var(--accent)',
             fontWeight: 500,
             whiteSpace: 'nowrap',

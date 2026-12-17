@@ -121,7 +121,7 @@ function TapTempo() {
             lineHeight: 1,
             letterSpacing: '-1px',
             fontVariantNumeric: 'tabular-nums',
-            color: bpm != null ? 'var(--accent)' : 'var(--text-muted, rgba(255,255,255,0.3))',
+            color: bpm != null ? 'var(--accent)' : 'var(--text-muted)',
             transition: 'color 120ms',
           }}
         >
@@ -147,7 +147,7 @@ function TapTempo() {
               display: 'inline-flex', alignItems: 'center', gap: 6,
               fontSize: 12, cursor: 'pointer', userSelect: 'none',
               padding: '4px 10px', borderRadius: 6,
-              background: armed ? 'var(--accent-bg, rgba(110, 193, 255, 0.18))' : 'transparent',
+              background: armed ? 'var(--accent-bg)' : 'transparent',
               border: '1px solid var(--border-color, rgba(255,255,255,0.12))',
               transition: 'background 120ms',
             }}
@@ -703,7 +703,7 @@ const tapButtonStyle = {
   borderRadius: '50%',
   border: 'none',
   background: 'var(--accent)',
-  color: 'var(--on-accent, #fff)',
+  color: 'var(--on-accent)',
   fontSize: 18,
   fontWeight: 700,
   letterSpacing: '3px',

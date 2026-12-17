@@ -181,7 +181,7 @@ function PreferencesTab({ defaultTabPref, onDefaultTabPrefChange, currencyPref, 
                 borderRadius: 999,
                 border: '1px solid var(--border-color, rgba(255,255,255,0.12))',
                 background: active ? 'var(--accent)' : 'transparent',
-                color: active ? 'var(--on-accent, #0a0d12)' : 'inherit',
+                color: active ? 'var(--on-accent)' : 'inherit',
                 fontWeight: active ? 600 : 500,
                 cursor: 'pointer',
               }}
@@ -492,7 +492,7 @@ function BugReportDialog({ onClose, api, pushToast }) {
               className="btn"
               onClick={submit}
               disabled={!canSubmit || submitted}
-              style={{ background: 'var(--accent)', color: 'var(--on-accent, #0a0d12)', fontWeight: 600 }}
+              style={{ background: 'var(--accent)', color: 'var(--on-accent)', fontWeight: 600 }}
             >
               {submitted ? 'Sent ✓' : submitting ? 'Sending…' : 'Send report'}
             </button>

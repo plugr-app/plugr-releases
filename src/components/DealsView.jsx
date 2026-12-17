@@ -947,7 +947,7 @@ function DealCard({ deal, api, hero, isSaved, onToggleSaved, lowPriceBadge, onDi
               onClick={(e) => { e.preventDefault(); e.stopPropagation(); onToggleSaved(deal); }}
               style={{
                 ...saveButtonStyle,
-                color: isSaved ? '#ff5d6c' : 'var(--text-muted, rgba(255,255,255,0.45))',
+                color: isSaved ? '#ff5d6c' : 'var(--text-muted)',
               }}
             >
               {isSaved ? '♥' : '♡'}
@@ -993,10 +993,10 @@ function DealCard({ deal, api, hero, isSaved, onToggleSaved, lowPriceBadge, onDi
               style={{
                 ...saveButtonStyle,
                 fontSize: 16,
-                color: 'var(--text-muted, rgba(255,255,255,0.4))',
+                color: 'var(--text-muted)',
               }}
               onMouseEnter={(e) => { e.currentTarget.style.color = '#ff5d6c'; }}
-              onMouseLeave={(e) => { e.currentTarget.style.color = 'var(--text-muted, rgba(255,255,255,0.4))'; }}
+              onMouseLeave={(e) => { e.currentTarget.style.color = 'var(--text-muted)'; }}
             >
               ×
             </button>
@@ -1074,7 +1074,7 @@ function DealCard({ deal, api, hero, isSaved, onToggleSaved, lowPriceBadge, onDi
             ...lowPriceBadgeStyle,
             background: lowPriceBadge === 'LOWEST EVER'
               ? 'var(--success-bg, rgba(76, 192, 96, 0.18))'
-              : 'var(--accent-bg, rgba(110, 193, 255, 0.18))',
+              : 'var(--accent-bg)',
             color: lowPriceBadge === 'LOWEST EVER'
               ? 'var(--success, #4cc060)'
               : 'var(--accent)',
