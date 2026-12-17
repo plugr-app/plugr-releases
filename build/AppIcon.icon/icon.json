@@ -20,9 +20,19 @@
       "layers": [
         {
           "image-name": "1 background.svg",
-          "name": "background"
+          "name": "background",
+          "glass": false
         }
-      ]
+      ],
+      "translucency": {
+        "enabled": false,
+        "value": 0
+      },
+      "specular": false,
+      "shadow": {
+        "kind": "none",
+        "opacity": 0
+      }
     }
   ],
   "supported-platforms": {
