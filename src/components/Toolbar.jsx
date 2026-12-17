@@ -93,12 +93,15 @@ export default function Toolbar({
         {onToggleGroupFormats && (
           <button
             type="button"
-            className={`btn ${groupFormats ? 'active' : ''}`}
+            className={`btn icon-toggle ${groupFormats ? 'active' : ''}`}
             onClick={onToggleGroupFormats}
             aria-pressed={!!groupFormats}
-            title={groupFormats ? "On: each plugin appears once, with its VST3, AU, AAX and other formats together. Click to show every format separately." : "Off: every format is listed separately. Click to show each plugin once."}
+            aria-label="Combine formats"
+            title={groupFormats
+              ? 'Combine formats: on. Each plugin appears once, with its VST3, AU, AAX and other formats together. Click to list every format separately.'
+              : 'Combine formats: off. Every format is listed separately. Click to show each plugin once, with its formats together.'}
           >
-            Combine formats
+            <Icon name="merge" size={16} strokeWidth={1.9} />
           </button>
         )}
       </div>

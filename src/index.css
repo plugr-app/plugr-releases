@@ -3349,6 +3349,26 @@ select:focus-visible,
   border-color: color-mix(in srgb, var(--accent) 55%, var(--line));
   color: var(--accent);
 }
+/* Icon-only toggle (Combine formats). Off reads as a plain, dimmed
+ * control; on is unmistakable: solid accent fill with the icon knocked
+ * out, the same language as a pressed toolbar toggle in macOS apps. */
+.toolbar-view .btn.icon-toggle {
+  width: 32px; height: 28px; padding: 0;
+  display: inline-flex; align-items: center; justify-content: center;
+  color: var(--muted);
+  background: var(--bg-2);
+  border: 1px solid var(--line);
+}
+.toolbar-view .btn.icon-toggle:hover { color: var(--text); border-color: var(--line-2); }
+.toolbar-view .btn.icon-toggle.active {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--on-accent);
+}
+.toolbar-view .btn.icon-toggle.active:hover {
+  background: color-mix(in srgb, var(--accent) 88%, var(--text));
+  color: var(--on-accent);
+}
 
 /* Cards (2026-12-14): the strip always spans the card, and the footer is
  * two tidy lines (version and size, then the status badges in one
