@@ -1,0 +1,31 @@
+{
+  "groups" : [
+    {
+      "layers" : [
+        {
+          "image-name" : "4 bars.svg",
+          "name" : "bars"
+        },
+        {
+          "image-name" : "3 cable.svg",
+          "name" : "cable"
+        },
+        {
+          "image-name" : "2 plug.svg",
+          "name" : "plug"
+        }
+      ]
+    },
+    {
+      "layers" : [
+        {
+          "image-name" : "1 background.svg",
+          "name" : "background"
+        }
+      ]
+    }
+  ],
+  "supported-platforms" : {
+    "squares" : "shared"
+  }
+}
