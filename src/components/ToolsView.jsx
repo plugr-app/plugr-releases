@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import Icon from './Icon.jsx';
 
 // Tools tab — a collection of small producer utilities. Each tool is
 // a self-contained sub-component with its own state; no IPC, no
@@ -112,7 +113,7 @@ function TapTempo() {
   // came here for. Make it visually dominant: large display first, TAP
   // button as a secondary action, helper controls below.
   return (
-    <ToolCard title="Tap Tempo" icon="◉">
+    <ToolCard title="Tap Tempo" icon={<Icon name="target" size={16} />}>
       <div style={{ textAlign: 'center', padding: '4px 0' }}>
         <div
           style={{
@@ -196,7 +197,7 @@ function BpmToDelay() {
   };
 
   return (
-    <ToolCard title="BPM ↔ Delay Time" icon="⏱">
+    <ToolCard title="BPM ↔ Delay Time" icon={<Icon name="timer" size={16} />}>
       <div style={{ marginBottom: 12 }}>
         <label style={{ fontSize: 12, fontWeight: 600 }}>BPM</label>
         <input
@@ -302,7 +303,7 @@ function NoteFrequency() {
   };
 
   return (
-    <ToolCard title="Note ↔ Frequency" icon="♪">
+    <ToolCard title="Note ↔ Frequency" icon={<Icon name="music" size={16} />}>
       <div style={{ display: 'flex', gap: 8 }}>
         <div style={{ flex: 1 }}>
           <label style={{ fontSize: 12, fontWeight: 600 }}>Note</label>
@@ -369,7 +370,7 @@ function DbGain() {
   };
 
   return (
-    <ToolCard title="dB ↔ Linear Gain" icon="📶">
+    <ToolCard title="dB ↔ Linear Gain" icon={<Icon name="activity" size={16} />}>
       <div style={{ display: 'flex', gap: 8 }}>
         <div style={{ flex: 1 }}>
           <label style={{ fontSize: 12, fontWeight: 600 }}>Decibels (dB)</label>
@@ -411,7 +412,7 @@ function PitchShiftTempo() {
   const newBpm = bpm * Math.pow(2, semitones / 12);
 
   return (
-    <ToolCard title="Pitch shift → Tempo" icon="↕">
+    <ToolCard title="Pitch shift → Tempo" icon={<Icon name="arrows-v" size={16} />}>
       <div style={{ display: 'flex', gap: 8 }}>
         <div style={{ flex: 1 }}>
           <label style={{ fontSize: 12, fontWeight: 600 }}>Original BPM</label>
@@ -492,7 +493,7 @@ function CamelotWheel() {
   const compats = useMemo(() => compatibleKeys(selected), [selected]);
 
   return (
-    <ToolCard title="Camelot Wheel" icon="◎" wide>
+    <ToolCard title="Camelot Wheel" icon={<Icon name="target" size={16} />} wide>
       <div style={{ ...subtleText, marginBottom: 12 }}>
         Click a key to highlight harmonically compatible mixing partners.
         Letter = mode (A = minor · B = major). Compatible neighbors are

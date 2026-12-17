@@ -789,7 +789,7 @@ function UpdatesTab({ openExternal }) {
 
       <h3>Try it on every plugin at once</h3>
       <p>
-        Click <em>⚡ Find missing sources</em> in the sidebar's Update status section. Plugr
+        Click <em>Find missing sources</em> in the sidebar's Update status section. Plugr
         will visit each developer's homepage in parallel and try to figure out where to look
         automatically. Most known developers resolve in one pass; the rest you can fix one at
         a time below.

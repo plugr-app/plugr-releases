@@ -1,5 +1,6 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { formatBytes, formatRelativeTime } from '../util/format.js';
+import Icon from './Icon.jsx';
 
 const SORTS = [
   { value: 'name', label: 'Name' },
@@ -215,7 +216,7 @@ export function VolumeControl({ value, onChange }) {
               padding: 0, cursor: 'pointer', display: 'flex', alignItems: 'center',
             }}
           >
-            {muted ? '🔇' : (lowOnly ? '🔉' : '🔊')}
+            <Icon name={muted ? 'volume-off' : (lowOnly ? 'volume-low' : 'volume')} size={15} />
           </button>
           <input
             type="range"

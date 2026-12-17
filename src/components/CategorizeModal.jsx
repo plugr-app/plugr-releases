@@ -1,5 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import { TAXONOMY, isUncategorized, validateAssignment, buildPrompt, parseResponse } from '../util/taxonomy.js';
+import Icon from './Icon.jsx';
 
 // AI-assisted categorization (Tier 2 of the crowd-sourced categorization
 // plan, CLAUDE.md §16). Fully local + self-contained: Plugr builds a
@@ -93,7 +94,7 @@ export default function CategorizeModal({ open, onClose, items, onApply }) {
         <button className="tutorial-close" onClick={onClose} aria-label="Close">×</button>
 
         <div className="discover-head">
-          <div className="detail-art cat-effect"><span className="fmt-text">✨</span></div>
+          <div className="detail-art cat-effect"><Icon name="sparkles" size={22} /></div>
           <div className="discover-head-text">
             <h2>Categorize undefined plugins</h2>
             <div className="muted">{uncategorized.length} uncategorized {uncategorized.length === 1 ? 'plugin' : 'plugins'} · uses your own AI, stays on your Mac</div>

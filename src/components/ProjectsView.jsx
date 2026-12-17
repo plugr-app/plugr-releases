@@ -10,6 +10,7 @@ import dawAbletonLogo  from '../assets/daw-ableton.png';
 import dawLogicLogo    from '../assets/daw-logic.png';
 import dawFlStudioLogo from '../assets/daw-flstudio.png';
 import ProjectsKanban  from './ProjectsKanban.jsx';
+import Icon from './Icon.jsx';
 
 // Same window.pluginHub bridge App.jsx uses. We keep a local
 // reference here so leaf components in this file (the bounce-row
@@ -169,7 +170,7 @@ function DawLogo({ dawType, size = 16 }) {
           color: 'inherit', fontSize: size * 0.55, fontWeight: 700, flex: '0 0 auto',
         }}
         aria-hidden="true"
-      >♪</span>
+      ><Icon name="music" size={Math.round(size * 0.6)} /></span>
     );
   }
   return (
@@ -773,7 +774,7 @@ function ProjectsViewInner({
   if (projects.length === 0) {
     return (
       <div className="projects-view-empty" style={{ padding: '60px 32px', maxWidth: '640px', margin: '0 auto', textAlign: 'center' }}>
-        <div style={{ fontSize: '48px', marginBottom: '16px', opacity: 0.4 }}>🎛</div>
+        <div style={{ marginBottom: '16px', opacity: 0.4 }}><Icon name="sliders" size={44} strokeWidth={1.5} /></div>
         <h2 style={{ margin: 0, fontSize: '20px', fontWeight: 600 }}>Project organizer</h2>
         <p style={{ marginTop: '12px', marginBottom: '20px', lineHeight: 1.6, opacity: 0.75, fontSize: '14px' }}>
           Point Plugr at a folder of DAW projects (Ableton <code>.als</code>, FL Studio <code>.flp</code>,
@@ -833,7 +834,7 @@ function ProjectsViewInner({
               title="Review, remove, or rescan the folders Plugr is watching"
             >Manage folders…</button>
           )}
-          <button className="btn btn-small btn-ghost" type="button" onClick={onRescanProjects} title="Rescan every indexed folder">↻ Rescan all</button>
+          <button className="btn btn-small btn-ghost" type="button" onClick={onRescanProjects} title="Rescan every indexed folder"><Icon name="refresh" size={12} /> Rescan all</button>
           <button
             className="btn btn-small btn-ghost"
             type="button"
@@ -1040,7 +1041,7 @@ function ProjectsViewInner({
               }}
               title="List view"
               onClick={() => setViewMode('list')}
-            >☰</button>
+            ><Icon name="list" size={14} /></button>
             <button
               type="button"
               style={{

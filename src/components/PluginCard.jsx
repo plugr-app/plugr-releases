@@ -2,6 +2,7 @@ import React from 'react';
 import UpdateBadge from './UpdateBadge.jsx';
 import FormatTag from './FormatTag.jsx';
 import { formatBytes, displaySubcategory, shortVersion } from '../util/format.js';
+import Icon from './Icon.jsx';
 
 function dupTitle(d) {
   if (!d || !d.status) return '';
@@ -95,7 +96,7 @@ export default function PluginCard({ item, update, selected, onClick, onContextM
               fontWeight: 500,
             }}
           >
-            🎵 Used in {projectUsage.projectCount} project{projectUsage.projectCount === 1 ? '' : 's'}
+            <Icon name="music" size={12} /> Used in {projectUsage.projectCount} project{projectUsage.projectCount === 1 ? '' : 's'}
           </div>
         )}
         {item.osCompat && item.osCompat.status === 'incompatible' && (

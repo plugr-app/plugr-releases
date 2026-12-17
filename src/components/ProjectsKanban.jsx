@@ -2,6 +2,7 @@ import React, { useState, useReducer, useEffect, useRef } from 'react';
 import dawAbletonLogo  from '../assets/daw-ableton.png';
 import dawLogicLogo    from '../assets/daw-logic.png';
 import dawFlStudioLogo from '../assets/daw-flstudio.png';
+import Icon from './Icon.jsx';
 
 // ─── DAW logo (mirrors real-app-icon upgrade mechanism in ProjectsView.jsx) ──
 const DAW_LOGOS = { ableton: dawAbletonLogo, logic: dawLogicLogo, flstudio: dawFlStudioLogo };
@@ -49,7 +50,7 @@ function DawLogoMini({ dawType, size = 14 }) {
     return (
       <span style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center',
         width: size, height: size, fontSize: Math.round(size * 0.65), opacity: 0.45, flex: '0 0 auto', lineHeight: 1 }}
-        aria-hidden="true">♪</span>
+        aria-hidden="true"><Icon name="music" size={Math.round(size * 0.7)} /></span>
     );
   }
   return (

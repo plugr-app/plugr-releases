@@ -1,6 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import { splitUnmatched } from '../lib/projectMatcher.js';
 import { formatBytes, naturalCompare } from '../util/format.js';
+import Icon from './Icon.jsx';
 
 const FORMAT_ORDER = ['VST3', 'AU', 'VST2', 'AAX', 'CLAP', 'App'];
 
@@ -376,14 +377,14 @@ export default function Sidebar({
   if (showHidden) activeChips.push({ key: 'hid', label: 'Hidden only', onClear: () => onShowHiddenChange && onShowHiddenChange(false) });
   if (projectFilter && onProjectFilterChange) {
     let label;
-    if (projectFilter.kind === 'mostUsed') label = '📊 Used in projects';
-    else if (projectFilter.kind === 'unused') label = '💤 Never used in projects';
-    else if (projectFilter.kind === 'unmatched') label = '❓ Not installed';
-    else if (projectFilter.kind === 'older') label = '🕰 Older versions';
+    if (projectFilter.kind === 'mostUsed') label = 'Used in projects';
+    else if (projectFilter.kind === 'unused') label = 'Never used in projects';
+    else if (projectFilter.kind === 'unmatched') label = 'Not installed';
+    else if (projectFilter.kind === 'older') label = 'Older versions';
     else if (projectFilter.kind === 'project') {
       const projects = (projectLibrary && projectLibrary.projects) || [];
       const p = projects.find((x) => x.id === projectFilter.projectId);
-      label = `🎵 Project: ${p ? p.name : projectFilter.projectId}`;
+      label = `Project: ${p ? p.name : projectFilter.projectId}`;
     }
     if (label) activeChips.push({ key: 'proj', label, onClear: () => onProjectFilterChange(null) });
   }
@@ -534,7 +535,7 @@ export default function Sidebar({
                   type="button"
                   title="Library plugins that appear in at least one project"
                 >
-                  <span className="row-label">📊 Used in projects</span>
+                  <span className="row-label"><Icon name="chart" size={13} className="row-icon" /> Used in projects</span>
                   <span className="row-count">{usedCount}</span>
                 </button>
                 <button
@@ -543,7 +544,7 @@ export default function Sidebar({
                   type="button"
                   title="Library plugins NOT used in any scanned project — candidates for deletion or hiding"
                 >
-                  <span className="row-label">💤 Never used</span>
+                  <span className="row-label"><Icon name="circle-dashed" size={13} className="row-icon" /> Never used</span>
                   <span className="row-count">{unusedCount}</span>
                 </button>
                 {unmatchedCount > 0 && (
@@ -556,7 +557,7 @@ export default function Sidebar({
                     type="button"
                     title="Plugins referenced by your projects that aren't installed on this Mac"
                   >
-                    <span className="row-label">❓ Not installed</span>
+                    <span className="row-label"><Icon name="help" size={13} className="row-icon" /> Not installed</span>
                     <span className="row-count">{unmatchedCount}</span>
                   </button>
                 )}
@@ -567,7 +568,7 @@ export default function Sidebar({
                     type="button"
                     title="Plugins your projects use in an older version than the one installed (Neutron 2 when you have Neutron 5)"
                   >
-                    <span className="row-label">🕰 Older versions</span>
+                    <span className="row-label"><Icon name="history" size={13} className="row-icon" /> Older versions</span>
                     <span className="row-count">{olderCount}</span>
                   </button>
                 )}
@@ -588,7 +589,7 @@ export default function Sidebar({
                       .sort((a, b) => (b.lastModified || '').localeCompare(a.lastModified || '') || naturalCompare(a.name, b.name))
                       .map((p) => {
                         const active = isActive({ kind: 'project', projectId: p.id });
-                        const dawIcon = p.dawType === 'ableton' ? '🎛' : p.dawType === 'logic' ? '🎼' : p.dawType === 'flstudio' ? '🍓' : '🎵';
+                        const dawIcon = <Icon name="music" size={12} />;
                         const pluginCount = (p.plugins || []).length;
                         return (
                           <button
@@ -693,7 +694,7 @@ export default function Sidebar({
             type="button"
             title={`Visit each developer's website looking for an update source for the ${updateStatusCounts.nosource} plugin${updateStatusCounts.nosource === 1 ? '' : 's'} that don't have one.`}
           >
-            <span className="row-label">⚡ Find missing sources</span>
+            <span className="row-label"><Icon name="search" size={13} className="row-icon" /> Find missing sources</span>
           </button>
         )}
         {trialCheckNote && (
@@ -906,7 +907,7 @@ export default function Sidebar({
                   title={`Rename "${dev}" — applies to all ${n} of their plugins`}
                   aria-label={`Rename ${dev} for all plugins`}
                 >
-                  ✎
+                  <Icon name="pencil" size={12} />
                 </button>
               )}
             </div>

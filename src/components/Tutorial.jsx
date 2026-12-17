@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import plugrIcon from '../assets/plugr-icon.svg';
 import { DEALS_ENABLED } from '../util/features.js';
+import Icon from './Icon.jsx';
 
 // Inline mini-mockups so each tutorial step shows what it's describing,
 // not just tells. The mockups read live theme variables, so they look
@@ -64,12 +65,12 @@ function MiniCleanup() {
   return (
     <div className="tut-mock tut-cleanup-mock" aria-hidden="true">
       <div className="tut-clean-row dup">
-        <span className="tut-clean-icon">⚠</span>
+        <span className="tut-clean-icon"><Icon name="alert" size={13} /></span>
         <span className="tut-clean-label">Duplicates</span>
         <span className="tut-clean-size">214 MB</span>
       </div>
       <div className="tut-clean-row old">
-        <span className="tut-clean-icon">↻</span>
+        <span className="tut-clean-icon"><Icon name="history" size={13} /></span>
         <span className="tut-clean-label">Old versions</span>
         <span className="tut-clean-size">1.2 GB</span>
       </div>
@@ -188,7 +189,7 @@ const ALL_STEPS = [
   },
   {
     title: 'Browse your plugin library',
-    icon: '🔎',
+    icon: <Icon name="search" size={30} />,
     visual: <MiniSidebar highlight="cat" />,
     body: (
       <>
@@ -206,7 +207,7 @@ const ALL_STEPS = [
   },
   {
     title: 'Cards, list view, and sorting',
-    icon: '🗂️',
+    icon: <Icon name="grid" size={30} />,
     visual: <MiniCardRow />,
     body: (
       <>
@@ -217,7 +218,7 @@ const ALL_STEPS = [
   },
   {
     title: 'Customize anything',
-    icon: '✏️',
+    icon: <Icon name="pencil" size={30} />,
     visual: <MiniDetailEdits />,
     body: (
       <>
@@ -236,24 +237,24 @@ const ALL_STEPS = [
   },
   {
     title: 'Check for updates',
-    icon: '🔔',
+    icon: <Icon name="bell" size={30} />,
     visual: <MiniUpdateStatuses />,
     body: (
       <>
         <p>Plugr automatically checks for updates the first time you launch each day. You can also click <strong>Check for Updates</strong> in the toolbar any time. Plugr looks up each plugin against a built-in registry of developers and their version-check pages.</p>
         <p>For each plugin you'll see one of these states:</p>
         <ul>
-          <li>🟢 <strong>Up to date</strong> — nothing to do.</li>
-          <li>🟠 <strong>Update available</strong> — a newer version is on the developer's site. Click the plugin to see what's new and where to get it.</li>
-          <li>🔵 <strong>Open companion app</strong> — the developer ships their own installer (Native Instruments, Waves, Plugin Alliance, iZotope, Adobe, etc.) and Plugr takes you straight there.</li>
-          <li>🟡 <strong>No source</strong> — Plugr doesn't know where to look yet. Open the plugin and click <strong>Find update source</strong> and Plugr will visit the developer's website and try to figure it out automatically. If that doesn't work, the Help menu has a plain-English guide for adding one manually. The more people use Plugr, the better this gets — every successful detection can be shared back into the registry for everyone else.</li>
+          <li><span className="tut-dot" style={{ background: 'var(--good)' }} /> <strong>Up to date</strong> — nothing to do.</li>
+          <li><span className="tut-dot" style={{ background: 'var(--warn)' }} /> <strong>Update available</strong> — a newer version is on the developer's site. Click the plugin to see what's new and where to get it.</li>
+          <li><span className="tut-dot" style={{ background: 'var(--accent)' }} /> <strong>Open companion app</strong> — the developer ships their own installer (Native Instruments, Waves, Plugin Alliance, iZotope, Adobe, etc.) and Plugr takes you straight there.</li>
+          <li><span className="tut-dot" style={{ background: 'var(--muted-2)' }} /> <strong>No source</strong> — Plugr doesn't know where to look yet. Open the plugin and click <strong>Find update source</strong> and Plugr will visit the developer's website and try to figure it out automatically. If that doesn't work, the Help menu has a plain-English guide for adding one manually. The more people use Plugr, the better this gets — every successful detection can be shared back into the registry for everyone else.</li>
         </ul>
       </>
     ),
   },
   {
     title: 'Free up disk space',
-    icon: '🧹',
+    icon: <Icon name="trash" size={30} />,
     visual: <MiniCleanup />,
     body: (
       <>
@@ -269,7 +270,7 @@ const ALL_STEPS = [
   },
   {
     title: 'Organize your DAW projects',
-    icon: '🎚',
+    icon: <Icon name="sliders" size={30} />,
     body: (
       <>
         <p>Switch to the <strong>Projects</strong> tab and click <strong>+ Add folder…</strong> to point Plugr at a folder of DAW projects. It currently reads Ableton (<code>.als</code>), Logic Pro (<code>.logicx</code>), and FL Studio (<code>.flp</code>) projects and turns them into a searchable, sortable library. You can also drag an individual project into the Projects tab to scan just that one project.</p>
@@ -286,7 +287,7 @@ const ALL_STEPS = [
   },
   {
     title: 'All your update managers in one place',
-    icon: '🧩',
+    icon: <Icon name="folder" size={30} />,
     visual: <MiniCompanionGrid />,
     body: (
       <>
@@ -298,7 +299,7 @@ const ALL_STEPS = [
   },
   {
     title: 'Plugr helps you avoid overpaying for plugins',
-    icon: '💸',
+    icon: <Icon name="tag" size={30} />,
     body: (
       <>
         <p>The <strong>Deals</strong> tab pulls live discounts from select trusted retailers like Plugin Boutique and Audio Plugin Deals — refreshed automatically every day.</p>
@@ -314,7 +315,7 @@ const ALL_STEPS = [
   },
   {
     title: 'Producer tools at your fingertips',
-    icon: '🛠',
+    icon: <Icon name="wrench" size={30} />,
     body: (
       <>
         <p>The <strong>Tools</strong> tab tucks in the everyday utilities you'd usually have to open a browser tab for:</p>
@@ -329,7 +330,7 @@ const ALL_STEPS = [
   },
   {
     title: 'Make it yours',
-    icon: '🎨',
+    icon: <Icon name="palette" size={30} />,
     visual: <MiniThemeRow />,
     body: (
       <>

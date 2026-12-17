@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import FormatTag from './FormatTag.jsx';
 import { cleanUrl } from '../util/format.js';
+import Icon from './Icon.jsx';
 
 // Discover-update-source flow.
 //
@@ -632,7 +633,7 @@ export default function DiscoverModal({
                 className="discover-chooser-card"
                 onClick={() => runDiscover()}
               >
-                <div className="discover-chooser-card-title">🔎 Search automatically</div>
+                <div className="discover-chooser-card-title"><Icon name="search" size={15} /> Search automatically</div>
                 <div className="discover-chooser-card-body">
                   Plugr visits {item.developer}'s website and looks for a public page that shows this plugin's name and current version. Best when you don't know which page to use.
                 </div>
@@ -642,7 +643,7 @@ export default function DiscoverModal({
                 className="discover-chooser-card"
                 onClick={() => setPhase('manual')}
               >
-                <div className="discover-chooser-card-title">✏️ Enter manually</div>
+                <div className="discover-chooser-card-title"><Icon name="pencil" size={15} /> Enter manually</div>
                 <div className="discover-chooser-card-body">
                   Paste the URL and current version yourself. Faster when you already know the right page, and the only option for vendors who hide their version behind a login or JavaScript-only widget.
                 </div>
@@ -664,7 +665,7 @@ export default function DiscoverModal({
         {phase === 'found' && result && (
           <>
             <div className="discover-status found">
-              <span className="check" aria-hidden="true">{isEditMode ? '✎' : '✓'}</span>
+              <span className="check" aria-hidden="true">{isEditMode ? <Icon name="pencil" size={14} /> : '✓'}</span>
               <div>
                 <div className="discover-status-title">
                   {isEditMode

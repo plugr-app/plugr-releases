@@ -793,6 +793,11 @@ code {
  * "Web 2.0"). Same category color, just a clean fill with a hairline
  * bottom border to delineate from the card body. Height trimmed a hair
  * so the card feels lighter overall. */
+/* Card header (brand kit v2, "quiet" style): a neutral strip on the
+ * theme's raised surface. Category is a small colored dot beside the
+ * subcategory label instead of a full-color bar, so silver/ink carry the
+ * card and color is kept for meaning. Every theme, palettes included,
+ * uses its own --bg-2 / --line / --cat-* values here. */
 .card-strip {
   height: 30px;
   display: flex;
@@ -800,33 +805,43 @@ code {
   justify-content: space-between;
   padding: 0 10px;
   position: relative;
-  color: #fff;
-  background: var(--cat-other-grad);
-  border-bottom: 1px solid rgba(0, 0, 0, 0.18);
+  color: var(--muted);
+  background: var(--bg-2);
+  border-bottom: 1px solid var(--line);
+  --cat-dot: var(--cat-other);
 }
-.card-strip.cat-instrument  { background: var(--cat-instrument-grad); }
-.card-strip.cat-effect      { background: var(--cat-effect-grad); }
-.card-strip.cat-midi        { background: var(--cat-midi-grad); }
-.card-strip.cat-application { background: var(--cat-application-grad); }
-.card-strip.cat-other       { background: var(--cat-other-grad); }
+.card-strip.cat-instrument,  .detail-art.cat-instrument,  .tut-strip.cat-instrument  { --cat-dot: var(--cat-instrument); }
+.card-strip.cat-effect,      .detail-art.cat-effect,      .tut-strip.cat-effect      { --cat-dot: var(--cat-effect); }
+.card-strip.cat-midi,        .detail-art.cat-midi,        .tut-strip.cat-midi        { --cat-dot: var(--cat-midi); }
+.card-strip.cat-application, .detail-art.cat-application, .tut-strip.cat-application { --cat-dot: var(--cat-application); }
+.card-strip.cat-other,       .detail-art.cat-other,       .tut-strip.cat-other       { --cat-dot: var(--cat-other); }
 
 .fmt-text {
-  font-size: 12px;
-  font-weight: 800;
-  letter-spacing: .12em;
-  color: #fff;
-  text-shadow: 0 1px 1px rgba(0,0,0,.3);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: .08em;
+  color: var(--text);
 }
 .card-strip-cat {
   font-size: 11px;
-  color: var(--strip-text-secondary);
+  color: var(--muted);
   font-weight: 600;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
   margin-left: 8px;
   flex: 1;
-  text-align: right;
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 6px;
+}
+.card-strip-cat::before {
+  content: '';
+  width: 7px; height: 7px;
+  border-radius: 50%;
+  background: var(--cat-dot);
+  flex: 0 0 auto;
 }
 .strip-fav { color: #ffd86b; font-size: 14px; margin-left: 6px; }
 
@@ -1230,20 +1245,14 @@ body.is-col-resizing * { cursor: col-resize !important; }
   display: flex; align-items: center; justify-content: center;
   font-weight: 700;
   font-size: 11px;
-  letter-spacing: .12em;
-  /* Flat category color to match the redesigned cards — the old
-   * 135° gradient was the only spot in the UI still doing the
-   * dated diagonal-fade thing. */
-  background: var(--cat-other-grad);
-  color: #fff;
+  letter-spacing: .08em;
+  background: var(--bg-2);
+  border: 1px solid var(--line);
+  box-shadow: inset 0 -3px 0 var(--cat-dot, var(--cat-other));
+  color: var(--text);
   flex-shrink: 0;
 }
 .detail-art .fmt-text { font-size: 12px; }
-.detail-art.cat-instrument  { background: var(--cat-instrument-grad); }
-.detail-art.cat-effect      { background: var(--cat-effect-grad); }
-.detail-art.cat-midi        { background: var(--cat-midi-grad); }
-.detail-art.cat-application { background: var(--cat-application-grad); }
-.detail-art.cat-other       { background: var(--cat-other-grad); }
 .detail-title h2 { font-size: 16px; margin: 0 0 4px; }
 .detail-sub {
   font-size: 11.5px; color: var(--muted);
@@ -1798,7 +1807,17 @@ body.is-col-resizing * { cursor: col-resize !important; }
   line-height: 1;
   text-align: center;
   margin: 12px 0 18px;
+  color: var(--accent);
 }
+.tut-dot {
+  display: inline-block;
+  width: 8px; height: 8px;
+  border-radius: 50%;
+  margin-right: 4px;
+  vertical-align: 1px;
+}
+.row-label .row-icon { margin-right: 6px; opacity: .8; }
+.discover-chooser-card-title svg { margin-right: 4px; }
 .tutorial-title {
   font-size: 24px;
   margin: 0 0 18px;
@@ -1860,18 +1879,21 @@ body.is-col-resizing * { cursor: col-resize !important; }
 .tut-card { background: var(--bg-1); border-radius: 6px; overflow: hidden; border: 1px solid var(--line); }
 .tut-strip {
   height: 18px;
-  display: flex; align-items: center; padding: 0 6px;
-  color: #fff;
+  display: flex; align-items: center; justify-content: space-between; padding: 0 6px;
+  color: var(--text);
   font-size: 9px;
   font-weight: 700;
   letter-spacing: .08em;
-  background: var(--cat-other-grad);
+  background: var(--bg-2);
+  border-bottom: 1px solid var(--line);
+  --cat-dot: var(--cat-other);
 }
-.tut-strip.cat-effect { background: var(--cat-effect-grad); }
-.tut-strip.cat-instrument { background: var(--cat-instrument-grad); }
-.tut-strip.cat-application { background: var(--cat-application-grad); }
-.tut-strip.cat-midi { background: var(--cat-midi-grad); }
-.tut-strip-fmt { color: #fff; }
+.tut-strip::after {
+  content: '';
+  width: 5px; height: 5px; border-radius: 50%;
+  background: var(--cat-dot);
+}
+.tut-strip-fmt { color: var(--text); }
 .tut-card-body { padding: 6px 8px 8px; }
 .tut-card-title { font-size: 11px; font-weight: 600; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .tut-card-meta { font-size: 9.5px; color: var(--muted); margin-top: 2px; }

@@ -75,6 +75,7 @@ import MirrorPickerModal from './components/MirrorPickerModal.jsx';
 import ContextMenu from './components/ContextMenu.jsx';
 import ThemePicker from './components/ThemePicker.jsx';
 import EasterEgg from './components/EasterEgg.jsx';
+import Icon from './components/Icon.jsx';
 import Toasts from './components/Toasts.jsx';
 import { buildLibraryCsv } from './lib/exportCsv.js';
 import { runConnectorAction } from './lib/connectorActions.js';
@@ -5028,10 +5029,10 @@ export default function App() {
               title={`Theme: ${themePreference || 'auto'} — click to change`}
               aria-label="Theme"
             >
-              {themePreference === 'light' ? '☀'
-                : themePreference === 'dark' ? '☾'
-                : themePreference === 'auto' ? '◐'
-                : '◉'}
+              <Icon name={themePreference === 'light' ? 'sun'
+                : themePreference === 'dark' ? 'moon'
+                : themePreference === 'auto' ? 'contrast'
+                : 'palette'} size={15} />
             </button>
             <button
               className="btn icon-btn"

@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import Icon from './Icon.jsx';
 
 // Trial / license-state banner that lives at the top of the app shell.
 // Renders nothing when the user is happily licensed; quietly hangs
@@ -37,7 +38,7 @@ export default function TrialBanner({ entitlements, onUpgrade }) {
 
   switch (entitlements.status) {
     case 'trial':
-      icon = '✨';
+      icon = <Icon name="sparkles" size={14} />;
       if (days != null && days <= 1) {
         mode = 'warn';
         message = `Your free trial ends today.`;
@@ -50,20 +51,20 @@ export default function TrialBanner({ entitlements, onUpgrade }) {
       }
       break;
     case 'trial-expired':
-      icon = '⏰';
+      icon = <Icon name="clock" size={14} />;
       mode = 'block';
       message = `Your trial has ended. Subscribe to keep Plugr current — your existing library and projects stay browsable for free.`;
       cta = 'Subscribe';
       canDismiss = false;
       break;
     case 'grace':
-      icon = 'ⓘ';
+      icon = <Icon name="info" size={14} />;
       mode = 'warn';
       message = `We can't reach the licensing server. Plugr will keep working while we retry.`;
       cta = 'Retry now';
       break;
     case 'grace-exceeded':
-      icon = '⚠';
+      icon = <Icon name="alert" size={14} />;
       mode = 'block';
       message = `We couldn't validate your license for 30 days. Reconnect or re-enter your key.`;
       cta = 'Manage license';
