@@ -3430,3 +3430,75 @@ select:focus-visible,
   background: transparent; border-color: transparent; color: var(--muted);
 }
 .tabbar .btn.icon-btn:hover { background: var(--bg-2); color: var(--text); }
+
+/* ---------- One top bar (2026-12-17) ----------
+ * The tab bar and the library toolbar were two stacked bars. The library's
+ * search and actions now sit in the tab bar's right cluster; Sort, grid/list
+ * and Combine formats sit in the header right above the list. */
+.topbar-search {
+  display: flex; align-items: center; gap: 7px;
+  height: 30px; padding: 0 10px;
+  flex: 0 1 260px; min-width: 120px;
+  background: var(--bg-2);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  color: var(--muted);
+}
+.topbar-search:focus-within { border-color: color-mix(in srgb, var(--accent) 55%, var(--line)); }
+.topbar-search input {
+  background: transparent; border: 0; outline: none; color: var(--text);
+  width: 100%; min-width: 0; font-size: 13px;
+}
+.topbar-search input::placeholder { color: var(--muted-2); }
+.btn.topbar-btn {
+  height: 30px; padding: 0 12px; flex-shrink: 0;
+  display: inline-flex; align-items: center; gap: 6px; white-space: nowrap;
+}
+.btn.topbar-btn.icon-only { width: 30px; padding: 0; justify-content: center; color: var(--muted); }
+.btn.topbar-btn.icon-only:hover { color: var(--text); }
+.btn.topbar-btn.busy:disabled { opacity: 1; cursor: default; }
+.topbar-divider { width: 1px; height: 18px; background: var(--line); margin: 0 4px; flex-shrink: 0; }
+.tabbar .btn.icon-btn { flex-shrink: 0; }
+
+.lib-header {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px 12px; flex-wrap: wrap;
+  min-height: 48px; padding: 8px 16px;
+  border-bottom: 1px solid var(--line);
+  font-size: 13px;
+}
+.lib-header-text { flex: 1 1 280px; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.lib-header-right {
+  display: flex; align-items: center; justify-content: flex-end; flex-wrap: wrap;
+  gap: 8px; min-width: 0; margin-left: auto;
+}
+/* The header sits over the list, which narrows when the detail panel opens.
+ * Drop the words that only explain an icon before anything wraps. */
+.lib-header { container-type: inline-size; }
+@container (max-width: 980px) {
+  .lh-wide { display: none; }
+  .list-controls .btn.ghost { padding: 0 8px; }
+}
+.list-chip {
+  height: 26px; padding: 0 9px; border-radius: 7px;
+  background: none; border: 1px solid var(--line); color: var(--muted);
+  font-size: 11px; cursor: pointer; white-space: nowrap;
+}
+.list-chip:hover { color: var(--text); border-color: var(--line-2); }
+.list-controls { display: flex; align-items: center; gap: 6px; margin-left: 4px; }
+.list-controls .select-wrap, .list-controls .view-toggle, .list-controls .btn { height: 28px; }
+.list-controls .select-wrap { padding: 0 6px 0 9px; }
+.list-controls .view-toggle button { height: 100%; padding: 0 8px; display: inline-flex; align-items: center; }
+.list-controls .btn { display: inline-flex; align-items: center; gap: 6px; padding: 0 10px; white-space: nowrap; }
+.list-controls .btn.ghost { background: transparent; border-color: transparent; color: var(--muted); }
+.list-controls .btn.ghost:hover { background: var(--bg-2); color: var(--text); }
+.list-controls .btn.icon-toggle {
+  width: 32px; padding: 0; justify-content: center;
+  color: var(--muted); background: var(--bg-2); border: 1px solid var(--line);
+}
+.list-controls .btn.icon-toggle:hover { color: var(--text); border-color: var(--line-2); }
+.list-controls .btn.icon-toggle.active {
+  background: color-mix(in srgb, var(--accent) 16%, var(--bg-2));
+  border-color: color-mix(in srgb, var(--accent) 60%, var(--line));
+  color: var(--accent);
+}
+.list-controls .btn.icon-toggle.active:hover { background: color-mix(in srgb, var(--accent) 24%, var(--bg-2)); }

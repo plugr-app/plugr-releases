@@ -201,7 +201,7 @@ const ALL_STEPS = [
           <li><strong>Developers</strong> — click any developer to filter to just their plugins.</li>
           <li><strong>Tags, Update status, OS compatibility, Cleanup, Hidden</strong> — additional groupings available in the sidebar.</li>
         </ul>
-        <p>Search the top toolbar for anything by name. Active filters appear at the top of the sidebar — click any to clear it. You can also drag the sidebar section headers to reorder them, and toggle Categories / Developers between alphabetical and by-count with the <code>#</code> / <code>A→Z</code> button next to each section.</p>
+        <p>Use the search box at the top to find anything by name. Active filters appear at the top of the sidebar — click any to clear it. You can also drag the sidebar section headers to reorder them, and toggle Categories / Developers between alphabetical and by-count with the <code>#</code> / <code>A→Z</code> button next to each section.</p>
       </>
     ),
   },
@@ -212,7 +212,7 @@ const ALL_STEPS = [
     body: (
       <>
         <p>Each plugin appears as a card in grid view or a row in list view. The header strip on each card is colored by category — blue for Effects, purple for Instruments, orange for MIDI, green for Applications. The format (VST3, AU, App, etc.) is also always visible. Any tags you add and a favorite star sit on each card too.</p>
-        <p>Switch between grid and list view from the toolbar. In list view, click any column header to sort, click again to reverse, and drag any column's right edge to resize it. The colored dot next to each plugin's name in list view tells you its category (effect, instrument, etc.) at a glance.</p>
+        <p>Switch between grid and list view from the header above the list. In list view, click any column header to sort, click again to reverse, and drag any column's right edge to resize it. The colored dot next to each plugin's name in list view tells you its category (effect, instrument, etc.) at a glance.</p>
       </>
     ),
   },
@@ -241,7 +241,7 @@ const ALL_STEPS = [
     visual: <MiniUpdateStatuses />,
     body: (
       <>
-        <p>Plugr automatically checks for updates the first time you launch each day. You can also click <strong>Check for Updates</strong> in the toolbar any time. Plugr looks up each plugin against a built-in registry of developers and their version-check pages.</p>
+        <p>Plugr automatically checks for updates the first time you launch each day. You can also click <strong>Check for Updates</strong> at the top any time. Plugr looks up each plugin against a built-in registry of developers and their version-check pages.</p>
         <p>For each plugin you'll see one of these states:</p>
         <ul>
           <li><span className="tut-dot" style={{ background: 'var(--good)' }} /> <strong>Up to date</strong> — nothing to do.</li>
@@ -334,9 +334,9 @@ const ALL_STEPS = [
     visual: <MiniThemeRow />,
     body: (
       <>
-        <p>Pick a <strong>theme</strong> from the palette icon in the toolbar — choose Auto / Dark / Light, or one of the named studio palettes. Each one has its own personality, accent colors, and more.</p>
+        <p>Pick a <strong>theme</strong> from the theme icon at the top right — choose Auto / Dark / Light, or one of the named studio palettes. Each one has its own personality, accent colors, and more.</p>
         <p>Plugr can also <strong>sync across your Macs via iCloud</strong> (Help → iCloud sync). Your favorites, tags, notes, ratings, project annotations — everything follows you between machines, for free, so long as you have iCloud set up.</p>
-        <p>Open this tutorial again any time from the <strong>Help</strong> menu or the <code>?</code> button in the toolbar. The Help menu also has guides for adding update sources, library locations, tips & shortcuts, and a way to report bugs straight from the app.</p>
+        <p>Open this tutorial again any time from the <strong>Help</strong> menu or the help button at the top right. The Help menu also has guides for adding update sources, library locations, tips & shortcuts, and a way to report bugs straight from the app.</p>
         <p>Have fun!</p>
       </>
     ),

@@ -459,7 +459,7 @@ function createWindow() {
     minHeight: 640,
     backgroundColor: '#100E1C', // brand bg (dark default) — shown before the renderer paints
     titleBarStyle: 'hiddenInset',
-    trafficLightPosition: { x: 14, y: 14 },
+    trafficLightPosition: { x: 16, y: 20 },   // centered on the 52px top bar
     webPreferences: {
       preload: path.join(__dirname, 'preload.cjs'),
       contextIsolation: true,

@@ -763,8 +763,8 @@ function LocationsTab({ customFolders, onAdd, onRemove }) {
       )}
       <button className="btn primary" onClick={() => onAdd && onAdd()}>+ Add folder…</button>
       <p className="muted" style={{ marginTop: 12 }}>
-        After adding or removing folders, click <strong>Scan Library</strong> in the toolbar to
-        refresh.
+        After adding or removing folders, click <strong>Scan library</strong> (the circular arrow next to
+        the search box) to refresh.
       </p>
     </div>
   );

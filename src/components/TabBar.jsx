@@ -91,18 +91,23 @@ export default function TabBar({
         // exact stoplight width is ~70px including the right-side
         // breathing room, so 80px keeps clean space between them and
         // the first tab.
-        padding: '4px 12px 0 80px',
+        padding: '0 12px 0 80px',
         borderBottom: '1px solid var(--border-color, rgba(255,255,255,0.07))',
         background: 'var(--toolbar-bg, var(--bg, transparent))',
         // Whole bar is a window-drag region so users can move the
         // window by clicking empty space; the buttons themselves
         // opt back out of that with -webkit-app-region: no-drag.
         WebkitAppRegion: 'drag',
-        minHeight: '36px',
-        alignItems: 'flex-end',
+        // One row since 2026-12-17: the library's search and actions sit
+        // in the right cluster, so there is no second bar underneath.
+        // Tabs stretch to the full height so their labels center on the
+        // same line as the controls and the underline lands on the border.
+        height: '52px',
+        flexShrink: 0,
+        alignItems: 'stretch',
       }}
     >
-      <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+      <div style={{ display: 'flex', alignItems: 'stretch', gap: '12px', flexShrink: 0 }}>
         {/* Brand: logo + name. Lives in the tab bar so it stays visible
          *  on every tab (was previously stuck inside the library-only
          *  Toolbar). Clicking the brand fires onBrandClick (existing
@@ -125,7 +130,7 @@ export default function TabBar({
           <PlugrWordmark width={92} />
         </button>
 
-        <div style={{ display: 'flex', gap: '4px', alignItems: 'flex-end' }}>
+        <div style={{ display: 'flex', gap: '2px', alignItems: 'stretch' }}>
         {list.map((t) => {
         const on = t.id === active;
         return (
@@ -145,8 +150,12 @@ export default function TabBar({
             // mode and a bright orange ring in light) in favor of a
             // subtler underline-style indicator.
             style={{
-              padding: '7px 16px',
+              padding: '0 12px',
+              display: 'inline-flex',
+              alignItems: 'center',
+              whiteSpace: 'nowrap',
               border: 'none',
+              borderTop: '2px solid transparent',
               outline: 'none',
               borderBottom: on
                 ? '2px solid var(--accent)'
@@ -370,11 +379,11 @@ export default function TabBar({
           style={{
             display: 'flex',
             alignItems: 'center',
-            gap: '2px',
+            gap: '6px',
+            minWidth: 0,
             // Buttons inside opt back out of the window-drag region so
             // clicks don't get hijacked by macOS's window-move handler.
             WebkitAppRegion: 'no-drag',
-            paddingBottom: '4px',
           }}
         >
           {rightAccessories}

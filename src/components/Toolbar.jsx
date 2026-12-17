@@ -10,24 +10,19 @@ const SORTS = [
   { value: 'size', label: 'Size' },
 ];
 
-export default function Toolbar({
-  scanning, checking, onScan, onCheckUpdates, onCategorize, uncategorizedCount, groupFormats, onToggleGroupFormats,
+// The library's controls, split by what they do (2026-12-17). The tab bar
+// and the old library toolbar were two stacked bars; they are one row now.
+//   LibraryTopControls  - search, Scan, Check for Updates. Rendered in the
+//                         tab bar's right cluster while the library tab is
+//                         showing, so the top of the window is one row.
+//   LibraryViewControls - Categorize, Sort, grid/list, Combine formats.
+//                         They change how the list looks, so they sit in
+//                         the header right above it.
+export function LibraryTopControls({
+  scanning, checking, onScan, onCheckUpdates,
   search, onSearchChange, searchRef,
-  sortBy, onSortChange,
-  view, onViewChange,
-  outdatedCount, majorCount, totalCount, coverage,
-  scannedAt, updatesCheckedAt, totalBytes,
-  progress,
-  onBrandClick,
+  outdatedCount, totalCount, coverage, scannedAt, totalBytes,
 }) {
-  // Theme / help / volume controls live on the TabBar now (see App.jsx
-  // — they're always-on globals, not Library-specific actions). The
-  // Toolbar is just the Library-tab control surface: scan, check,
-  // search, sort, view-mode toggle.
-  // NOTE: the progress strip used to render here, but that meant it
-  // only showed when the Library tab was mounted — invisible during
-  // project/deal scans from any other tab. It now lives in App.jsx at
-  // the app-shell level so it's always visible regardless of tab.
   // Library summary, as a card in the corner rather than three lines of
   // figures squeezed into the toolbar (Josh, 2026-12-14). It appears when
   // a scan or an update check finishes and stays until it's closed.
@@ -46,93 +41,90 @@ export default function Toolbar({
   ].map((l) => l.filter(Boolean).join(' · ')).filter(Boolean);
   return (
     <>
-    {summaryOpen && summaryLines.length > 0 && (
-      <div className="library-summary" role="status">
-        <button type="button" className="library-summary-close" aria-label="Close" onClick={() => setSummaryOpen(false)}>×</button>
-        <div className="library-summary-title">Your library</div>
-        {summaryLines.map((l, i) => <div key={i} className={i === summaryLines.length - 1 ? 'library-summary-meta' : undefined}>{l}</div>)}
-      </div>
-    )}
-    <header className="toolbar">
-      {/* Brand block moved to TabBar (always-visible across tabs).
-       *  Library-stats summary kept here, but in a slimmer form so the
-       *  empty space doesn't read as a missing header. */}
-      <div className="toolbar-search">
-        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-          <circle cx="11" cy="11" r="7" />
-          <path d="m20 20-3.5-3.5" />
-        </svg>
+      {summaryOpen && summaryLines.length > 0 && (
+        <div className="library-summary" role="status">
+          <button type="button" className="library-summary-close" aria-label="Close" onClick={() => setSummaryOpen(false)}>×</button>
+          <div className="library-summary-title">Your library</div>
+          {summaryLines.map((l, i) => <div key={i} className={i === summaryLines.length - 1 ? 'library-summary-meta' : undefined}>{l}</div>)}
+        </div>
+      )}
+      <div className="topbar-search">
+        <Icon name="search" size={14} />
         <input
           ref={searchRef}
           type="search"
-          placeholder="Search plugins, developers, categories…"
+          placeholder="Search"
           value={search}
           onChange={(e) => onSearchChange(e.target.value)}
         />
       </div>
-
-      {/* View controls sit with the search (they change what you see);
-       *  the actions that do work sit at the right. */}
-      <div className="toolbar-view">
-        <div className="select-wrap">
-          <label>Sort</label>
-          <select value={sortBy} onChange={(e) => onSortChange(e.target.value)}>
-            {SORTS.map((s) => <option key={s.value} value={s.value}>{s.label}</option>)}
-          </select>
-        </div>
-
-        <div className="view-toggle" role="tablist" aria-label="View mode">
-          <button type="button" className={view === 'grid' ? 'active' : ''} onClick={() => onViewChange('grid')} title="Grid view" aria-pressed={view === 'grid'}>
-            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="3" width="7" height="7" rx="1" /><rect x="14" y="3" width="7" height="7" rx="1" /><rect x="3" y="14" width="7" height="7" rx="1" /><rect x="14" y="14" width="7" height="7" rx="1" /></svg>
-          </button>
-          <button type="button" className={view === 'list' ? 'active' : ''} onClick={() => onViewChange('list')} title="List view" aria-pressed={view === 'list'}>
-            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M4 6h16M4 12h16M4 18h16" /></svg>
-          </button>
-        </div>
-
-        {onToggleGroupFormats && (
-          <button
-            type="button"
-            className={`btn icon-toggle ${groupFormats ? 'active' : ''}`}
-            onClick={onToggleGroupFormats}
-            aria-pressed={!!groupFormats}
-            aria-label="Combine formats"
-            title={groupFormats
-              ? 'Combine formats: on. Each plugin appears once, with its VST3, AU, AAX and other formats together. Click to list every format separately.'
-              : 'Combine formats: off. Every format is listed separately. Click to show each plugin once, with its formats together.'}
-          >
-            <Icon name="merge" size={16} strokeWidth={1.9} />
-          </button>
-        )}
-      </div>
-
-      <div className="toolbar-actions">
-
-        {onCategorize && (
-          <button className="btn ghost" onClick={onCategorize} title={`${uncategorizedCount || 'Some'} plugins have no category. Categorize them with help from your own AI (stays on your Mac)`}>
-            <Icon name="sparkles" size={14} />
-            Categorize
-            {uncategorizedCount > 0 && <span className="btn-count">{uncategorizedCount.toLocaleString()}</span>}
-          </button>
-        )}
-
-        <button className={`btn ${scanning ? 'busy' : ''}`} onClick={onScan} disabled={scanning} title="Scan plugin and application folders">
-          {scanning ? <span className="btn-spinner" aria-hidden="true" /> : <Icon name="refresh" size={14} />}
-          {scanning ? 'Scanning…' : 'Scan'}
-        </button>
-
-        <button className={`btn primary ${checking ? 'busy' : ''}`} onClick={onCheckUpdates} disabled={checking || totalCount === 0} title="Check for updates against the developer registry">
-          {checking && <span className="btn-spinner" aria-hidden="true" />}
-          {checking ? 'Checking…' : 'Check for Updates'}
-        </button>
-
-        {/* Volume / theme / help live on the TabBar now (it's always
-            rendered, so the buttons stay reachable from any tab).
-            Keeping the Toolbar focused on Library-specific actions
-            avoids two competing icon clusters. */}
-      </div>
-    </header>
+      <button
+        type="button"
+        className={`btn topbar-btn icon-only ${scanning ? 'busy' : ''}`}
+        onClick={onScan}
+        disabled={scanning}
+        title={scanning ? 'Scanning your plugin and app folders…' : 'Scan library: look through your plugin and app folders again'}
+        aria-label="Scan library"
+      >
+        {scanning ? <span className="btn-spinner" aria-hidden="true" /> : <Icon name="refresh" size={15} />}
+      </button>
+      <button
+        type="button"
+        className={`btn topbar-btn primary ${checking ? 'busy' : ''}`}
+        onClick={onCheckUpdates}
+        disabled={checking || totalCount === 0}
+        title="Check for updates against the developer registry"
+      >
+        {checking && <span className="btn-spinner" aria-hidden="true" />}
+        {checking ? 'Checking…' : 'Check for Updates'}
+      </button>
+      <span className="topbar-divider" aria-hidden="true" />
     </>
+  );
+}
+
+export function LibraryViewControls({
+  onCategorize, uncategorizedCount, groupFormats, onToggleGroupFormats,
+  sortBy, onSortChange, view, onViewChange,
+}) {
+  return (
+    <div className="list-controls">
+      {onCategorize && (
+        <button type="button" className="btn ghost" onClick={onCategorize} title={`${uncategorizedCount || 'Some'} plugins have no category. Categorize them with help from your own AI (stays on your Mac)`}>
+          <Icon name="sparkles" size={13} />
+          <span className="lh-wide">Categorize</span>
+          {uncategorizedCount > 0 && <span className="btn-count">{uncategorizedCount.toLocaleString()}</span>}
+        </button>
+      )}
+      <div className="select-wrap">
+        <label className="lh-wide">Sort</label>
+        <select value={sortBy} onChange={(e) => onSortChange(e.target.value)}>
+          {SORTS.map((s) => <option key={s.value} value={s.value}>{s.label}</option>)}
+        </select>
+      </div>
+      <div className="view-toggle" role="tablist" aria-label="View mode">
+        <button type="button" className={view === 'grid' ? 'active' : ''} onClick={() => onViewChange('grid')} title="Grid view" aria-pressed={view === 'grid'}>
+          <Icon name="grid" size={14} />
+        </button>
+        <button type="button" className={view === 'list' ? 'active' : ''} onClick={() => onViewChange('list')} title="List view" aria-pressed={view === 'list'}>
+          <Icon name="list" size={14} />
+        </button>
+      </div>
+      {onToggleGroupFormats && (
+        <button
+          type="button"
+          className={`btn icon-toggle ${groupFormats ? 'active' : ''}`}
+          onClick={onToggleGroupFormats}
+          aria-pressed={!!groupFormats}
+          aria-label="Combine formats"
+          title={groupFormats
+            ? 'Combine formats: on. Each plugin appears once, with its VST3, AU, AAX and other formats together. Click to list every format separately.'
+            : 'Combine formats: off. Every format is listed separately. Click to show each plugin once, with its formats together.'}
+        >
+          <Icon name="merge" size={15} strokeWidth={1.9} />
+        </button>
+      )}
+    </div>
   );
 }
 

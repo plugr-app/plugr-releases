@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useState, useCallback, useRef } from 'react';
 import { naturalCompare, isMajorUpgrade, isUpdateMuted, majorOf } from './util/format.js';
 import { isUncategorized } from './util/taxonomy.js';
-import Toolbar, { VolumeControl } from './components/Toolbar.jsx';
+import { VolumeControl, LibraryTopControls, LibraryViewControls } from './components/Toolbar.jsx';
 import Sidebar from './components/Sidebar.jsx';
 import LibraryView from './components/LibraryView.jsx';
 import UnmatchedReferencesList from './components/UnmatchedReferencesList.jsx';
@@ -5049,6 +5049,22 @@ export default function App() {
         }}
         rightAccessories={(
           <>
+            {appView === 'library' && (
+              <LibraryTopControls
+                scanning={scanning}
+                checking={checking}
+                onScan={runScan}
+                onCheckUpdates={runUpdateCheck}
+                search={search}
+                onSearchChange={setSearch}
+                searchRef={searchRef}
+                outdatedCount={updateStatusCounts.outdated}
+                coverage={updateCoverage}
+                totalCount={visibleLibraryCount}
+                scannedAt={library.scannedAt}
+                totalBytes={library.summary && library.summary.totalBytes}
+              />
+            )}
             <VolumeControl value={audioVolume} onChange={updateAudioVolume} />
             <button
               className="btn icon-btn theme-btn"
@@ -5183,32 +5199,6 @@ export default function App() {
       {(mountedTabs.has('library')) && (
       <div style={tabStyle(appView === 'library')}>
       <Frozen active={appView === 'library'}>
-      <Toolbar
-        scanning={scanning}
-        checking={checking}
-        onScan={runScan}
-        onCheckUpdates={runUpdateCheck}
-        onCategorize={uncategorizedCount > 0 ? () => setCategorizeOpen(true) : null}
-        uncategorizedCount={uncategorizedCount}
-        groupFormats={groupFormats}
-        onToggleGroupFormats={toggleGroupFormats}
-        search={search}
-        onSearchChange={setSearch}
-        searchRef={searchRef}
-        sortBy={sortBy}
-        onSortChange={(v) => { applySortBy(v); applySortDir('asc'); }}
-        view={view}
-        onViewChange={applyView}
-        outdatedCount={updateStatusCounts.outdated}
-        majorCount={updateStatusCounts.major}
-        coverage={updateCoverage}
-        totalCount={visibleLibraryCount}
-        scannedAt={library.scannedAt}
-        updatesCheckedAt={updatesCheckedAt}
-        totalBytes={library.summary && library.summary.totalBytes}
-        progress={progress}
-        onBrandClick={handleBrandClick}
-      />
       <div className="body">
         <Sidebar
           trialCheckNote={trialCheckNote}
@@ -5340,19 +5330,13 @@ export default function App() {
               {/* "What I actually use" headline. Only renders when at
                *  least one project has been scanned. Clickable to filter
                *  the library to just the plugins in use. */}
-              {projectLibrary && projectLibrary.projects && projectLibrary.projects.length > 0 && (
-                <div
-                  style={{
-                    padding: '10px 16px',
-                    borderBottom: '1px solid var(--border-color, rgba(255,255,255,0.07))',
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'space-between',
-                    gap: '12px',
-                    fontSize: '13px',
-                  }}
-                >
-                  <div>
+              {/* List header: what's in the list on the left, how it's shown
+               *  on the right (sort, grid/list, combine formats). These
+               *  controls lived in a second bar under the tabs until
+               *  2026-12-17. */}
+              <div className="lib-header">
+                {projectLibrary && projectLibrary.projects && projectLibrary.projects.length > 0 ? (
+                  <div className="lib-header-text">
                     <span style={{ opacity: 0.65 }}>You use </span>
                     <button
                       type="button"
@@ -5364,17 +5348,23 @@ export default function App() {
                     </button>
                     <span style={{ opacity: 0.65 }}> of your </span>
                     <span style={{ fontWeight: 600 }}>{visibleLibraryCount.toLocaleString()}</span>
-                    <span style={{ opacity: 0.65 }}> plugins and apps
+                    <span style={{ opacity: 0.65 }}><span className="lh-wide"> plugins and apps</span>
                       {' '}({Math.round(((groupFormats ? usedGroupKeys.size : projectMatch.usedItemIds.size) / Math.max(1, visibleLibraryCount)) * 100)}%)
                       {' '}across {projectLibrary.projects.length.toLocaleString()} project{projectLibrary.projects.length === 1 ? '' : 's'}
                     </span>
                   </div>
-                  <div style={{ display: 'flex', gap: '8px', flexShrink: 0 }}>
+                ) : (
+                  <div className="lib-header-text">
+                    <span style={{ fontWeight: 600 }}>{visibleLibraryCount.toLocaleString()}</span>
+                    <span style={{ opacity: 0.65 }}> plugins and apps</span>
+                  </div>
+                )}
+                  <div className="lib-header-right">
                   {unmatchedSplit.older.length > 0 && (
                     <button
                       type="button"
                       onClick={() => setProjectFilter(projectFilter && projectFilter.kind === 'older' ? null : { kind: 'older' })}
-                      style={{ background: 'none', border: '1px solid var(--line)', borderRadius: '4px', color: 'var(--muted)', cursor: 'pointer', fontSize: '11px', padding: '3px 8px' }}
+                      className="list-chip"
                       title="Plugins your projects use in an older version than the one installed"
                     >
                       {unmatchedSplit.older.length} older version{unmatchedSplit.older.length === 1 ? '' : 's'}
@@ -5384,15 +5374,24 @@ export default function App() {
                     <button
                       type="button"
                       onClick={() => setProjectFilter(projectFilter && projectFilter.kind === 'unmatched' ? null : { kind: 'unmatched' })}
-                      style={{ background: 'none', border: '1px solid var(--line)', borderRadius: '4px', color: 'var(--muted)', cursor: 'pointer', fontSize: '11px', padding: '3px 8px' }}
+                      className="list-chip"
                       title="Plugins referenced by projects that aren't installed on this Mac"
                     >
                       {unmatchedSplit.missing.length} not installed
                     </button>
                   )}
+                  <LibraryViewControls
+                    onCategorize={uncategorizedCount > 0 ? () => setCategorizeOpen(true) : null}
+                    uncategorizedCount={uncategorizedCount}
+                    groupFormats={groupFormats}
+                    onToggleGroupFormats={toggleGroupFormats}
+                    sortBy={sortBy}
+                    onSortChange={(v) => { applySortBy(v); applySortDir('asc'); }}
+                    view={view}
+                    onViewChange={applyView}
+                  />
                   </div>
-                </div>
-              )}
+              </div>
               {projectFilter && (projectFilter.kind === 'unmatched' || projectFilter.kind === 'older') ? (
                 <UnmatchedReferencesList
                   mode={projectFilter.kind === 'older' ? 'older' : 'missing'}
