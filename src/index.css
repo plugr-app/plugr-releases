@@ -13,12 +13,14 @@
  * which is solved with --strip-end (light or dark surface) below.
  */
 /*
- * Plugr's own look (Dark + Light) follows the brand kit v2 tokens
- * (plugr-tokens.css): bg/surface/surface-2 → --bg-0/1/2, border → --line,
- * text → --text, text-muted → --muted, accent → --accent. --bg-3, --line-2,
- * --muted-2 and --accent-2 are in-between steps picked from the same
- * family, and every text color here clears 4.5:1 on --bg-0..--bg-2.
- * The studio palettes below define their own values and are untouched.
+ * Plugr's own look (Dark + Light), brand kit v2. Surfaces are neutral
+ * graphite (dark) and cool gray (light) so the UI doesn't read as
+ * "everything purple"; the brand lavender is reserved for the accent:
+ * links, focus, selection, charts, small highlights. Category colors are
+ * one matched, slightly muted set used by the card headers, the detail
+ * tile and the category chart, the same in both themes, each carrying
+ * white text at 5:1 or better. Every text color clears 4.5:1 on
+ * --bg-0..--bg-2.
  *
  * Shared tokens (button, tints, text on the accent) are derived per theme
  * in the block below, so the studio palettes keep their own colors but
@@ -43,15 +45,15 @@
 :root,
 :root[data-theme="dark"],
 [data-theme="dark"] {
-  --bg-0: #100E1C;
-  --bg-1: #1A172B;
-  --bg-2: #252139;
-  --bg-3: #2E2946;
-  --line: #393455;
-  --line-2: #4A4469;
-  --text: #F4F2FC;
-  --muted: #B5B0D0;
-  --muted-2: #8F89B2;
+  --bg-0: #111116;
+  --bg-1: #19191F;
+  --bg-2: #222229;
+  --bg-3: #2B2B34;
+  --line: #31313A;
+  --line-2: #40404B;
+  --text: #F2F2F5;
+  --muted: #A8A8B4;
+  --muted-2: #8A8A97;
   --accent: #B9B3EC;
   --accent-2: #8F87D9;
   --good: #4ad29a;
@@ -62,7 +64,7 @@
   /* category gradient end-color (the "into-the-shadow" half) */
   --strip-end: rgba(0, 0, 0, .35);
   /* category strip secondary text color (right-hand side of strip) */
-  --strip-text-secondary: rgba(255, 255, 255, .75);
+  --strip-text-secondary: rgba(255, 255, 255, .9);
 
   /* category colors */
   --cat-instrument: #b06bff;
@@ -72,11 +74,11 @@
   --cat-other: #8a90a3;
 
   /* category gradient START colors (theme-tunable) */
-  --cat-instrument-grad: #6b3fb1;
-  --cat-effect-grad: #1f5f99;
-  --cat-midi-grad: #a0612b;
-  --cat-application-grad: #2c8769;
-  --cat-other-grad: #4a4f60;
+  --cat-instrument-grad: #6A4FB0;
+  --cat-effect-grad: #2E6299;
+  --cat-midi-grad: #A1592A;
+  --cat-application-grad: #2D7A5D;
+  --cat-other-grad: #50535F;
 
   /* format pills */
   --fmt-vst3: #2eb6ff;
@@ -96,47 +98,47 @@
   --accent-soft: rgba(185, 179, 236, .18);
   --accent-bg: rgba(185, 179, 236, .18);
   --on-accent: #14112A;                 /* button-text: ink on lavender */
-  --btn-primary-bg: #E9E6FA;            /* button: silver */
+  --btn-primary-bg: #ECEBF2;            /* button: silver */
   --btn-primary-bg-hover: #FFFFFF;      /* button-hover */
-  --btn-primary-fg: #14112A;            /* button-text */
+  --btn-primary-fg: #16161B;            /* button-text */
 }
 
 :root[data-theme="light"],
 [data-theme="light"] {
-  --bg-0: #F7F6FC;
+  --bg-0: #F5F5F7;
   --bg-1: #FFFFFF;
-  --bg-2: #ECE9F7;
-  --bg-3: #E2DEF1;
-  --line: #DAD6EC;
-  --line-2: #C6C0DE;
-  --text: #1A1730;
-  --muted: #5C5680;
-  --muted-2: #67618C;
+  --bg-2: #EEEEF2;
+  --bg-3: #E5E5EA;
+  --line: #E1E1E6;
+  --line-2: #CDCDD4;
+  --text: #16161B;
+  --muted: #5B5B66;
+  --muted-2: #696975;
   --accent: #5B53A0;
   --accent-2: #4A4388;
   --good: #1A6F4A;
   --warn: #94590A;
   --bad: #B3302F;
-  --shadow: 0 4px 18px rgba(26, 23, 48, .08);
+  --shadow: 0 4px 18px rgba(20, 20, 30, .08);
 
   /* In light mode, gradients fade to a near-white surface, not dark. */
   --strip-end: rgba(255, 255, 255, .55);
   /* On a near-white strip-end, secondary text needs to be dark. */
-  --strip-text-secondary: rgba(15, 22, 40, .75);
+  --strip-text-secondary: rgba(255, 255, 255, .9);
 
   /* The vibrant category colors look better slightly toned down on white. */
-  --cat-instrument-grad: #8a51d4;
-  --cat-effect-grad: #2d7eba;
-  --cat-midi-grad: #c47a32;
-  --cat-application-grad: #389878;
-  --cat-other-grad: #6e7484;
+  --cat-instrument-grad: #6A4FB0;
+  --cat-effect-grad: #2E6299;
+  --cat-midi-grad: #A1592A;
+  --cat-application-grad: #2D7A5D;
+  --cat-other-grad: #50535F;
 
   /* Brand-only values (studio palettes keep the old ones). */
   --accent-soft: rgba(91, 83, 160, .14);
   --accent-bg: rgba(91, 83, 160, .14);
   --on-accent: #FFFFFF;                 /* button-text on ink */
-  --btn-primary-bg: #2A2549;            /* button: ink */
-  --btn-primary-bg-hover: #3F3968;      /* button-hover */
+  --btn-primary-bg: #1F1E27;            /* button: ink (graphite) */
+  --btn-primary-bg-hover: #34333F;      /* button-hover */
   --btn-primary-fg: #FFFFFF;            /* button-text */
 }
 
@@ -793,11 +795,6 @@ code {
  * "Web 2.0"). Same category color, just a clean fill with a hairline
  * bottom border to delineate from the card body. Height trimmed a hair
  * so the card feels lighter overall. */
-/* Card header (brand kit v2, "quiet" style): a neutral strip on the
- * theme's raised surface. Category is a small colored dot beside the
- * subcategory label instead of a full-color bar, so silver/ink carry the
- * card and color is kept for meaning. Every theme, palettes included,
- * uses its own --bg-2 / --line / --cat-* values here. */
 .card-strip {
   height: 30px;
   display: flex;
@@ -805,43 +802,32 @@ code {
   justify-content: space-between;
   padding: 0 10px;
   position: relative;
-  color: var(--muted);
-  background: var(--bg-2);
-  border-bottom: 1px solid var(--line);
-  --cat-dot: var(--cat-other);
+  color: #fff;
+  background: var(--cat-other-grad);
+  border-bottom: 1px solid rgba(0, 0, 0, 0.18);
 }
-.card-strip.cat-instrument,  .detail-art.cat-instrument,  .tut-strip.cat-instrument  { --cat-dot: var(--cat-instrument); }
-.card-strip.cat-effect,      .detail-art.cat-effect,      .tut-strip.cat-effect      { --cat-dot: var(--cat-effect); }
-.card-strip.cat-midi,        .detail-art.cat-midi,        .tut-strip.cat-midi        { --cat-dot: var(--cat-midi); }
-.card-strip.cat-application, .detail-art.cat-application, .tut-strip.cat-application { --cat-dot: var(--cat-application); }
-.card-strip.cat-other,       .detail-art.cat-other,       .tut-strip.cat-other       { --cat-dot: var(--cat-other); }
+.card-strip.cat-instrument  { background: var(--cat-instrument-grad); }
+.card-strip.cat-effect      { background: var(--cat-effect-grad); }
+.card-strip.cat-midi        { background: var(--cat-midi-grad); }
+.card-strip.cat-application { background: var(--cat-application-grad); }
+.card-strip.cat-other       { background: var(--cat-other-grad); }
 
 .fmt-text {
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: .08em;
-  color: var(--text);
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: .12em;
+  color: #fff;
 }
 .card-strip-cat {
   font-size: 11px;
-  color: var(--muted);
+  color: var(--strip-text-secondary);
   font-weight: 600;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
   margin-left: 8px;
   flex: 1;
-  display: flex;
-  justify-content: flex-end;
-  align-items: center;
-  gap: 6px;
-}
-.card-strip-cat::before {
-  content: '';
-  width: 7px; height: 7px;
-  border-radius: 50%;
-  background: var(--cat-dot);
-  flex: 0 0 auto;
+  text-align: right;
 }
 .strip-fav { color: #ffd86b; font-size: 14px; margin-left: 6px; }
 
@@ -1245,14 +1231,20 @@ body.is-col-resizing * { cursor: col-resize !important; }
   display: flex; align-items: center; justify-content: center;
   font-weight: 700;
   font-size: 11px;
-  letter-spacing: .08em;
-  background: var(--bg-2);
-  border: 1px solid var(--line);
-  box-shadow: inset 0 -3px 0 var(--cat-dot, var(--cat-other));
-  color: var(--text);
+  letter-spacing: .12em;
+  /* Flat category color to match the redesigned cards — the old
+   * 135° gradient was the only spot in the UI still doing the
+   * dated diagonal-fade thing. */
+  background: var(--cat-other-grad);
+  color: #fff;
   flex-shrink: 0;
 }
 .detail-art .fmt-text { font-size: 12px; }
+.detail-art.cat-instrument  { background: var(--cat-instrument-grad); }
+.detail-art.cat-effect      { background: var(--cat-effect-grad); }
+.detail-art.cat-midi        { background: var(--cat-midi-grad); }
+.detail-art.cat-application { background: var(--cat-application-grad); }
+.detail-art.cat-other       { background: var(--cat-other-grad); }
 .detail-title h2 { font-size: 16px; margin: 0 0 4px; }
 .detail-sub {
   font-size: 11.5px; color: var(--muted);
@@ -1879,21 +1871,18 @@ body.is-col-resizing * { cursor: col-resize !important; }
 .tut-card { background: var(--bg-1); border-radius: 6px; overflow: hidden; border: 1px solid var(--line); }
 .tut-strip {
   height: 18px;
-  display: flex; align-items: center; justify-content: space-between; padding: 0 6px;
-  color: var(--text);
+  display: flex; align-items: center; padding: 0 6px;
+  color: #fff;
   font-size: 9px;
   font-weight: 700;
   letter-spacing: .08em;
-  background: var(--bg-2);
-  border-bottom: 1px solid var(--line);
-  --cat-dot: var(--cat-other);
+  background: var(--cat-other-grad);
 }
-.tut-strip::after {
-  content: '';
-  width: 5px; height: 5px; border-radius: 50%;
-  background: var(--cat-dot);
-}
-.tut-strip-fmt { color: var(--text); }
+.tut-strip.cat-effect { background: var(--cat-effect-grad); }
+.tut-strip.cat-instrument { background: var(--cat-instrument-grad); }
+.tut-strip.cat-application { background: var(--cat-application-grad); }
+.tut-strip.cat-midi { background: var(--cat-midi-grad); }
+.tut-strip-fmt { color: #fff; }
 .tut-card-body { padding: 6px 8px 8px; }
 .tut-card-title { font-size: 11px; font-weight: 600; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .tut-card-meta { font-size: 9.5px; color: var(--muted); margin-top: 2px; }
