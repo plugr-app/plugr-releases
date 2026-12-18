@@ -1,231 +1,172 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import Icon from './Icon.jsx';
 
-// Tools tab — a collection of small producer utilities. Each tool is
-// a self-contained sub-component with its own state; no IPC, no
-// persistence (the tools are stateless lookups / calculators).
+// Tools tab — small producer utilities, no IPC, no persistence.
 //
-// Tools included:
-//   • Tap Tempo            — tap a button or Space to derive BPM
-//   • BPM ↔ Delay Time     — ms values for 1/4, 1/8, dotted, triplet
-//   • Note ↔ Frequency     — bidirectional lookup, equal temperament
-//   • dB ↔ Linear Gain     — voltage-domain conversion
-//   • Pitch Shift Tempo    — how much tempo changes when pitched N semitones
-//   • Camelot Wheel        — DJ harmonic-mixing reference
-//
-// Rendered as a full top-level tab (was previously a modal — modal had
-// content-overflow issues on long screens, and a tab is more
-// discoverable than an icon).
+// Redesigned 2026-12-18: no page title or "— SECTION —" dividers, one card
+// style, and the tempo tools share ONE tempo — tap a tempo and "Use" sends
+// it to the delay and pitch calculators; change it in either and both
+// follow. Delay values copy on click. The Camelot reference is a real
+// wheel instead of a 24-row table.
 
 export default function ToolsView() {
+  const [bpm, setBpm] = useState(120);
   return (
-    <div style={pageStyle}>
-      <div style={containerStyle}>
-        <div style={headerStyle}>
-          <div style={eyebrowStyle}>PRODUCER TOOLS</div>
-          <h1 style={titleStyle}>Studio Toolkit</h1>
-          <p style={subtleText}>Quick utilities for everyday production math — tempo, tuning, gain, and harmonic mixing.</p>
-        </div>
-
-        <SectionHeader label="Tempo & Timing" />
-        <div style={gridStyle}>
-          <TapTempo />
-          <BpmToDelay />
-          <PitchShiftTempo />
-        </div>
-
-        <SectionHeader label="Pitch & Tuning" />
-        <div style={gridStyle}>
-          <NoteFrequency />
-          <DbGain />
-        </div>
-
-        <SectionHeader label="Harmonic Mixing" />
+    <div className="tools-page">
+      <div className="tools-grid">
+        <TapTempo bpm={bpm} onUse={setBpm} />
+        <DelayTimes bpm={bpm} setBpm={setBpm} />
+        <PitchTempo bpm={bpm} setBpm={setBpm} />
         <CamelotWheel />
+        <NoteFrequency />
+        <DbGain />
       </div>
     </div>
   );
 }
 
-function SectionHeader({ label }) {
+function ToolCard({ area, icon, title, desc, aside, children }) {
   return (
-    <div style={sectionHeaderStyle}>
-      <span style={sectionHeaderLine} />
-      <span style={sectionHeaderText}>{label}</span>
-      <span style={sectionHeaderLine} />
-    </div>
+    <section className="tool-card" style={{ gridArea: area }}>
+      <header className="tool-head">
+        <span className="tool-icon" aria-hidden="true"><Icon name={icon} size={15} /></span>
+        <div className="tool-head-text">
+          <h3>{title}</h3>
+          {desc && <p>{desc}</p>}
+        </div>
+        {aside && <div className="tool-head-aside">{aside}</div>}
+      </header>
+      {children}
+    </section>
   );
 }
 
-// ───────────────────────────────────────────────────────────────
-// Tap Tempo
-// ───────────────────────────────────────────────────────────────
+// A number field with a unit inside it ("120 BPM").
+function NumField({ value, onChange, unit, min, max, step = 1, width = 112, label }) {
+  return (
+    <label className="tool-num" style={{ width }} title={label}>
+      <input
+        type="number" value={value} min={min} max={max} step={step}
+        aria-label={label}
+        onChange={(e) => onChange(e.target.value === '' ? '' : Number(e.target.value))}
+      />
+      {unit && <span>{unit}</span>}
+    </label>
+  );
+}
 
-function TapTempo() {
+const fmtBpm = (v) => (Number.isFinite(v) && v > 0 ? (Math.round(v * 100) / 100).toString() : '—');
+
+// ───────────────────────────────────────────────────────────────
+// Tap tempo
+// ───────────────────────────────────────────────────────────────
+function TapTempo({ bpm: sharedBpm, onUse }) {
   const [taps, setTaps] = useState([]);
-  const [armed, setArmed] = useState(false); // when true, Space triggers a tap
+  const [armed, setArmed] = useState(false);
+  const [pulse, setPulse] = useState(false);
 
-  // Compute BPM from recorded tap intervals. We use the last 8 taps to
-  // smooth out jitter, and reset the window if there's been a >2s gap
-  // (user started over).
+  // Last 8 taps smooth the jitter; a gap over 2 s starts a new count.
   const bpm = useMemo(() => {
     if (taps.length < 2) return null;
-    const intervals = [];
-    for (let i = 1; i < taps.length; i++) intervals.push(taps[i] - taps[i - 1]);
-    const avg = intervals.reduce((a, b) => a + b, 0) / intervals.length;
-    if (!Number.isFinite(avg) || avg <= 0) return null;
-    return Math.round((60000 / avg) * 10) / 10;
+    const iv = [];
+    for (let i = 1; i < taps.length; i++) iv.push(taps[i] - taps[i - 1]);
+    const avg = iv.reduce((s, x) => s + x, 0) / iv.length;
+    return Number.isFinite(avg) && avg > 0 ? Math.round((60000 / avg) * 10) / 10 : null;
   }, [taps]);
 
   const tap = useCallback(() => {
     const now = Date.now();
-    setTaps((prev) => {
-      // Reset window if the last tap was more than 2 seconds ago.
-      const filtered = prev.length > 0 && now - prev[prev.length - 1] > 2000 ? [] : prev;
-      return [...filtered, now].slice(-8);
-    });
+    setTaps((prev) => [...(prev.length && now - prev[prev.length - 1] > 2000 ? [] : prev), now].slice(-8));
+    setPulse(true);
+    setTimeout(() => setPulse(false), 90);
   }, []);
 
-  const reset = useCallback(() => setTaps([]), []);
-
-  // Spacebar shortcut when the user has clicked "Use Space key".
   useEffect(() => {
     if (!armed) return undefined;
     const handler = (e) => {
-      if (e.code === 'Space' || e.key === ' ') {
-        // Don't fire when typing in an input.
-        const ae = document.activeElement;
-        const tag = (ae && ae.tagName) || '';
-        if (tag === 'INPUT' && ae.type !== 'checkbox') return;
-        if (tag === 'TEXTAREA' || tag === 'SELECT') return;
-        e.preventDefault();
-        // Stop the default Space-activates-focused-control behavior so a
-        // checkbox or button that happens to hold focus doesn't toggle.
-        if (ae && typeof ae.blur === 'function') ae.blur();
-        tap();
-      }
+      if (e.code !== 'Space' && e.key !== ' ') return;
+      const ae = document.activeElement;
+      const tag = (ae && ae.tagName) || '';
+      if ((tag === 'INPUT' && ae.type !== 'checkbox') || tag === 'TEXTAREA' || tag === 'SELECT') return;
+      e.preventDefault();
+      if (ae && typeof ae.blur === 'function') ae.blur();
+      tap();
     };
     window.addEventListener('keydown', handler);
     return () => window.removeEventListener('keydown', handler);
   }, [armed, tap]);
 
-  // BPM readout is the hero — once you've tapped, that's the thing you
-  // came here for. Make it visually dominant: large display first, TAP
-  // button as a secondary action, helper controls below.
+  const sent = bpm != null && Math.abs(bpm - sharedBpm) < 0.05;
   return (
-    <ToolCard title="Tap Tempo" icon={<Icon name="target" size={16} />}>
-      <div style={{ textAlign: 'center', padding: '4px 0' }}>
-        <div
-          style={{
-            fontSize: 56,
-            fontWeight: 800,
-            lineHeight: 1,
-            letterSpacing: '-1px',
-            fontVariantNumeric: 'tabular-nums',
-            color: bpm != null ? 'var(--accent)' : 'var(--text-muted)',
-            transition: 'color 120ms',
-          }}
-        >
-          {bpm != null ? bpm.toFixed(1) : '—'}
-        </div>
-        <div style={{ ...subtleText, marginTop: 2, letterSpacing: '1.5px', textTransform: 'uppercase', fontSize: 11 }}>
-          {bpm != null ? 'BPM' : 'Tap to start'}
-        </div>
-
-        <button onClick={tap} style={tapButtonStyle}>TAP</button>
-
-        <div style={{ ...subtleText, marginTop: 8 }}>
-          {taps.length === 0 ? 'Press the button or hit Space' : `${taps.length} tap${taps.length === 1 ? '' : 's'}`}
-        </div>
-
-        <div style={{ display: 'flex', justifyContent: 'center', gap: 12, marginTop: 16, alignItems: 'center' }}>
-          <button className="btn" onClick={reset}>Reset</button>
-          {/* Real toggle with a checkbox affordance — click anywhere on
-           *  the row to flip. Previous "Use Space key" / "Space ON"
-           *  button was ambiguous about its current state. */}
-          <label
-            style={{
-              display: 'inline-flex', alignItems: 'center', gap: 6,
-              fontSize: 12, cursor: 'pointer', userSelect: 'none',
-              padding: '4px 10px', borderRadius: 6,
-              background: armed ? 'var(--accent-bg)' : 'transparent',
-              border: '1px solid var(--border-color, rgba(255,255,255,0.12))',
-              transition: 'background 120ms',
-            }}
+    <ToolCard area="tap" icon="target" title="Tap tempo" desc="Tap along to find a song's BPM.">
+      <div className="tap-readout">
+        <span className={`tap-bpm ${bpm != null ? 'on' : ''}`}>{bpm != null ? bpm.toFixed(1) : '—'}</span>
+        <span className="tap-unit">BPM</span>
+      </div>
+      <button type="button" className={`tap-pad ${pulse ? 'hit' : ''}`} onClick={(e) => { tap(); e.currentTarget.blur(); }}>
+        {taps.length === 0 ? 'Tap' : `${taps.length} tap${taps.length === 1 ? '' : 's'}`}
+      </button>
+      <div className="tool-row">
+        <label className="tool-check">
+          <input type="checkbox" checked={armed} onChange={(e) => { setArmed(e.target.checked); e.target.blur(); }} />
+          Tap with the Space bar
+        </label>
+        <span className="tool-spacer" />
+        {taps.length > 0 && <button type="button" className="btn ghost tool-small" onClick={() => setTaps([])}>Reset</button>}
+        {bpm != null && (
+          <button
+            type="button"
+            className={`btn tool-small ${sent ? '' : 'primary'}`}
+            onClick={() => onUse(Math.round(bpm * 10) / 10)}
+            title="Use this tempo in the delay and pitch calculators"
+            disabled={sent}
           >
-            <input
-              type="checkbox" checked={armed}
-              onChange={(e) => {
-                setArmed(e.target.checked);
-                // Hand focus back to <body> so subsequent Space presses
-                // go to our keydown listener instead of re-toggling the
-                // checkbox. Same fix needed on the TAP button below.
-                e.target.blur();
-              }}
-              style={{ margin: 0 }}
-            />
-            <span>Tap with Space</span>
-          </label>
-        </div>
+            {sent ? 'In use' : 'Use this BPM'}
+          </button>
+        )}
       </div>
     </ToolCard>
   );
 }
 
 // ───────────────────────────────────────────────────────────────
-// BPM ↔ Delay Time
+// Delay times (shared tempo)
 // ───────────────────────────────────────────────────────────────
-
-function BpmToDelay() {
-  const [bpm, setBpm] = useState(120);
-  const beatMs = bpm > 0 ? 60000 / bpm : 0; // ms per quarter note
-
-  // Note values relative to a quarter note. mul=1 means a quarter note.
-  const NOTE_VALUES = [
-    { name: '1/1', mul: 4 },
-    { name: '1/2', mul: 2 },
-    { name: '1/4', mul: 1 },
-    { name: '1/8', mul: 0.5 },
-    { name: '1/16', mul: 0.25 },
-    { name: '1/32', mul: 0.125 },
-  ];
-
-  const fmt = (ms) => {
-    if (!Number.isFinite(ms) || ms <= 0) return '—';
-    if (ms >= 1000) return `${(ms / 1000).toFixed(2)} s`;
-    return `${ms.toFixed(1)} ms`;
+const NOTE_VALUES = [
+  { name: '1/1', mul: 4 }, { name: '1/2', mul: 2 }, { name: '1/4', mul: 1 },
+  { name: '1/8', mul: 0.5 }, { name: '1/16', mul: 0.25 }, { name: '1/32', mul: 0.125 },
+];
+function DelayTimes({ bpm, setBpm }) {
+  const [copied, setCopied] = useState(null);
+  const beatMs = bpm > 0 ? 60000 / bpm : 0;
+  const ms = (v) => (Number.isFinite(v) && v > 0 ? v : null);
+  const show = (v) => (v == null ? '—' : v >= 1000 ? `${(v / 1000).toFixed(2)} s` : `${v.toFixed(1)} ms`);
+  const copy = async (key, v) => {
+    if (v == null) return;
+    try { await navigator.clipboard.writeText(v.toFixed(1)); setCopied(key); setTimeout(() => setCopied((c) => (c === key ? null : c)), 1200); } catch { /* ignore */ }
   };
-
   return (
-    <ToolCard title="BPM ↔ Delay Time" icon={<Icon name="timer" size={16} />}>
-      <div style={{ marginBottom: 12 }}>
-        <label style={{ fontSize: 12, fontWeight: 600 }}>BPM</label>
-        <input
-          type="number"
-          value={bpm}
-          min={1}
-          max={999}
-          step={0.1}
-          onChange={(e) => setBpm(Number(e.target.value) || 0)}
-          style={{ ...inputStyle, marginTop: 4 }}
-        />
-      </div>
-      <table style={tableStyle}>
-        <thead>
-          <tr>
-            <th style={tableHeadStyle}>Note</th>
-            <th style={tableHeadStyle}>Straight</th>
-            <th style={tableHeadStyle}>Dotted</th>
-            <th style={tableHeadStyle}>Triplet</th>
-          </tr>
-        </thead>
+    <ToolCard
+      area="delay" icon="timer" title="Delay times" desc="Click a value to copy it in milliseconds."
+      aside={<NumField value={bpm} onChange={setBpm} unit="BPM" min={1} max={999} step={0.1} label="Tempo" />}
+    >
+      <table className="tool-table">
+        <thead><tr><th>Note</th><th>Straight</th><th>Dotted</th><th>Triplet</th></tr></thead>
         <tbody>
           {NOTE_VALUES.map((nv) => (
-            <tr key={nv.name}>
-              <td style={tableCellStyle}>{nv.name}</td>
-              <td style={tableNumStyle}>{fmt(beatMs * nv.mul)}</td>
-              <td style={tableNumStyle}>{fmt(beatMs * nv.mul * 1.5)}</td>
-              <td style={tableNumStyle}>{fmt(beatMs * nv.mul * (2 / 3))}</td>
+            <tr key={nv.name} className={nv.name === '1/4' ? 'beat' : ''}>
+              <td>{nv.name}</td>
+              {[['s', 1], ['d', 1.5], ['t', 2 / 3]].map(([k, f]) => {
+                const v = ms(beatMs * nv.mul * f);
+                const key = nv.name + k;
+                return (
+                  <td key={k}>
+                    <button type="button" className="tool-copy" onClick={() => copy(key, v)} title={v == null ? undefined : `Copy ${v.toFixed(1)}`}>
+                      {copied === key ? 'Copied' : show(v)}
+                    </button>
+                  </td>
+                );
+              })}
             </tr>
           ))}
         </tbody>
@@ -235,14 +176,49 @@ function BpmToDelay() {
 }
 
 // ───────────────────────────────────────────────────────────────
-// Note ↔ Frequency
-//
-// Equal temperament. MIDI 69 = A4 = 440 Hz.
-//   freq = 440 * 2^((midi - 69) / 12)
-//   midi = 69 + 12 * log2(freq / 440)
-// Note names use sharps in display; flat input ('Bb') is accepted.
+// Pitch shift → tempo (shared tempo)
 // ───────────────────────────────────────────────────────────────
+function PitchTempo({ bpm, setBpm }) {
+  const [semi, setSemi] = useState(0);
+  const s = Number(semi) || 0;
+  const ratio = Math.pow(2, s / 12);
+  const out = bpm * ratio;
+  const step = (d) => setSemi((v) => Math.max(-24, Math.min(24, (Number(v) || 0) + d)));
+  return (
+    <ToolCard area="pitch" icon="arrows-v" title="Pitch shift → tempo" desc="Repitching without time-stretch changes the tempo too.">
+      <div className="tool-row">
+        <NumField value={bpm} onChange={setBpm} unit="BPM" min={1} step={0.1} label="Original tempo" />
+        <div className="tool-stepper" role="group" aria-label="Semitones">
+          <button type="button" onClick={() => step(-1)} aria-label="Down a semitone">−</button>
+          <input type="number" value={semi} min={-24} max={24} onChange={(e) => setSemi(e.target.value === '' ? '' : Number(e.target.value))} aria-label="Semitones" />
+          <button type="button" onClick={() => step(1)} aria-label="Up a semitone">+</button>
+          <span>st</span>
+        </div>
+      </div>
+      <div className="tool-result">
+        <span className="tool-result-num">{fmtBpm(out)}</span>
+        <span className="tool-result-unit">BPM</span>
+      </div>
+      <div className="tool-foot">
+        {s === 0 ? 'Same tempo' : `${s > 0 ? '+' : ''}${s} semitone${Math.abs(s) === 1 ? '' : 's'} plays ${ratio > 1 ? 'faster' : 'slower'} by ×${ratio.toFixed(4)}`}
+      </div>
+      <div className="tool-nearby">
+        <div className="cw-list-title">Nearby</div>
+        <div className="tool-chips">
+          {[-12, -2, -1, 1, 2, 12].map((d) => (
+            <button key={d} type="button" className={`tool-chip ${s === d ? 'on' : ''}`} onClick={() => setSemi(d)} title={`${d > 0 ? '+' : ''}${d} semitones`}>
+              {d > 0 ? '+' : '−'}{Math.abs(d)} st · {fmtBpm(bpm * Math.pow(2, d / 12))}
+            </button>
+          ))}
+        </div>
+      </div>
+    </ToolCard>
+  );
+}
 
+// ───────────────────────────────────────────────────────────────
+// Note ↔ frequency (equal temperament, A4 = 440 Hz, C-1 = MIDI 0)
+// ───────────────────────────────────────────────────────────────
 const NOTE_NAMES_SHARP = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
 const NOTE_LETTER_TO_SEMITONE = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 };
 
@@ -273,196 +249,78 @@ function freqToMidi(freq) {
   return 69 + 12 * Math.log2(freq / 440);
 }
 
+
 function NoteFrequency() {
-  // Source of truth = the last field the user edited. We keep both
-  // inputs as strings so partial typing doesn't recompute on every
-  // keystroke.
   const [noteInput, setNoteInput] = useState('A4');
   const [freqInput, setFreqInput] = useState('440');
-  const [centsDetuned, setCentsDetuned] = useState(0);
-
-  const onNoteChange = (val) => {
+  const [cents, setCents] = useState(0);
+  const [midi, setMidi] = useState(69);
+  const onNote = (val) => {
     setNoteInput(val);
-    const midi = noteToMidi(val);
-    if (midi != null) {
-      const freq = midiToFreq(midi);
-      setFreqInput(freq.toFixed(2));
-      setCentsDetuned(0);
-    }
+    const m = noteToMidi(val);
+    if (m != null) { setFreqInput(midiToFreq(m).toFixed(2)); setCents(0); setMidi(m); }
   };
-  const onFreqChange = (val) => {
+  const onFreq = (val) => {
     setFreqInput(val);
-    const num = parseFloat(val);
-    if (Number.isFinite(num) && num > 0) {
-      const midi = freqToMidi(num);
-      const rounded = Math.round(midi);
-      setNoteInput(midiToNote(rounded));
-      // How many cents off from the nearest note? 100 cents = 1 semitone.
-      setCentsDetuned(Math.round((midi - rounded) * 100));
+    const f = parseFloat(val);
+    if (Number.isFinite(f) && f > 0) {
+      const m = freqToMidi(f);
+      const r = Math.round(m);
+      setNoteInput(midiToNote(r)); setCents(Math.round((m - r) * 100)); setMidi(r);
     }
   };
-
   return (
-    <ToolCard title="Note ↔ Frequency" icon={<Icon name="music" size={16} />}>
-      <div style={{ display: 'flex', gap: 8 }}>
-        <div style={{ flex: 1 }}>
-          <label style={{ fontSize: 12, fontWeight: 600 }}>Note</label>
-          <input
-            type="text"
-            value={noteInput}
-            onChange={(e) => onNoteChange(e.target.value)}
-            placeholder="A4, Bb3, F#5..."
-            style={{ ...inputStyle, marginTop: 4 }}
-          />
-        </div>
-        <div style={{ flex: 1 }}>
-          <label style={{ fontSize: 12, fontWeight: 600 }}>Frequency (Hz)</label>
-          <input
-            type="number"
-            value={freqInput}
-            min={1}
-            step={0.01}
-            onChange={(e) => onFreqChange(e.target.value)}
-            style={{ ...inputStyle, marginTop: 4 }}
-          />
-        </div>
+    <ToolCard area="note" icon="music" title="Note ↔ frequency" desc="Type either side.">
+      <div className="tool-pair">
+        <label className="tool-field"><span>Note</span><input type="text" value={noteInput} onChange={(e) => onNote(e.target.value)} placeholder="A4, Bb3, F#5" /></label>
+        <span className="tool-pair-arrow" aria-hidden="true">⇄</span>
+        <label className="tool-field"><span>Hz</span><input type="number" value={freqInput} min={1} step={0.01} onChange={(e) => onFreq(e.target.value)} /></label>
       </div>
-      {centsDetuned !== 0 && (
-        <div style={{ ...subtleText, marginTop: 8 }}>
-          {centsDetuned > 0 ? '+' : ''}{centsDetuned}¢ from {noteInput}
-        </div>
-      )}
-      <div style={{ ...subtleText, marginTop: 12, fontSize: 11 }}>
-        Equal temperament · A4 = 440 Hz · C-1 = MIDI 0
+      <div className="tool-foot">
+        MIDI {midi}{cents !== 0 && <> · {cents > 0 ? '+' : ''}{cents}¢ from {noteInput}</>} · A4 = 440 Hz
       </div>
     </ToolCard>
   );
 }
 
 // ───────────────────────────────────────────────────────────────
-// dB ↔ Linear Gain
-// dB = 20 * log10(linear); linear = 10^(dB / 20). Voltage/amplitude
-// (not power) — what we want when reading mixer faders, compressor
-// thresholds, etc.
+// dB ↔ linear gain (amplitude: dB = 20·log10(x))
 // ───────────────────────────────────────────────────────────────
-
 function DbGain() {
   const [dbInput, setDbInput] = useState('0');
   const [linInput, setLinInput] = useState('1');
-
-  const onDbChange = (val) => {
+  const onDb = (val) => {
     setDbInput(val);
     const db = parseFloat(val);
-    if (Number.isFinite(db)) {
-      const lin = Math.pow(10, db / 20);
-      setLinInput(lin >= 100 ? lin.toFixed(2) : lin.toFixed(4));
-    }
+    if (Number.isFinite(db)) { const lin = Math.pow(10, db / 20); setLinInput(lin >= 100 ? lin.toFixed(2) : lin.toFixed(4)); }
   };
-  const onLinChange = (val) => {
+  const onLin = (val) => {
     setLinInput(val);
     const lin = parseFloat(val);
-    if (Number.isFinite(lin) && lin > 0) {
-      const db = 20 * Math.log10(lin);
-      setDbInput(db.toFixed(2));
-    } else if (lin === 0) {
-      setDbInput('-∞');
-    }
+    if (Number.isFinite(lin) && lin > 0) setDbInput((20 * Math.log10(lin)).toFixed(2));
+    else if (lin === 0) setDbInput('-∞');
   };
-
   return (
-    <ToolCard title="dB ↔ Linear Gain" icon={<Icon name="activity" size={16} />}>
-      <div style={{ display: 'flex', gap: 8 }}>
-        <div style={{ flex: 1 }}>
-          <label style={{ fontSize: 12, fontWeight: 600 }}>Decibels (dB)</label>
-          <input
-            type="text"
-            value={dbInput}
-            onChange={(e) => onDbChange(e.target.value)}
-            style={{ ...inputStyle, marginTop: 4 }}
-          />
-        </div>
-        <div style={{ flex: 1 }}>
-          <label style={{ fontSize: 12, fontWeight: 600 }}>Linear</label>
-          <input
-            type="text"
-            value={linInput}
-            onChange={(e) => onLinChange(e.target.value)}
-            style={{ ...inputStyle, marginTop: 4 }}
-          />
-        </div>
+    <ToolCard area="db" icon="activity" title="dB ↔ gain" desc="Amplitude, the way faders and plugin gain work.">
+      <div className="tool-pair">
+        <label className="tool-field"><span>dB</span><input type="text" value={dbInput} onChange={(e) => onDb(e.target.value)} /></label>
+        <span className="tool-pair-arrow" aria-hidden="true">⇄</span>
+        <label className="tool-field"><span>×</span><input type="text" value={linInput} onChange={(e) => onLin(e.target.value)} /></label>
       </div>
-      <div style={{ ...subtleText, marginTop: 12, fontSize: 11 }}>
-        Voltage-domain · 0 dB = 1.0 · -6 dB ≈ 0.5 · +6 dB ≈ 2.0
+      <div className="tool-chips">
+        {['-12', '-6', '-3', '0', '+3', '+6'].map((d) => (
+          <button key={d} type="button" className={`tool-chip ${parseFloat(dbInput) === parseFloat(d) ? 'on' : ''}`} onClick={() => onDb(String(parseFloat(d)))}>{d} dB</button>
+        ))}
       </div>
     </ToolCard>
   );
 }
 
 // ───────────────────────────────────────────────────────────────
-// Pitch Shift → Tempo Coupling
-// When a sample is pitched N semitones without time-correction, the
-// playback rate (and therefore tempo) scales by 2^(N/12). Useful for
-// figuring out target sample pitch when chopping at a different BPM.
+// Camelot wheel
+// Compatible partners of {N}{L}: {N}{other L} (relative major/minor),
+// {N+1}{L} (a fifth up, energy up) and {N−1}{L} (a fifth down).
 // ───────────────────────────────────────────────────────────────
-
-function PitchShiftTempo() {
-  const [bpm, setBpm] = useState(120);
-  const [semitones, setSemitones] = useState(0);
-
-  const newBpm = bpm * Math.pow(2, semitones / 12);
-
-  return (
-    <ToolCard title="Pitch shift → Tempo" icon={<Icon name="arrows-v" size={16} />}>
-      <div style={{ display: 'flex', gap: 8 }}>
-        <div style={{ flex: 1 }}>
-          <label style={{ fontSize: 12, fontWeight: 600 }}>Original BPM</label>
-          <input
-            type="number"
-            value={bpm}
-            min={1}
-            step={0.1}
-            onChange={(e) => setBpm(Number(e.target.value) || 0)}
-            style={{ ...inputStyle, marginTop: 4 }}
-          />
-        </div>
-        <div style={{ flex: 1 }}>
-          <label style={{ fontSize: 12, fontWeight: 600 }}>Semitones</label>
-          <input
-            type="number"
-            value={semitones}
-            min={-24}
-            max={24}
-            step={1}
-            onChange={(e) => setSemitones(Number(e.target.value) || 0)}
-            style={{ ...inputStyle, marginTop: 4 }}
-          />
-        </div>
-      </div>
-      <div style={{ marginTop: 14, fontSize: 18, fontWeight: 700, fontVariantNumeric: 'tabular-nums' }}>
-        New BPM: {Number.isFinite(newBpm) ? newBpm.toFixed(2) : '—'}
-      </div>
-      <div style={{ ...subtleText, marginTop: 4, fontSize: 11 }}>
-        Without time-correction · same formula as varispeed
-      </div>
-    </ToolCard>
-  );
-}
-
-// ───────────────────────────────────────────────────────────────
-// Camelot Wheel
-//
-// DJ-style harmonic-mixing reference. The wheel maps musical keys to a
-// number (1-12) and a letter (A = minor, B = major). Compatible keys
-// for mixing/layering from any position {N}{L}:
-//   • {N}{!L}        — relative minor/major switch (energy boost)
-//   • {N+1}{L}       — perfect 5th up (energy raise)
-//   • {N-1}{L}       — perfect 4th up (energy drop)
-//
-// We render the 12×2 grid (numbers down, A/B across) and let the user
-// click any cell to highlight that key and its three compatible
-// neighbors. No state persists — purely a visual reference.
-// ───────────────────────────────────────────────────────────────
-
 const CAMELOT_MAP = {
   '1A':  'A♭ minor',  '1B':  'B major',
   '2A':  'E♭ minor',  '2B':  'F♯ major',
@@ -488,267 +346,86 @@ function compatibleKeys(code) {
   return new Set([`${num}${otherLetter}`, `${next}${letter}`, `${prev}${letter}`]);
 }
 
+
+function shortKey(name) {
+  // "A♭ minor" → "A♭m", "B major" → "B"
+  return name.replace(' minor', 'm').replace(' major', '');
+}
+function matchesFor(code) {
+  if (!code) return [];
+  const n = parseInt(code, 10);
+  const l = code.slice(-1);
+  const other = l === 'A' ? 'B' : 'A';
+  const up = n === 12 ? 1 : n + 1;
+  const down = n === 1 ? 12 : n - 1;
+  return [
+    { code: `${n}${other}`, why: l === 'A' ? 'Relative major · lifts the mood' : 'Relative minor · darkens the mood' },
+    { code: `${up}${l}`, why: '+1 · a fifth up, energy up' },
+    { code: `${down}${l}`, why: '−1 · a fifth down, energy down' },
+  ];
+}
+const WHEEL = 300, C = WHEEL / 2;
+const R_OUT = 146, R_MID = 103, R_IN = 62;
+function pt(r, a) { return [C + r * Math.sin(a), C - r * Math.cos(a)]; }
+function sector(r0, r1, a0, a1) {
+  const [x0, y0] = pt(r1, a0), [x1, y1] = pt(r1, a1), [x2, y2] = pt(r0, a1), [x3, y3] = pt(r0, a0);
+  return `M${x0},${y0} A${r1},${r1} 0 0 1 ${x1},${y1} L${x2},${y2} A${r0},${r0} 0 0 0 ${x3},${y3} Z`;
+}
+
 function CamelotWheel() {
-  const [selected, setSelected] = useState(null);
-  const compats = useMemo(() => compatibleKeys(selected), [selected]);
-
+  const [selected, setSelected] = useState('8A');
+  const matches = useMemo(() => matchesFor(selected), [selected]);
+  const compat = useMemo(() => new Set(matches.map((m) => m.code)), [matches]);
+  const byName = useMemo(() => Object.entries(CAMELOT_MAP).sort((a, b) => a[1].localeCompare(b[1])), []);
+  const cells = [];
+  for (let n = 1; n <= 12; n++) {
+    const mid = (n % 12) * (Math.PI / 6);
+    const a0 = mid - Math.PI / 12 + 0.012, a1 = mid + Math.PI / 12 - 0.012;
+    for (const [l, r0, r1] of [['B', R_MID + 1, R_OUT], ['A', R_IN, R_MID - 1]]) {
+      const code = `${n}${l}`;
+      const state = selected === code ? 'sel' : compat.has(code) ? 'match' : '';
+      const [tx, ty] = pt((r0 + r1) / 2, mid);
+      cells.push(
+        <g key={code} className={`cw-cell ${l} ${state}`} onClick={() => setSelected(code)} role="button" aria-label={`${code} ${CAMELOT_MAP[code]}`}>
+          <path d={sector(r0, r1, a0, a1)} />
+          <text x={tx} y={ty - 4} className="cw-code">{code}</text>
+          <text x={tx} y={ty + 9} className="cw-key">{shortKey(CAMELOT_MAP[code])}</text>
+        </g>,
+      );
+    }
+  }
   return (
-    <ToolCard title="Camelot Wheel" icon={<Icon name="target" size={16} />} wide>
-      <div style={{ ...subtleText, marginBottom: 12 }}>
-        Click a key to highlight harmonically compatible mixing partners.
-        Letter = mode (A = minor · B = major). Compatible neighbors are
-        same number-other letter (relative mode) and ±1 step same letter
-        (perfect 5th/4th).
-      </div>
-      <div style={camelotGridStyle}>
-        {/* Header row */}
-        <div style={{ ...camelotCellStyle, ...camelotHeaderStyle }} />
-        <div style={{ ...camelotCellStyle, ...camelotHeaderStyle }}>A (minor)</div>
-        <div style={{ ...camelotCellStyle, ...camelotHeaderStyle }}>B (major)</div>
-
-        {Array.from({ length: 12 }, (_, i) => i + 1).map((num) => {
-          const aCode = `${num}A`;
-          const bCode = `${num}B`;
-          const aIsSel = selected === aCode;
-          const bIsSel = selected === bCode;
-          const aIsCompat = compats.has(aCode);
-          const bIsCompat = compats.has(bCode);
-          return (
-            <React.Fragment key={num}>
-              <div style={{ ...camelotCellStyle, ...camelotHeaderStyle, fontWeight: 700 }}>{num}</div>
-              <CamelotKey
-                code={aCode}
-                label={CAMELOT_MAP[aCode]}
-                selected={aIsSel}
-                compat={aIsCompat}
-                onClick={() => setSelected(aIsSel ? null : aCode)}
-              />
-              <CamelotKey
-                code={bCode}
-                label={CAMELOT_MAP[bCode]}
-                selected={bIsSel}
-                compat={bIsCompat}
-                onClick={() => setSelected(bIsSel ? null : bCode)}
-              />
-            </React.Fragment>
-          );
-        })}
+    <ToolCard
+      area="camelot" icon="sparkles" title="Camelot wheel" desc="Keys that mix well together. Pick yours."
+      aside={(
+        <div className="select-wrap">
+          <select value={selected} onChange={(e) => setSelected(e.target.value)} aria-label="Key">
+            {byName.map(([code, name]) => <option key={code} value={code}>{name} ({code})</option>)}
+          </select>
+        </div>
+      )}
+    >
+      <div className="cw-wrap">
+        <svg viewBox={`0 0 ${WHEEL} ${WHEEL}`} className="cw-svg" role="img" aria-label="Camelot wheel">
+          {cells}
+          <circle cx={C} cy={C} r={R_IN - 4} className="cw-hub" />
+          <text x={C} y={C - 2} className="cw-hub-code">{selected}</text>
+          <text x={C} y={C + 15} className="cw-hub-key">{CAMELOT_MAP[selected]}</text>
+        </svg>
+        <div className="cw-list">
+          <div className="cw-list-title">Mixes well with</div>
+          {matches.map((m) => (
+            <button key={m.code} type="button" className="cw-match" onClick={() => setSelected(m.code)}>
+              <span className="cw-match-code">{m.code}</span>
+              <span className="cw-match-text">
+                <strong>{CAMELOT_MAP[m.code]}</strong>
+                <span>{m.why}</span>
+              </span>
+            </button>
+          ))}
+          <div className="tool-foot">Outer ring major (B), inner ring minor (A).</div>
+        </div>
       </div>
     </ToolCard>
   );
 }
-
-function CamelotKey({ code, label, selected, compat, onClick }) {
-  const bg = selected
-    ? 'var(--accent)'
-    : compat
-      ? 'var(--success-bg, rgba(76, 192, 96, 0.22))'
-      : 'transparent';
-  const color = selected
-    ? '#0a0d12'
-    : compat
-      ? 'var(--success, #4cc060)'
-      : 'inherit';
-  return (
-    <button
-      type="button"
-      onClick={onClick}
-      style={{
-        ...camelotCellStyle,
-        background: bg,
-        color,
-        cursor: 'pointer',
-        fontWeight: selected || compat ? 600 : 500,
-        border: '1px solid var(--border-color, rgba(255,255,255,0.08))',
-        transition: 'background 120ms, color 120ms',
-      }}
-      title={`${code} · ${label}`}
-    >
-      <span style={{ fontVariantNumeric: 'tabular-nums', fontSize: 12, opacity: 0.7 }}>{code}</span>
-      <span style={{ marginLeft: 8 }}>{label}</span>
-    </button>
-  );
-}
-
-// ───────────────────────────────────────────────────────────────
-// Shared layout helpers
-// ───────────────────────────────────────────────────────────────
-
-function ToolCard({ title, icon, children, wide }) {
-  const [hover, setHover] = useState(false);
-  return (
-    <section
-      onMouseEnter={() => setHover(true)}
-      onMouseLeave={() => setHover(false)}
-      style={{
-        ...cardStyle,
-        gridColumn: wide ? '1 / -1' : 'auto',
-        borderColor: hover ? 'color-mix(in srgb, var(--accent) 38%, var(--line))' : cardStyle.border ? undefined : 'var(--line, rgba(255,255,255,0.08))',
-        transform: hover ? 'translateY(-1px)' : 'translateY(0)',
-        boxShadow: hover
-          ? '0 6px 20px rgba(0,0,0,0.10), 0 1px 3px rgba(0,0,0,0.06), inset 0 0 0 1px color-mix(in srgb, var(--accent) 12%, transparent)'
-          : '0 1px 2px rgba(0,0,0,0.04)',
-        transition: 'transform 140ms ease, box-shadow 160ms ease, border-color 160ms ease',
-      }}
-    >
-      <header style={cardHeaderStyle}>
-        {icon && <span style={cardIconStyle} aria-hidden="true">{icon}</span>}
-        <h3 style={cardTitleStyle}>{title}</h3>
-      </header>
-      {children}
-    </section>
-  );
-}
-
-// ───────────────────────────────────────────────────────────────
-// Styles
-// ───────────────────────────────────────────────────────────────
-
-// Full-page tab layout — matches ProjectsView / DealsView pattern.
-const pageStyle = {
-  flex: 1,
-  minWidth: 0,
-  overflow: 'auto',
-  padding: '32px 32px 80px',
-};
-const containerStyle = { maxWidth: 1100, margin: '0 auto' };
-const headerStyle = { marginBottom: 28 };
-const eyebrowStyle = {
-  fontSize: 11,
-  letterSpacing: '0.18em',
-  fontWeight: 600,
-  color: 'var(--accent)',
-  marginBottom: 6,
-  opacity: 0.85,
-};
-const titleStyle = { margin: '0 0 6px 0', fontSize: 30, fontWeight: 700, letterSpacing: '-0.01em' };
-const subtleText = { fontSize: 13, opacity: 0.65, lineHeight: 1.5, margin: 0, maxWidth: 640 };
-
-const sectionHeaderStyle = {
-  display: 'flex',
-  alignItems: 'center',
-  gap: 12,
-  marginTop: 28,
-  marginBottom: 14,
-};
-const sectionHeaderLine = {
-  flex: '0 0 24px',
-  height: 1,
-  background: 'var(--line, rgba(255,255,255,0.12))',
-};
-const sectionHeaderText = {
-  fontSize: 11,
-  letterSpacing: '0.16em',
-  fontWeight: 600,
-  textTransform: 'uppercase',
-  opacity: 0.7,
-};
-
-const gridStyle = {
-  display: 'grid',
-  gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))',
-  gap: 18,
-};
-const cardStyle = {
-  padding: '18px 18px 16px',
-  borderRadius: 12,
-  border: '1px solid var(--line, rgba(255,255,255,0.08))',
-  background: 'var(--bg-2, rgba(255,255,255,0.03))',
-  boxShadow: '0 1px 2px rgba(0,0,0,0.04)',
-  display: 'flex',
-  flexDirection: 'column',
-};
-const cardHeaderStyle = {
-  display: 'flex',
-  alignItems: 'center',
-  gap: 10,
-  margin: '0 0 14px 0',
-};
-const cardIconStyle = {
-  display: 'inline-flex',
-  alignItems: 'center',
-  justifyContent: 'center',
-  width: 26,
-  height: 26,
-  borderRadius: 8,
-  background: 'color-mix(in srgb, var(--accent) 14%, transparent)',
-  color: 'var(--accent)',
-  fontSize: 14,
-  fontWeight: 700,
-  flexShrink: 0,
-};
-const cardTitleStyle = {
-  margin: 0,
-  fontSize: 13,
-  fontWeight: 600,
-  letterSpacing: '0.04em',
-  textTransform: 'uppercase',
-  color: 'var(--muted, rgba(255,255,255,0.7))',
-};
-const inputStyle = {
-  width: '100%',
-  padding: '8px 12px',
-  fontSize: 14,
-  background: 'var(--bg-1, rgba(0,0,0,0.18))',
-  color: 'inherit',
-  border: '1px solid var(--line, rgba(255,255,255,0.12))',
-  borderRadius: 8,
-  fontFamily: 'inherit',
-  boxSizing: 'border-box',
-  fontVariantNumeric: 'tabular-nums',
-};
-const tapButtonStyle = {
-  width: 112,
-  height: 112,
-  marginTop: 18,
-  borderRadius: '50%',
-  border: 'none',
-  background: 'var(--accent)',
-  color: 'var(--on-accent)',
-  fontSize: 18,
-  fontWeight: 700,
-  letterSpacing: '3px',
-  cursor: 'pointer',
-  boxShadow: '0 4px 16px color-mix(in srgb, var(--accent) 35%, transparent), 0 1px 3px rgba(0,0,0,0.15)',
-  transition: 'transform 80ms ease, box-shadow 120ms ease',
-};
-const tableStyle = { width: '100%', borderCollapse: 'collapse', fontSize: 13, marginTop: 4 };
-const tableHeadStyle = {
-  textAlign: 'left',
-  padding: '8px 10px',
-  fontWeight: 600,
-  fontSize: 11,
-  letterSpacing: '0.05em',
-  textTransform: 'uppercase',
-  opacity: 0.6,
-  borderBottom: '1px solid var(--line, rgba(255,255,255,0.1))',
-};
-const tableCellStyle = { padding: '8px 10px', fontWeight: 600 };
-const tableNumStyle = {
-  padding: '8px 10px',
-  textAlign: 'left',
-  fontVariantNumeric: 'tabular-nums',
-  color: 'var(--muted, rgba(255,255,255,0.75))',
-};
-const camelotGridStyle = {
-  display: 'grid',
-  gridTemplateColumns: '50px 1fr 1fr',
-  gap: 3,
-  marginTop: 6,
-};
-const camelotCellStyle = {
-  display: 'flex',
-  alignItems: 'center',
-  padding: '9px 12px',
-  fontSize: 13,
-  borderRadius: 6,
-};
-const camelotHeaderStyle = {
-  background: 'transparent',
-  border: 'none',
-  fontSize: 11,
-  textTransform: 'uppercase',
-  letterSpacing: '0.5px',
-  opacity: 0.6,
-  fontWeight: 600,
-};

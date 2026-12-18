@@ -15,6 +15,11 @@ import Icon from './Icon.jsx';
 //   onOpenCompanionApp   — App.jsx callback that launches a given app
 //   onCheckUpdates       — App.jsx callback that runs a full update check
 
+export const MANAGER_SORT_OPTIONS = [
+  { value: 'updates', label: 'Updates first' },
+  { value: 'count', label: 'Most plugins' },
+  { value: 'alpha', label: 'A → Z' },
+];
 const SORT_OPTIONS = [
   { value: 'updates', label: 'Updates first' },
   { value: 'count', label: 'Most plugins' },
@@ -41,8 +46,10 @@ function avatarInitials(name) {
   return words.map((w) => w[0]).join('').toUpperCase().slice(0, 2);
 }
 
-export default function CompanionAppsView({ items, updates, onOpenCompanionApp, onCheckUpdates, onRescan, separateMajors = false, countKeyOf = null }) {
-  const [sortBy, setSortBy] = useState('updates');
+export default function CompanionAppsView({ items, updates, onOpenCompanionApp, onCheckUpdates, onRescan, separateMajors = false, countKeyOf = null, sortBy: sortByProp }) {
+  // The Sort control lives in the window's top bar (App.jsx) since the
+  // tab lost its header bar; this view just applies the order.
+  const sortBy = sortByProp || 'updates';
   const apps = useMemo(() => {
     const byKey = new Map();
     for (const it of items || []) {
@@ -118,10 +125,14 @@ export default function CompanionAppsView({ items, updates, onOpenCompanionApp, 
     if (sortBy === 'alpha') {
       arr.sort((a, b) => naturalCompare(a.name, b.name));
     } else if (sortBy === 'updates') {
-      // Apps with available updates first (highest update count → lowest),
-      // then ties broken by plugin count, then name.
+      // Updates first (most → fewest), then the ones Plugr couldn't fully
+      // check ("No updates found", most unchecked first), and only then the
+      // ones it confirmed up to date; ties by plugin count, then name.
+      const tier = (x) => (x.updateCount > 0 ? 0 : x.unknownCount > 0 ? 1 : 2);
       arr.sort((a, b) =>
+        tier(a) - tier(b) ||
         b.updateCount - a.updateCount ||
+        b.unknownCount - a.unknownCount ||
         b.pluginCount - a.pluginCount ||
         naturalCompare(a.name, b.name)
       );
@@ -289,7 +300,7 @@ function CompanionCard({ app, onOpen, onRescan }) {
       </div>
       <button
         type="button"
-        className={`btn ${app.updateCount > 0 ? 'primary' : ''}`}
+        className={`btn ${app.updateCount > 0 ? 'primary' : app.unknownCount > 0 ? 'soft' : ''}`}
         onClick={onOpen}
         style={openBtnStyle}
         title={`Open ${app.name}`}

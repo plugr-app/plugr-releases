@@ -68,7 +68,7 @@ import AlertsManager from './components/AlertsManager.jsx';
 // Companion apps utility — single-click list of every detected
 // installer app (Native Access, Waves Central, etc.) with Open buttons.
 // Useful for batch update workflows.
-import CompanionAppsView from './components/CompanionAppsView.jsx';
+import CompanionAppsView, { MANAGER_SORT_OPTIONS } from './components/CompanionAppsView.jsx';
 import DiscoverModal from './components/DiscoverModal.jsx';
 import CategorizeModal from './components/CategorizeModal.jsx';
 import MirrorPickerModal from './components/MirrorPickerModal.jsx';
@@ -2446,6 +2446,11 @@ export default function App() {
   // Project search lives in the top bar (2026-12-18), so its text is held
   // here rather than inside ProjectsView.
   const [projectSearch, setProjectSearch] = useState('');
+  // Update Managers sort, kept per Mac (a view preference, not library data).
+  const [managerSort, setManagerSort] = useState(() => {
+    try { return localStorage.getItem('plugr.managerSort') || 'updates'; } catch { return 'updates'; }
+  });
+  const applyManagerSort = (v) => { setManagerSort(v); try { localStorage.setItem('plugr.managerSort', v); } catch { /* ignore */ } };
   // Rescan everything we know about — folders that were added wholesale
   // AND individual project files the user dragged in (those don't live
   // under any tracked folder, so the folder walk alone would miss them).
@@ -5122,6 +5127,12 @@ export default function App() {
             )}
             {appView === 'apps' && (
               <>
+                <div className="select-wrap topbar-select">
+                  <label>Sort</label>
+                  <select value={managerSort} onChange={(e) => applyManagerSort(e.target.value)}>
+                    {MANAGER_SORT_OPTIONS.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
+                  </select>
+                </div>
                 <button
                   type="button"
                   className={`btn topbar-btn primary ${checking ? 'busy' : ''}`}
@@ -5194,6 +5205,7 @@ export default function App() {
               onOpenCompanionApp={openCompanionApp}
               onCheckUpdates={runUpdateCheck}
               onRescan={rescanAndCheck}
+              sortBy={managerSort}
             />
           </Frozen>
         </div>
