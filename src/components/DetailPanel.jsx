@@ -1010,6 +1010,22 @@ function NotesSection({ notes, onSave }) {
   const lastSavedRef = useRef(notes || '');
   const onSaveRef = useRef(onSave);
   useEffect(() => { onSaveRef.current = onSave; }, [onSave]);
+  const textareaRef = useRef(null);
+
+  // The note can change from outside this box (the Claude connector's
+  // set_plugin_info, Reset customizations, a restore). Follow it, unless
+  // the user has unsaved typing in flight, which must never be clobbered.
+  useEffect(() => {
+    const incoming = notes || '';
+    if (incoming.trim() === (lastSavedRef.current || '').trim()) return;
+    if (timerRef.current) return;
+    const focused = textareaRef.current && document.activeElement === textareaRef.current;
+    if (focused && draft.trim() !== (lastSavedRef.current || '').trim()) return;
+    lastSavedRef.current = incoming;
+    setDraft(incoming);
+    if (incoming.trim()) setOpen(true);
+    else if (!focused) setOpen(false);
+  }, [notes]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Cleanup the pending timer if the component unmounts before the
   // debounce fires (e.g. user switches plugins). We also flush so
@@ -1072,6 +1088,7 @@ function NotesSection({ notes, onSave }) {
         }}>saved</span>
       </div>
       <textarea
+        ref={textareaRef}
         value={draft}
         onChange={handleChange}
         onBlur={handleBlur}
