@@ -234,7 +234,6 @@ const ROW_BORDER = '1px solid var(--border-color, rgba(127,127,127,0.10))';
 // Approximate height of the sticky toolbar above (search/sort/filter
 // chips). Used as the top-offset for the sticky column headers so they
 // dock just below the toolbar instead of overlapping it.
-const PROJECT_TOOLBAR_HEIGHT = 56;
 
 // HeaderCell can be either a static label (DAW icon column, #, Actions)
 // or a click-to-sort button (Project, Tempo, Key, Rating, Status, Tags).
@@ -265,7 +264,7 @@ function HeaderCell({ children, first, last, align, sortKey, currentSort, onSort
     // positioning — they all stick at the same offset, giving the
     // illusion of one sticky row.
     position: 'sticky',
-    top: PROJECT_TOOLBAR_HEIGHT,
+    top: 'var(--proj-bar-h, 49px)',
     zIndex: 15,
     // Solid background is critical so scrolled rows don't show
     // through. We blend the panel + base layer for a faintly tinted
@@ -375,6 +374,10 @@ function ProjectsViewInner({
   onRevealInFinder,
   onJumpToPluginInLibrary,        // (itemId) => void — switches to Library tab + selects/filter
   onJumpToUnmatchedList,          // () => void — switches to Library tab with project filter = unmatched (optional)
+  // Search text lives in App now (the box is in the window's top bar);
+  // without these props the view keeps its own, as before.
+  search: searchProp,
+  onSearchChange,
 }) {
   const rawProjects = (projectLibrary && projectLibrary.projects) || [];
   const folders = (projectLibrary && projectLibrary.folders) || [];
@@ -400,7 +403,21 @@ function ProjectsViewInner({
   // Sort + search state. Persists for the session only; people use
   // this view differently every time.
   const [sortBy, setSortBy] = useState('modified');     // 'modified' | 'name' | 'pluginCount' | 'tagged' | 'tempo' | 'key' | 'rating' | 'status'
-  const [search, setSearch] = useState('');
+  const [searchLocal, setSearchLocal] = useState('');
+  const search = searchProp != null ? searchProp : searchLocal;
+  const setSearch = onSearchChange || setSearchLocal;
+  // The filter bar's height feeds the sticky list-view column headers'
+  // offset; it wraps to two lines in narrow windows, so it is measured.
+  const barRef = useRef(null);
+  const scrollRef = useRef(null);
+  const [barH, setBarH] = useState(49);
+  useEffect(() => {
+    const el = barRef.current;
+    if (!el || typeof ResizeObserver === 'undefined') return undefined;
+    const ro = new ResizeObserver(() => setBarH(Math.round(el.getBoundingClientRect().height)));
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [rawProjects.length === 0]);
   // Multi-select filters — each one's a Set of selected values. A
   // project must pass EVERY ACTIVE FILTER to be visible. Within a
   // single filter, selecting multiple values is OR (e.g. "tag is
@@ -797,62 +814,159 @@ function ProjectsViewInner({
 
   return (
     <div className="projects-view" style={{
+      '--proj-bar-h': `${barH}px`,
       // Explicit viewport-based height — not relying on the flex
       // chain from app-shell, which has proven unreliable for nested
       // scroll containers. 40px is the TabBar's outer height. The
       // inner scroll wrapper below uses flex:1 + minHeight:0 +
       // overflow:auto, which now has a guaranteed bounded parent
       // height to scroll within.
-      height: 'calc(100vh - 40px)',
+      height: 'calc(100vh - 52px)',   // 52 = the one-row top bar
       display: 'flex',
       flexDirection: 'column',
       overflow: 'hidden',
     }}>
-      {/* Top header strip — folder management + summary stats */}
-      <div style={{ padding: '12px 20px', borderBottom: '1px solid var(--border-color, rgba(255,255,255,0.07))', display: 'flex', gap: '20px', alignItems: 'center', flexWrap: 'wrap' }}>
-        <div style={{ flex: 1, minWidth: '240px' }}>
-          <div style={{ fontSize: '16px', fontWeight: 600 }}>
-            {projects.length.toLocaleString()} project{projects.length === 1 ? '' : 's'} scanned
-          </div>
-          <div style={{ fontSize: '11.5px', opacity: 0.65, marginTop: '2px' }}>
-            {/* When folders=0, the projects came from drag-and-drop of
-             *  individual files. "From 0 folders" reads as broken; this
-             *  copy steers the user toward Add folder for auto-scan. */}
-            {folders.length === 0
-              ? 'Added individually — use “+ Add folder…” to auto-scan a directory'
-              : `From ${folders.length === 1 ? '1 folder' : `${folders.length} folders`}`}
-            {projectLibrary.lastScannedAt && ` · Last scan ${formatDate(projectLibrary.lastScannedAt)}`}
-          </div>
-        </div>
-        <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap' }}>
-          <button className="btn btn-small" type="button" onClick={onAddProjectFolder}>+ Add folder…</button>
-          {folders.length > 0 && (
-            <button
-              className="btn btn-small btn-ghost"
-              type="button"
-              onClick={() => setManageFoldersOpen(true)}
-              title="Review, remove, or rescan the folders Plugr is watching"
-            >Manage folders…</button>
-          )}
-          <button className="btn btn-small btn-ghost" type="button" onClick={onRescanProjects} title="Rescan every indexed folder"><Icon name="refresh" size={12} /> Rescan all</button>
-          <button
-            className="btn btn-small btn-ghost"
-            type="button"
-            onClick={() => setChartsCollapsed((v) => !v)}
-            title={chartsCollapsed ? 'Show the analytics charts' : 'Hide the charts to give the project list more room'}
-          >
-            {chartsCollapsed ? '▼ Show charts' : '▲ Hide charts'}
-          </button>
-          <button className="btn btn-small btn-ghost" type="button" onClick={onClearProjects} title="Forget every scanned project (tags are kept)">Clear</button>
-        </div>
-      </div>
-
       {/* Scrollable content area. `minHeight: 0` is critical: nested
        *  flex children default to `min-height: auto`, which makes
        *  them grow to fit content and completely defeats the
        *  `overflow: auto`. Without this, expanded rows push beyond
        *  the viewport with no way to scroll to them. */}
-      <div style={{ flex: 1, minHeight: 0, overflow: 'auto', display: 'flex', flexDirection: 'column' }}>
+      <div ref={scrollRef} style={{ flex: 1, minHeight: 0, overflow: 'auto', display: 'flex', flexDirection: 'column' }}>
+        {/* One bar (2026-12-18), same pattern as the library's list header.
+         *  Search and Rescan moved to the window's top bar; the folder and
+         *  status chores went into the "…" menu; Clear asks twice. The bar
+         *  is first in the scroll area and sticky, so charts scroll away
+         *  under it and the filters stay reachable. */}
+        <div className="lib-header projects-header" ref={barRef}>
+          <div
+            className="projects-count"
+            title={`${folders.length === 0 ? 'Added individually' : `From ${folders.length === 1 ? '1 folder' : `${folders.length} folders`}`}${projectLibrary.lastScannedAt ? ` · last scanned ${formatDate(projectLibrary.lastScannedAt)}` : ''}`}
+          >
+            <span style={{ fontWeight: 600 }}>{visibleProjects.length === projects.length ? projects.length.toLocaleString() : `${visibleProjects.length.toLocaleString()} of ${projects.length.toLocaleString()}`}</span>
+            <span style={{ opacity: 0.65 }}> project{projects.length === 1 ? '' : 's'}</span>
+          </div>
+          <div className="list-controls projects-filters">
+            <div className="select-wrap">
+              <label className="lh-wide">Sort</label>
+              <select value={sortBy} onChange={(e) => setSortBy(e.target.value)} title="Sort projects">
+                <option value="modified">Recently modified</option>
+                <option value="name">Name (A–Z)</option>
+                <option value="pluginCount">Most plugins</option>
+                <option value="tagged">Most tagged</option>
+                <option value="tempo">Tempo</option>
+                <option value="key">Key</option>
+                <option value="rating">Rating</option>
+                <option value="status">Status</option>
+              </select>
+            </div>
+            {knownTags.length > 0 && (
+              <MultiSelectDropdown
+                label="Tags"
+                allLabel="Tags"
+                options={knownTags.map((t) => ({ value: t, label: `#${t}` }))}
+                selected={filterTags}
+                onToggle={toggleTagFilter}
+                onClear={() => setFilterTags(new Set())}
+              />
+            )}
+            {tempoBounds && tempoRange && (
+              <PopoverButton
+                label={tempoFilterActive ? `Tempo · ${tempoRange[0] === tempoRange[1] ? tempoRange[0] : `${tempoRange[0]}–${tempoRange[1]}`}` : 'Tempo'}
+                active={tempoFilterActive}
+                title="Filter projects by BPM"
+                onClear={tempoFilterActive ? () => setTempoRange([tempoBounds.min, tempoBounds.max]) : null}
+              >
+                <TempoRangeSlider bounds={tempoBounds} value={tempoRange} onChange={setTempoRange} active={tempoFilterActive} />
+              </PopoverButton>
+            )}
+            {keyOptions.length > 0 && (
+              <MultiSelectDropdown
+                label="Keys"
+                allLabel="Key"
+                options={keyOptions.map(({ key, count }) => ({ value: key, label: key + ' (' + count + ')' }))}
+                selected={filterKeys}
+                onToggle={(v) => setFilterKeys((prev) => {
+                  const next = new Set(prev);
+                  if (next.has(v)) next.delete(v); else next.add(v);
+                  return next;
+                })}
+                onClear={() => setFilterKeys(new Set())}
+              />
+            )}
+            <MultiSelectDropdown
+              label="Ratings"
+              allLabel="Rating"
+              options={[
+                { value: 'A', label: 'A' },
+                { value: 'B', label: 'B' },
+                { value: 'C', label: 'C' },
+                { value: 'D', label: 'D' },
+                { value: 'F', label: 'F' },
+                { value: 'unrated', label: 'Unrated' },
+              ]}
+              selected={filterRatings}
+              onToggle={toggleRatingFilter}
+              onClear={() => setFilterRatings(new Set())}
+            />
+            <MultiSelectDropdown
+              label="Statuses"
+              allLabel="Status"
+              options={[
+                ...effectiveStatuses.map((st) => ({ value: st.id, label: st.label })),
+                { value: 'unset', label: 'No status' },
+              ]}
+              selected={filterStatuses}
+              onToggle={toggleStatusFilter}
+              onClear={() => setFilterStatuses(new Set())}
+            />
+            {allPluginFamilies.length > 0 && (
+              <PluginFamilyPicker
+                families={allPluginFamilies}
+                selectedKey={chartFilter && chartFilter.type === 'plugin' ? chartFilter.key : null}
+                totalProjects={projects.length}
+                onPick={(fam) => setChartFilter({ type: 'plugin', key: fam.key, itemIds: fam.itemIds, label: fam.label })}
+                onClear={() => setChartFilter(null)}
+              />
+            )}
+            {chartFilter && chartFilter.type !== 'plugin' && (
+              <button type="button" className="list-chip icon-chip active" onClick={() => setChartFilter(null)} title="Clear this filter">
+                {chartFilter.type === 'developer' ? 'Developer' : 'Category'}: <strong>{chartFilter.value}</strong>
+                <span style={{ opacity: 0.7 }}>×</span>
+              </button>
+            )}
+          </div>
+          <div className="list-controls projects-actions">
+            <div className="view-toggle" role="tablist" aria-label="View mode">
+              <button type="button" className={viewMode === 'list' ? 'active' : ''} onClick={() => setViewMode('list')} title="List view" aria-pressed={viewMode === 'list'}>
+                <Icon name="list" size={14} />
+              </button>
+              <button type="button" className={viewMode === 'kanban' ? 'active' : ''} onClick={() => setViewMode('kanban')} title="Board view, by status" aria-pressed={viewMode === 'kanban'}>
+                <Icon name="board" size={14} />
+              </button>
+            </div>
+            <button
+              type="button"
+              className={`btn icon-toggle ${!chartsCollapsed ? 'active' : ''}`}
+              onClick={() => setChartsCollapsed((v) => !v)}
+              aria-pressed={!chartsCollapsed}
+              aria-label="Charts"
+              title={chartsCollapsed ? 'Show the charts: your most-used plugins, categories and developers' : 'Hide the charts'}
+            >
+              <Icon name="chart" size={15} />
+            </button>
+            <button type="button" className="btn icon-toggle" onClick={onAddProjectFolder} aria-label="Add a folder of projects" title="Add a folder of projects">
+              <Icon name="folder-plus" size={15} />
+            </button>
+            <MoreMenu
+              items={[
+                folders.length > 0 && { label: 'Manage folders…', onClick: () => setManageFoldersOpen(true) },
+                { label: 'Manage statuses…', onClick: () => setManageStatusesOpen(true) },
+                { divider: true },
+                { label: `Clear all project data…`, danger: true, confirmLabel: `Click again to forget ${projects.length.toLocaleString()} projects (tags are kept)`, onClick: onClearProjects },
+              ].filter(Boolean)}
+            />
+          </div>
+        </div>
         {/* Charts row — collapsible via the toolbar toggle. When
          *  collapsed we skip rendering entirely so the project list
          *  can fill the viewport. Clicking any entry inside a chart
@@ -904,201 +1018,6 @@ function ProjectsViewInner({
           </div>
         )}
 
-        {/* Sticky toolbar — search + sort + filters. Sticks to the top
-         *  of the scroll container so it's always reachable when
-         *  scrolling through many projects. Z-index is above row content
-         *  so its backdrop covers what's behind it during scroll. */}
-        <div style={{
-          position: 'sticky',
-          top: 0,
-          zIndex: 20,
-          background: 'var(--bg-0)',
-          padding: '8px 20px 10px 20px',
-          display: 'flex',
-          gap: '8px',
-          alignItems: 'center',
-          flexWrap: 'wrap',
-          borderBottom: '1px solid var(--border-color, rgba(127,127,127,0.10))',
-        }}>
-          <input
-            type="search"
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            placeholder="Search projects by name, path, or DAW…"
-            style={{ flex: 1, minWidth: '200px', padding: '6px 10px', fontSize: '13px', borderRadius: '4px', border: '1px solid var(--border-color, rgba(255,255,255,0.1))', background: 'var(--input-bg, rgba(255,255,255,0.04))', color: 'inherit' }}
-          />
-          <select
-            value={sortBy}
-            onChange={(e) => setSortBy(e.target.value)}
-            style={{ padding: '6px 10px', fontSize: '13px', borderRadius: '4px', border: '1px solid var(--border-color, rgba(255,255,255,0.1))', background: 'var(--input-bg, rgba(255,255,255,0.04))', color: 'inherit' }}
-            title="Sort projects"
-          >
-            <option value="modified">Most recently modified</option>
-            <option value="name">Name (A–Z)</option>
-            <option value="pluginCount">Most plugins</option>
-            <option value="tagged">Most tagged</option>
-            <option value="tempo">Tempo (slowest → fastest)</option>
-            <option value="key">Key (alphabetical)</option>
-            <option value="rating">Rating (best → worst)</option>
-            <option value="status">Status (workflow order)</option>
-          </select>
-          {knownTags.length > 0 && (
-            <MultiSelectDropdown
-              label="Tags"
-              allLabel="All tags"
-              options={knownTags.map((t) => ({ value: t, label: `#${t}` }))}
-              selected={filterTags}
-              onToggle={toggleTagFilter}
-              onClear={() => setFilterTags(new Set())}
-            />
-          )}
-          {tempoBounds && tempoRange && (
-            <TempoRangeSlider
-              bounds={tempoBounds}
-              value={tempoRange}
-              onChange={setTempoRange}
-              active={tempoFilterActive}
-            />
-          )}
-          {keyOptions.length > 0 && (
-            <MultiSelectDropdown
-              label="Keys"
-              allLabel="All keys"
-              options={keyOptions.map(({ key, count }) => ({ value: key, label: key + ' (' + count + ')' }))}
-              selected={filterKeys}
-              onToggle={(v) => setFilterKeys((prev) => {
-                const next = new Set(prev);
-                if (next.has(v)) next.delete(v); else next.add(v);
-                return next;
-              })}
-              onClear={() => setFilterKeys(new Set())}
-            />
-          )}
-          <MultiSelectDropdown
-            label="Ratings"
-            allLabel="All ratings"
-            options={[
-              { value: 'A', label: 'A' },
-              { value: 'B', label: 'B' },
-              { value: 'C', label: 'C' },
-              { value: 'D', label: 'D' },
-              { value: 'F', label: 'F' },
-              { value: 'unrated', label: 'Unrated' },
-            ]}
-            selected={filterRatings}
-            onToggle={toggleRatingFilter}
-            onClear={() => setFilterRatings(new Set())}
-          />
-          <MultiSelectDropdown
-            label="Statuses"
-            allLabel="All statuses"
-            options={[
-              ...effectiveStatuses.map((s) => ({ value: s.id, label: s.label })),
-              { value: 'unset', label: 'No status' },
-            ]}
-            selected={filterStatuses}
-            onToggle={toggleStatusFilter}
-            onClear={() => setFilterStatuses(new Set())}
-          />
-          {/* Filter-by-plugin picker — opens a searchable list of every
-           *  plugin referenced by any scanned project (not just the top
-           *  15 in the chart). Picking one drills the project list down
-           *  to only projects that use that plugin. Sets the same
-           *  chartFilter the chart row click sets. */}
-          {allPluginFamilies.length > 0 && (
-            <PluginFamilyPicker
-              families={allPluginFamilies}
-              selectedKey={chartFilter && chartFilter.type === 'plugin' ? chartFilter.key : null}
-              totalProjects={projects.length}
-              onPick={(fam) => setChartFilter({ type: 'plugin', key: fam.key, itemIds: fam.itemIds, label: fam.label })}
-              onClear={() => setChartFilter(null)}
-            />
-          )}
-          <button
-            type="button"
-            className="btn btn-small btn-ghost"
-            onClick={() => setManageStatusesOpen(true)}
-            title="Add, rename, recolor, or remove project statuses"
-            style={{ padding: '6px 10px', fontSize: '12px' }}
-          >Manage statuses…</button>
-
-          {/* View mode toggle — list vs kanban */}
-          <div style={{ display: 'flex', gap: 2, marginLeft: 2 }}>
-            <button
-              type="button"
-              style={{
-                padding: '3px 8px', fontSize: 17, lineHeight: 1,
-                display: 'inline-flex', alignItems: 'center',
-                borderRadius: 5, border: '1px solid', cursor: 'pointer',
-                background: viewMode === 'list'
-                  ? 'color-mix(in srgb, var(--accent) 20%, transparent)'
-                  : 'transparent',
-                borderColor: viewMode === 'list'
-                  ? 'var(--accent)'
-                  : 'rgba(127,127,127,0.2)',
-                color: viewMode === 'list' ? 'var(--accent)' : 'inherit',
-                opacity: viewMode === 'list' ? 1 : 0.5,
-              }}
-              title="List view"
-              onClick={() => setViewMode('list')}
-            ><Icon name="list" size={14} /></button>
-            <button
-              type="button"
-              style={{
-                padding: '5px 8px', lineHeight: 1,
-                display: 'inline-flex', alignItems: 'center',
-                borderRadius: 5, border: '1px solid', cursor: 'pointer',
-                background: viewMode === 'kanban'
-                  ? 'color-mix(in srgb, var(--accent) 20%, transparent)'
-                  : 'transparent',
-                borderColor: viewMode === 'kanban'
-                  ? 'var(--accent)'
-                  : 'rgba(127,127,127,0.2)',
-                color: viewMode === 'kanban' ? 'var(--accent)' : 'inherit',
-                opacity: viewMode === 'kanban' ? 1 : 0.5,
-              }}
-              title="Kanban board"
-              onClick={() => setViewMode('kanban')}
-            >
-              {/* Three columns at different heights — classic kanban icon */}
-              <svg width="14" height="12" viewBox="0 0 14 12" fill="currentColor" aria-hidden="true">
-                <rect x="0"    y="0" width="3.5" height="12" rx="1.2"/>
-                <rect x="5.2"  y="3" width="3.5" height="9"  rx="1.2"/>
-                <rect x="10.5" y="6" width="3.5" height="6"  rx="1.2"/>
-              </svg>
-            </button>
-          </div>
-
-          {/* Chart-driven filter chip — appears when the user has
-           *  clicked a row in one of the three charts to drill in.
-           *  Lives inside the sticky toolbar so it scrolls with it
-           *  and stays one click from being cleared. */}
-          {chartFilter && (
-            <button
-              type="button"
-              onClick={() => setChartFilter(null)}
-              title="Clear chart filter"
-              style={{
-                padding: '4px 10px',
-                fontSize: '12px',
-                fontWeight: 500,
-                borderRadius: 999,
-                border: '1px solid var(--accent)',
-                background: 'color-mix(in srgb, var(--accent) 14%, transparent)',
-                color: 'var(--accent)',
-                cursor: 'pointer',
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: 6,
-              }}
-            >
-              {chartFilter.type === 'plugin'    && <>Plugin: <strong>{chartFilter.label}</strong></>}
-              {chartFilter.type === 'developer' && <>Developer: <strong>{chartFilter.value}</strong></>}
-              {chartFilter.type === 'category'  && <>Category: <strong>{chartFilter.value}</strong></>}
-              <span style={{ opacity: 0.7 }}>×</span>
-            </button>
-          )}
-        </div>
 
         {/* Project list — either table grid (list view) or kanban board */}
         {viewMode === 'kanban' ? (
@@ -3452,12 +3371,13 @@ function MultiSelectDropdown({ label, allLabel, options, selected, onToggle, onC
         onClick={() => setOpen((v) => !v)}
         title={`Filter by ${label.toLowerCase()}`}
         style={{
-          padding: '6px 10px',
-          paddingRight: active ? '28px' : '10px',
-          fontSize: '13px',
-          borderRadius: '4px',
-          border: `1px solid ${active ? 'var(--accent)' : 'var(--border-color, rgba(255,255,255,0.1))'}`,
-          background: active ? 'color-mix(in srgb, var(--accent) 12%, var(--input-bg, rgba(255,255,255,0.04)))' : 'var(--input-bg, rgba(255,255,255,0.04))',
+          height: 28,
+          padding: '0 10px',
+          paddingRight: active ? '26px' : '10px',
+          fontSize: '12.5px',
+          borderRadius: '7px',
+          border: `1px solid ${active ? 'color-mix(in srgb, var(--accent) 60%, var(--line))' : 'var(--line)'}`,
+          background: active ? 'color-mix(in srgb, var(--accent) 14%, var(--bg-2))' : 'var(--bg-2)',
           color: active ? 'var(--accent)' : 'inherit',
           fontWeight: active ? 600 : 400,
           cursor: 'pointer',
@@ -3616,7 +3536,7 @@ function PluginFamilyPicker({ families, selectedKey, totalProjects, onPick, onCl
   // list so it stays in sync if the user resolved an unknown name
   // after a rescan.
   const selectedFam = selectedKey ? families.find((f) => f.key === selectedKey) : null;
-  const triggerLabel = selectedFam ? `Plugin · ${selectedFam.label}` : 'Filter by plugin…';
+  const triggerLabel = selectedFam ? `Plugin · ${selectedFam.label}` : 'Plugin';
   const active = !!selectedFam;
 
   return (
@@ -3626,12 +3546,13 @@ function PluginFamilyPicker({ families, selectedKey, totalProjects, onPick, onCl
         onClick={() => setOpen((v) => !v)}
         title="Drill the project list down to projects that use a specific plugin"
         style={{
-          padding: '6px 10px',
-          paddingRight: active ? '28px' : '10px',
-          fontSize: '13px',
-          borderRadius: '4px',
-          border: `1px solid ${active ? 'var(--accent)' : 'var(--border-color, rgba(255,255,255,0.1))'}`,
-          background: active ? 'color-mix(in srgb, var(--accent) 12%, var(--input-bg, rgba(255,255,255,0.04)))' : 'var(--input-bg, rgba(255,255,255,0.04))',
+          height: 28,
+          padding: '0 10px',
+          paddingRight: active ? '26px' : '10px',
+          fontSize: '12.5px',
+          borderRadius: '7px',
+          border: `1px solid ${active ? 'color-mix(in srgb, var(--accent) 60%, var(--line))' : 'var(--line)'}`,
+          background: active ? 'color-mix(in srgb, var(--accent) 14%, var(--bg-2))' : 'var(--bg-2)',
           color: active ? 'var(--accent)' : 'inherit',
           fontWeight: active ? 600 : 400,
           cursor: 'pointer',
@@ -3833,7 +3754,7 @@ function ProjectsSkeleton() {
 
 function projectsPropsEqual(prev, next) {
   // Strict ref-equality on most data props
-  const refKeys = ['projectLibrary','projectTags','projectNotes','projectBounceOverrides','projectRatings','projectStatuses','projectKeyOverrides','customStatuses'];
+  const refKeys = ['search','projectLibrary','projectTags','projectNotes','projectBounceOverrides','projectRatings','projectStatuses','projectKeyOverrides','customStatuses'];
   for (const k of refKeys) {
     if (prev[k] !== next[k]) return false;
   }
@@ -3844,3 +3765,74 @@ function projectsPropsEqual(prev, next) {
   return true;
 }
 export default React.memo(ProjectsView, projectsPropsEqual);
+
+
+// A filter button that opens a small popover (used for Tempo, whose slider
+// is too tall to sit in a one-line bar).
+function PopoverButton({ label, active, title, onClear, children }) {
+  const [open, setOpen] = useState(false);
+  const ref = useRef(null);
+  useEffect(() => {
+    if (!open) return undefined;
+    const onDown = (e) => { if (ref.current && !ref.current.contains(e.target)) setOpen(false); };
+    const onKey = (e) => { if (e.key === 'Escape') setOpen(false); };
+    window.addEventListener('mousedown', onDown);
+    window.addEventListener('keydown', onKey);
+    return () => { window.removeEventListener('mousedown', onDown); window.removeEventListener('keydown', onKey); };
+  }, [open]);
+  return (
+    <div ref={ref} style={{ position: 'relative', display: 'inline-flex' }}>
+      <button type="button" className={`filter-btn ${active ? 'active' : ''}`} onClick={() => setOpen((v) => !v)} title={title}>
+        {label}
+        {active && onClear && (
+          <span role="button" tabIndex={0} className="filter-btn-x" aria-label="Clear"
+            onClick={(e) => { e.stopPropagation(); onClear(); }}
+            onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); e.stopPropagation(); onClear(); } }}>×</span>
+        )}
+      </button>
+      {open && <div className="filter-popover">{children}</div>}
+    </div>
+  );
+}
+
+// "…" menu for the occasional chores. A destructive item asks twice: the
+// first click turns it into its confirmLabel, the second runs it.
+function MoreMenu({ items }) {
+  const [open, setOpen] = useState(false);
+  const [armed, setArmed] = useState(null);
+  const ref = useRef(null);
+  useEffect(() => {
+    if (!open) { setArmed(null); return undefined; }
+    const onDown = (e) => { if (ref.current && !ref.current.contains(e.target)) setOpen(false); };
+    const onKey = (e) => { if (e.key === 'Escape') setOpen(false); };
+    window.addEventListener('mousedown', onDown);
+    window.addEventListener('keydown', onKey);
+    return () => { window.removeEventListener('mousedown', onDown); window.removeEventListener('keydown', onKey); };
+  }, [open]);
+  return (
+    <div ref={ref} style={{ position: 'relative', display: 'inline-flex' }}>
+      <button type="button" className={`btn icon-toggle ${open ? 'active' : ''}`} onClick={() => setOpen((v) => !v)} aria-label="More" title="More">
+        <Icon name="more" size={15} />
+      </button>
+      {open && (
+        <div className="filter-popover menu right" role="menu">
+          {items.map((it, i) => it.divider ? <div key={i} className="menu-divider" /> : (
+            <button
+              key={i}
+              type="button"
+              role="menuitem"
+              className={`menu-item ${it.danger ? 'danger' : ''} ${armed === i ? 'armed' : ''}`}
+              onClick={() => {
+                if (it.confirmLabel && armed !== i) { setArmed(i); return; }
+                setOpen(false);
+                it.onClick && it.onClick();
+              }}
+            >
+              {armed === i ? it.confirmLabel : it.label}
+            </button>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}

@@ -1348,6 +1348,7 @@ body.is-col-resizing * { cursor: col-resize !important; }
   word-break: break-word;
 }
 .discover-all-row:hover { background: color-mix(in srgb, var(--accent) 20%, transparent) !important; }
+.discover-all-row .row-count { color: var(--accent); }
 
 /* Sidebar rows with a hover-revealed bulk-action button */
 .row-with-action {
@@ -3524,3 +3525,52 @@ select:focus-visible,
 }
 .categorize-connector { border-color: color-mix(in srgb, var(--accent) 45%, var(--line)); background: color-mix(in srgb, var(--accent) 7%, var(--bg-2)); }
 .categorize-connector-actions { display: flex; align-items: center; gap: 12px; margin-top: 10px; flex-wrap: wrap; }
+
+/* Icon + count chips in the list header (older versions, not installed):
+ * the icon says what, the count says how many, the tooltip says why. */
+.list-chip.icon-chip { display: inline-flex; align-items: center; gap: 5px; font-size: 12px; font-variant-numeric: tabular-nums; padding: 0 9px; }
+.list-chip.icon-chip.warn { color: var(--warn); border-color: color-mix(in srgb, var(--warn) 35%, var(--line)); }
+.list-chip.icon-chip.active {
+  background: color-mix(in srgb, var(--accent) 14%, var(--bg-2));
+  border-color: color-mix(in srgb, var(--accent) 55%, var(--line)); color: var(--accent);
+}
+
+.btn.icon-btn-square { width: 30px; height: 30px; padding: 0; display: inline-flex; align-items: center; justify-content: center; color: var(--muted); }
+.btn.icon-btn-square:hover { color: var(--text); }
+.managers-header { margin: 0; position: static; }
+
+/* Projects tab: one bar, same controls as the library's list header. */
+.projects-header {
+  margin: 0; top: 0; padding: 8px 20px;
+  background: var(--bg-1);
+  flex-wrap: wrap; justify-content: flex-start;
+}
+.projects-count { white-space: nowrap; margin-right: 4px; }
+.projects-filters { flex-wrap: wrap; margin-left: 0; }
+.projects-actions { margin-left: auto; }
+.projects-header .list-controls .btn.icon-toggle { height: 28px; }
+.filter-btn {
+  height: 28px; padding: 0 10px; font-size: 12.5px; border-radius: 7px;
+  border: 1px solid var(--line); background: var(--bg-2); color: var(--text);
+  display: inline-flex; align-items: center; gap: 6px; cursor: pointer; white-space: nowrap;
+}
+.filter-btn.active {
+  border-color: color-mix(in srgb, var(--accent) 60%, var(--line));
+  background: color-mix(in srgb, var(--accent) 14%, var(--bg-2)); color: var(--accent); font-weight: 600;
+}
+.filter-btn-x { opacity: .7; font-size: 14px; line-height: 1; padding: 0 2px; }
+.filter-popover {
+  position: absolute; top: calc(100% + 6px); left: 0; z-index: 40;
+  background: var(--bg-1); border: 1px solid var(--line); border-radius: 10px;
+  box-shadow: 0 10px 28px rgba(0,0,0,.18); padding: 10px;
+}
+.filter-popover.right { left: auto; right: 0; }
+.filter-popover.menu { padding: 4px; min-width: 200px; display: flex; flex-direction: column; }
+.menu-item {
+  text-align: left; background: none; border: 0; color: var(--text);
+  padding: 7px 10px; border-radius: 6px; font-size: 13px; cursor: pointer;
+}
+.menu-item:hover { background: var(--bg-2); }
+.menu-item.danger { color: var(--bad); }
+.menu-item.armed { background: color-mix(in srgb, var(--bad) 12%, transparent); font-weight: 600; }
+.menu-divider { height: 1px; background: var(--line); margin: 4px 2px; }

@@ -18,10 +18,36 @@ const SORTS = [
 //   LibraryViewControls - Categorize, Sort, grid/list, Combine formats.
 //                         They change how the list looks, so they sit in
 //                         the header right above it.
+// Search box for the top bar. It grows into the bar's free space and shrinks
+// with the window; once the full hint would be cut off it becomes "Search".
+export function TopSearch({ value, onChange, inputRef, hint, minHintWidth = 300 }) {
+  const boxRef = useRef(null);
+  const [narrow, setNarrow] = useState(false);
+  useEffect(() => {
+    const el = boxRef.current;
+    if (!el || typeof ResizeObserver === 'undefined') return undefined;
+    const ro = new ResizeObserver(([entry]) => setNarrow(entry.contentRect.width < minHintWidth));
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [minHintWidth]);
+  return (
+    <div className="topbar-search" ref={boxRef}>
+      <Icon name="search" size={14} />
+      <input
+        ref={inputRef}
+        type="search"
+        placeholder={narrow ? 'Search' : hint}
+        value={value}
+        onChange={(e) => onChange(e.target.value)}
+      />
+    </div>
+  );
+}
+
 export function LibraryTopControls({
   scanning, checking, onScan, onCheckUpdates,
   search, onSearchChange, searchRef,
-  outdatedCount, totalCount, coverage, scannedAt, totalBytes,
+  outdatedCount, totalCount, coverage, scannedAt, updatesCheckedAt, totalBytes,
 }) {
   // Library summary, as a card in the corner rather than three lines of
   // figures squeezed into the toolbar (Josh, 2026-12-14). It appears when
@@ -34,17 +60,6 @@ export function LibraryTopControls({
     wasBusyRef.current = busy;
   }, [busy, totalCount]);
   useEffect(() => { if (busy) setSummaryOpen(false); }, [busy]);
-  // The search box grows into the bar's free space and shrinks with the
-  // window; below ~300px the full hint gets cut off, so it becomes "Search".
-  const searchBoxRef = useRef(null);
-  const [searchNarrow, setSearchNarrow] = useState(false);
-  useEffect(() => {
-    const el = searchBoxRef.current;
-    if (!el || typeof ResizeObserver === 'undefined') return undefined;
-    const ro = new ResizeObserver(([entry]) => setSearchNarrow(entry.contentRect.width < 300));
-    ro.observe(el);
-    return () => ro.disconnect();
-  }, []);
   const summaryLines = [
     [totalCount > 0 ? `${totalCount.toLocaleString()} plugins and apps` : null, totalBytes ? formatBytes(totalBytes) : null],
     [outdatedCount > 0 ? `${outdatedCount} update${outdatedCount === 1 ? '' : 's'}` : 'All up to date', coverage && coverage.total > 0 ? `${coverage.pct}% auto-checked` : null],
@@ -59,22 +74,13 @@ export function LibraryTopControls({
           {summaryLines.map((l, i) => <div key={i} className={i === summaryLines.length - 1 ? 'library-summary-meta' : undefined}>{l}</div>)}
         </div>
       )}
-      <div className="topbar-search" ref={searchBoxRef}>
-        <Icon name="search" size={14} />
-        <input
-          ref={searchRef}
-          type="search"
-          placeholder={searchNarrow ? 'Search' : 'Search plugins, developers, categories…'}
-          value={search}
-          onChange={(e) => onSearchChange(e.target.value)}
-        />
-      </div>
+      <TopSearch value={search} onChange={onSearchChange} inputRef={searchRef} hint="Search plugins, developers, categories…" />
       <button
         type="button"
         className={`btn topbar-btn icon-only ${scanning ? 'busy' : ''}`}
         onClick={onScan}
         disabled={scanning}
-        title={scanning ? 'Scanning your plugin and app folders…' : 'Scan library: look through your plugin and app folders again'}
+        title={scanning ? 'Scanning your plugin and app folders…' : `Scan library: look through your plugin and app folders again${scannedAt ? ` (last scanned ${formatRelativeTime(scannedAt)})` : ''}`}
         aria-label="Scan library"
       >
         {scanning ? <span className="btn-spinner" aria-hidden="true" /> : <Icon name="refresh" size={15} />}
@@ -84,7 +90,7 @@ export function LibraryTopControls({
         className={`btn topbar-btn primary ${checking ? 'busy' : ''}`}
         onClick={onCheckUpdates}
         disabled={checking || totalCount === 0}
-        title="Check for updates against the developer registry"
+        title={checking ? 'Checking for updates…' : `Check every plugin for a newer version${updatesCheckedAt ? ` (last checked ${formatRelativeTime(updatesCheckedAt)})` : ''}${outdatedCount > 0 ? `. ${outdatedCount.toLocaleString()} update${outdatedCount === 1 ? '' : 's'} waiting now.` : ''}`}
       >
         {checking && <span className="btn-spinner" aria-hidden="true" />}
         {checking ? 'Checking…' : 'Check for Updates'}

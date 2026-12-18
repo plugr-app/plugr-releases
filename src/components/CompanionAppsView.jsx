@@ -1,5 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import { naturalCompare, isMajorUpgrade, isUpdateMuted } from '../util/format.js';
+import Icon from './Icon.jsx';
 
 // "Companion Apps" tab — visual card grid of every companion installer
 // detected across the user's library (Native Access, Waves Central,
@@ -119,48 +120,45 @@ export default function CompanionAppsView({ items, updates, onOpenCompanionApp, 
     return arr;
   }, [items, updates, sortBy, separateMajors, countKeyOf]);
 
+  const totalItems = apps.reduce((n, a) => n + a.pluginCount, 0);
+  const totalUpd = apps.reduce((n, a) => n + a.updateCount, 0);
   return (
-    <div style={pageStyle}>
-      <div style={containerStyle}>
-        <div style={headerStyle}>
-          <h1 style={titleStyle}>Update managers</h1>
-          <p style={subtleText}>
-            Every update manager detected across your library — Native Access, Waves Central, Plugin Alliance Installation Manager, and so on. Click <strong>Open</strong> on any one to launch it for a quick batch-update pass.
-          </p>
-        </div>
-
-        {apps.length > 0 && (
-          <div style={toolbarStyle}>
-            <div style={countLabelStyle}>
-              {apps.length} update {apps.length === 1 ? 'manager' : 'managers'} · {apps.reduce((n, a) => n + a.pluginCount, 0).toLocaleString()} plugins and apps{(() => {
-                const totalUpd = apps.reduce((n, a) => n + a.updateCount, 0);
-                return totalUpd > 0 ? <> · <span style={{ color: 'var(--warn, #ff9f5a)', fontWeight: 600 }}>{totalUpd} update{totalUpd === 1 ? '' : 's'} available</span></> : null;
-              })()}
-            </div>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-              {onCheckUpdates && (
-                <button
-                  type="button"
-                  onClick={onCheckUpdates}
-                  style={checkUpdatesButtonStyle}
-                >
-                  Check for updates
-                </button>
-              )}
-              <label style={sortLabelStyle}>Sort by</label>
-              <select
-                value={sortBy}
-                onChange={(e) => setSortBy(e.target.value)}
-                style={sortSelectStyle}
-              >
-                {SORT_OPTIONS.map((o) => (
-                  <option key={o.value} value={o.value}>{o.label}</option>
-                ))}
-              </select>
+    <div style={{ display: 'flex', flexDirection: 'column', flex: 1, minWidth: 0, minHeight: 0 }}>
+      {/* Header bar (2026-12-18): same pattern as the library's list header.
+       *  The page title and intro paragraph are gone; what the tab is for is
+       *  in the hover text of the summary, and Check for Updates lives in
+       *  the top bar like it does on the library tab. */}
+      {apps.length > 0 && (
+        <div className="lib-header managers-header">
+          <div
+            className="lib-header-text"
+            title="The update apps your plugins come with (Native Access, Waves Central, Plugin Alliance and so on). Open one to update everything it manages in one pass."
+          >
+            <span style={{ fontWeight: 600 }}>{apps.length}</span>
+            <span style={{ opacity: 0.65 }}> update {apps.length === 1 ? 'manager' : 'managers'} for </span>
+            <span style={{ fontWeight: 600 }}>{totalItems.toLocaleString()}</span>
+            <span style={{ opacity: 0.65 }}> plugins and apps</span>
+            {totalUpd > 0 && (
+              <>
+                <span style={{ opacity: 0.65 }}> · </span>
+                <span style={{ color: 'var(--warn)', fontWeight: 600 }}>{totalUpd.toLocaleString()} update{totalUpd === 1 ? '' : 's'} waiting</span>
+              </>
+            )}
+          </div>
+          <div className="lib-header-right">
+            <div className="list-controls">
+              <div className="select-wrap">
+                <label className="lh-wide">Sort</label>
+                <select value={sortBy} onChange={(e) => setSortBy(e.target.value)}>
+                  {SORT_OPTIONS.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
+                </select>
+              </div>
             </div>
           </div>
-        )}
-
+        </div>
+      )}
+    <div style={pageStyle}>
+      <div style={containerStyle}>
         {apps.length === 0 ? (
           <div style={emptyStyle}>
             <div style={{ fontSize: 32, marginBottom: 10, opacity: 0.5 }} aria-hidden="true">○</div>
@@ -184,6 +182,7 @@ export default function CompanionAppsView({ items, updates, onOpenCompanionApp, 
           </div>
         )}
       </div>
+    </div>
     </div>
   );
 }
@@ -260,52 +259,54 @@ function CompanionCard({ app, onOpen, onRescan }) {
         </div>
       )}
       <div style={cardNameStyle} title={app.name}>{app.name}</div>
-      <div style={cardMetaStyle}>
-        <span style={pluginCountStyle}>{app.pluginCount}</span>
-        <span style={pluginCountLabelStyle}>{app.unitLabel || (app.pluginCount === 1 ? 'plugin' : 'plugins')}</span>
-      </div>
-      {app.updateCount > 0 && (
-        <div style={updateBadgeStyle} title={`${app.updateCount} plugin${app.updateCount === 1 ? '' : 's'} have an update available`}>
-          <span style={updateBadgeDotStyle} aria-hidden="true" />
-          {app.updateCount} update{app.updateCount === 1 ? '' : 's'}
+      {/* The thing to act on is the update count, so it leads; the size of
+       *  the library behind it is context. */}
+      {app.updateCount > 0 ? (
+        <div style={headlineStyle} title={`${app.updateCount} of its ${app.pluginCount} ${app.unitLabel || 'plugins'} have an update available`}>
+          <span style={{ ...headlineNumStyle, color: 'var(--warn)' }}>{app.updateCount}</span>
+          <span style={headlineLabelStyle}>update{app.updateCount === 1 ? '' : 's'}</span>
+        </div>
+      ) : (
+        <div style={headlineStyle}>
+          <span style={{ ...headlineLabelStyle, color: 'var(--good)', fontSize: 13, fontWeight: 600 }}>
+            <Icon name="check" size={13} /> Up to date
+          </span>
         </div>
       )}
+      <div style={cardDevsStyle} title={devs.join(', ')}>
+        {app.pluginCount.toLocaleString()} {app.unitLabel || (app.pluginCount === 1 ? 'plugin' : 'plugins')}
+        {visibleDevs.length > 0 && <> · {visibleDevs.join(' · ')}</>}
+        {extraDevs > 0 && <span style={{ opacity: 0.6 }}> +{extraDevs} more</span>}
+      </div>
       {app.majorCount > 0 && (
-        <div style={{ fontSize: 11, color: 'var(--muted)', marginTop: 4 }} title={`${app.majorCount} plugin${app.majorCount === 1 ? ' has' : 's have'} a new major version out, which is usually a paid upgrade`}>
+        <div style={{ fontSize: 11, color: 'var(--muted)', marginTop: -8, marginBottom: 12 }} title={`${app.majorCount} plugin${app.majorCount === 1 ? ' has' : 's have'} a new major version out, which is usually a paid upgrade`}>
           {app.majorCount} major upgrade{app.majorCount === 1 ? '' : 's'}
         </div>
       )}
-      {visibleDevs.length > 0 && (
-        <div style={cardDevsStyle} title={devs.join(', ')}>
-          {visibleDevs.join(' · ')}
-          {extraDevs > 0 && <span style={{ opacity: 0.55 }}> +{extraDevs} more</span>}
-        </div>
-      )}
-      <button
-        type="button"
-        onClick={onOpen}
-        style={{
-          ...openButtonStyle,
-          background: hover ? 'var(--accent)' : 'color-mix(in srgb, var(--accent) 12%, transparent)',
-          color: hover ? '#fff' : 'var(--accent)',
-          borderColor: hover ? 'var(--accent)' : 'color-mix(in srgb, var(--accent) 30%, transparent)',
-        }}
-      >
-        Open
-      </button>
-      {onRescan && (
-        // After the user has run this update app, Plugr's last scan is
-        // stale — the card would keep showing the old update count until a
-        // full-library scan. This re-reads just this app's plugins.
+      <div style={actionsRowStyle}>
         <button
           type="button"
-          onClick={onRescan}
-          title={`Already updated in ${app.name}? Re-read the installed versions of its ${app.pluginCount} ${app.unitLabel || 'plugins'} and re-check them.`}
-          style={rescanLinkStyle}
+          className={`btn ${app.updateCount > 0 ? 'primary' : ''}`}
+          onClick={onOpen}
+          style={openBtnStyle}
+          title={`Open ${app.name}`}
         >
-          Rescan these
+          Open
         </button>
-      )}
+        {onRescan && (
+          // After the user has run this update app, Plugr's last scan is
+          // stale; this re-reads just this app's plugins and re-checks them.
+          <button
+            type="button"
+            className="btn icon-btn-square"
+            onClick={onRescan}
+            aria-label={`Rescan ${app.name}'s plugins`}
+            title={`Already updated in ${app.name}? Re-read the installed versions of its ${app.pluginCount} ${app.unitLabel || 'plugins'} and check them again.`}
+          >
+            <Icon name="refresh" size={14} />
+          </button>
+        )}
+      </div>
     </div>
   );
 }
@@ -319,10 +320,11 @@ const rescanLinkStyle = {
   cursor: 'pointer', textDecoration: 'underline', textUnderlineOffset: 2,
 };
 const pageStyle = {
-  flex: 1, minWidth: 0, overflow: 'auto',
-  padding: '32px 32px 80px',
+  flex: 1, minWidth: 0, minHeight: 0, overflow: 'auto',
+  padding: '20px 20px 80px',
 };
-const containerStyle = { maxWidth: 1180, margin: '0 auto' };
+// Full width so the grid lines up with the header bar's left edge.
+const containerStyle = {};
 const headerStyle = { marginBottom: 24 };
 const eyebrowStyle = {
   fontSize: 11, letterSpacing: '0.18em', fontWeight: 600,
@@ -459,3 +461,9 @@ const emptyStyle = {
   display: 'flex', flexDirection: 'column', alignItems: 'center',
   padding: '80px 20px', textAlign: 'center',
 };
+
+const headlineStyle = { display: 'flex', alignItems: 'baseline', justifyContent: 'center', gap: 6, marginBottom: 6, minHeight: 28 };
+const headlineNumStyle = { fontSize: 24, fontWeight: 700, fontVariantNumeric: 'tabular-nums', lineHeight: 1 };
+const headlineLabelStyle = { fontSize: 12, color: 'var(--muted)', display: 'inline-flex', alignItems: 'center', gap: 5 };
+const actionsRowStyle = { display: 'flex', alignItems: 'center', gap: 6, marginTop: 'auto' };
+const openBtnStyle = { height: 30, padding: '0 18px', fontSize: 12.5, fontWeight: 600 };

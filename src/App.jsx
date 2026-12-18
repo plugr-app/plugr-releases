@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useState, useCallback, useRef } from 'react';
-import { naturalCompare, isMajorUpgrade, isUpdateMuted, majorOf } from './util/format.js';
+import { naturalCompare, isMajorUpgrade, isUpdateMuted, majorOf, formatRelativeTime } from './util/format.js';
 import { isUncategorized } from './util/taxonomy.js';
-import { VolumeControl, LibraryTopControls, LibraryViewControls } from './components/Toolbar.jsx';
+import { VolumeControl, LibraryTopControls, LibraryViewControls, TopSearch } from './components/Toolbar.jsx';
 import Sidebar from './components/Sidebar.jsx';
 import LibraryView from './components/LibraryView.jsx';
 import UnmatchedReferencesList from './components/UnmatchedReferencesList.jsx';
@@ -2024,9 +2024,12 @@ export default function App() {
         case 'menu:exportBackup': runBackupExport(); break;
         case 'menu:importBackup': runBackupImport(); break;
         case 'menu:openCompanionApps': changeAppView('apps'); break;
-        case 'menu:focusSearch':
-          if (searchRef.current) searchRef.current.focus();
+        case 'menu:focusSearch': {
+          // Whichever tab is showing owns the search box in the top bar.
+          const el = document.querySelector('.tabbar .topbar-search input');
+          if (el) el.focus(); else if (searchRef.current) searchRef.current.focus();
           break;
+        }
         case 'menu:showTutorial':
           setTutorialShort(true);
           setShowTutorial(true);
@@ -2421,6 +2424,22 @@ export default function App() {
 
   // Same flow but for an explicit list of folder + file paths (used by
   // drag-and-drop and by 'Rescan all folders').
+  // Project search lives in the top bar (2026-12-18), so its text is held
+  // here rather than inside ProjectsView.
+  const [projectSearch, setProjectSearch] = useState('');
+  // Rescan everything we know about — folders that were added wholesale
+  // AND individual project files the user dragged in (those don't live
+  // under any tracked folder, so the folder walk alone would miss them).
+  function rescanAllProjects() {
+    const lib = projectLibrary || { folders: [], projects: [] };
+    const folders = lib.folders || [];
+    const projects = lib.projects || [];
+    const orphanFiles = projects
+      .filter((p) => p.path && !folders.some((f) => p.path === f || p.path.startsWith(f + '/')))
+      .map((p) => p.path);
+    runScanProjectPaths({ folders, files: orphanFiles });
+  }
+
   async function runScanProjectPaths({ folders = [], files = [] }) {
     if (!folders.length && !files.length) return;
     if (!requirePaid('projectScan', 'Rescanning project folders')) return;
@@ -5062,8 +5081,40 @@ export default function App() {
                 coverage={updateCoverage}
                 totalCount={visibleLibraryCount}
                 scannedAt={library.scannedAt}
+                updatesCheckedAt={updatesCheckedAt}
                 totalBytes={library.summary && library.summary.totalBytes}
               />
+            )}
+            {appView === 'projects' && projectLibrary && projectLibrary.projects && projectLibrary.projects.length > 0 && (
+              <>
+                <TopSearch value={projectSearch} onChange={setProjectSearch} hint="Search projects by name, path or DAW…" />
+                <button
+                  type="button"
+                  className={`btn topbar-btn icon-only ${progress && progress.phase === 'projects' ? 'busy' : ''}`}
+                  onClick={rescanAllProjects}
+                  disabled={!!(progress && progress.phase === 'projects')}
+                  aria-label="Rescan projects"
+                  title={`Rescan every project folder${projectLibrary.lastScannedAt ? ` (last scanned ${formatRelativeTime(projectLibrary.lastScannedAt)})` : ''}`}
+                >
+                  {progress && progress.phase === 'projects' ? <span className="btn-spinner" aria-hidden="true" /> : <Icon name="refresh" size={15} />}
+                </button>
+                <span className="topbar-divider" aria-hidden="true" />
+              </>
+            )}
+            {appView === 'apps' && (
+              <>
+                <button
+                  type="button"
+                  className={`btn topbar-btn primary ${checking ? 'busy' : ''}`}
+                  onClick={runUpdateCheck}
+                  disabled={checking || visibleLibraryCount === 0}
+                  title={checking ? 'Checking for updates…' : `Check every plugin for a newer version${updatesCheckedAt ? ` (last checked ${formatRelativeTime(updatesCheckedAt)})` : ''}`}
+                >
+                  {checking && <span className="btn-spinner" aria-hidden="true" />}
+                  {checking ? 'Checking…' : 'Check for Updates'}
+                </button>
+                <span className="topbar-divider" aria-hidden="true" />
+              </>
             )}
             <VolumeControl value={audioVolume} onChange={updateAudioVolume} />
             <button
@@ -5144,22 +5195,9 @@ export default function App() {
           customStatuses={customStatuses}
           libraryItems={displayedItems}
           onAddProjectFolder={runAddProjectFolder}
-          onRescanProjects={() => {
-            // Rescan everything we know about — folders that were
-            // added wholesale AND individual project files the user
-            // dragged in (those don't live under any tracked folder
-            // so the folder-walk alone would miss them).
-            const lib = projectLibrary || { folders: [], projects: [] };
-            const folders = lib.folders || [];
-            const projects = lib.projects || [];
-            const orphanFiles = projects
-              .filter((p) => {
-                if (!p.path) return false;
-                return !folders.some((f) => p.path === f || p.path.startsWith(f + '/'));
-              })
-              .map((p) => p.path);
-            runScanProjectPaths({ folders, files: orphanFiles });
-          }}
+          onRescanProjects={rescanAllProjects}
+          search={projectSearch}
+          onSearchChange={setProjectSearch}
           onClearProjects={async () => {
             await api.clearProjects();
             setProjectLibrary(null);
@@ -5269,22 +5307,7 @@ export default function App() {
           projectFilter={projectFilter}
           onProjectFilterChange={setProjectFilter}
           onAddProjectFolder={runAddProjectFolder}
-          onRescanProjects={() => {
-            // Rescan everything we know about — folders that were
-            // added wholesale AND individual project files the user
-            // dragged in (those don't live under any tracked folder
-            // so the folder-walk alone would miss them).
-            const lib = projectLibrary || { folders: [], projects: [] };
-            const folders = lib.folders || [];
-            const projects = lib.projects || [];
-            const orphanFiles = projects
-              .filter((p) => {
-                if (!p.path) return false;
-                return !folders.some((f) => p.path === f || p.path.startsWith(f + '/'));
-              })
-              .map((p) => p.path);
-            runScanProjectPaths({ folders, files: orphanFiles });
-          }}
+          onRescanProjects={rescanAllProjects}
           onClearProjects={async () => {
             await api.clearProjects();
             setProjectLibrary(null);
@@ -5364,20 +5387,24 @@ export default function App() {
                     <button
                       type="button"
                       onClick={() => setProjectFilter(projectFilter && projectFilter.kind === 'older' ? null : { kind: 'older' })}
-                      className="list-chip"
-                      title="Plugins your projects use in an older version than the one installed"
+                      className={`list-chip icon-chip ${projectFilter && projectFilter.kind === 'older' ? 'active' : ''}`}
+                      aria-label={`${unmatchedSplit.older.length} older versions`}
+                      title={`${unmatchedSplit.older.length} plugin${unmatchedSplit.older.length === 1 ? '' : 's'} your projects saved with an older version than the one installed. Click to list them.`}
                     >
-                      {unmatchedSplit.older.length} older version{unmatchedSplit.older.length === 1 ? '' : 's'}
+                      <Icon name="history" size={13} />
+                      {unmatchedSplit.older.length}
                     </button>
                   )}
                   {unmatchedSplit.missing.length > 0 && (
                     <button
                       type="button"
                       onClick={() => setProjectFilter(projectFilter && projectFilter.kind === 'unmatched' ? null : { kind: 'unmatched' })}
-                      className="list-chip"
-                      title="Plugins referenced by projects that aren't installed on this Mac"
+                      className={`list-chip icon-chip warn ${projectFilter && projectFilter.kind === 'unmatched' ? 'active' : ''}`}
+                      aria-label={`${unmatchedSplit.missing.length} not installed`}
+                      title={`${unmatchedSplit.missing.length} plugin${unmatchedSplit.missing.length === 1 ? '' : 's'} your projects use that aren't installed on this Mac. Those projects will open with them missing. Click to list them.`}
                     >
-                      {unmatchedSplit.missing.length} not installed
+                      <Icon name="alert" size={13} />
+                      {unmatchedSplit.missing.length}
                     </button>
                   )}
                   <LibraryViewControls

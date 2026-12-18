@@ -695,6 +695,7 @@ export default function Sidebar({
             title={`Visit each developer's website looking for an update source for the ${updateStatusCounts.nosource} plugin${updateStatusCounts.nosource === 1 ? '' : 's'} that don't have one.`}
           >
             <span className="row-label"><Icon name="search" size={13} className="row-icon" /> Find missing sources</span>
+            <span className="row-count">{updateStatusCounts.nosource}</span>
           </button>
         )}
         {trialCheckNote && (
