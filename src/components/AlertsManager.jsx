@@ -197,7 +197,7 @@ function AlertRow({ alert, onToggle, onDelete }) {
             padding: '2px 6px',
             borderRadius: 4,
             background: 'color-mix(in srgb, var(--accent) 24%, transparent)',
-            color: 'var(--accent)',
+            color: 'var(--accent-text)',
             flex: '0 0 auto',
           }}>{typeBadge}</span>
           <div style={{

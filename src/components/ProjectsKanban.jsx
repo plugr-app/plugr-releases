@@ -49,7 +49,7 @@ function DawLogoMini({ dawType, size = 14 }) {
   if (!src) {
     return (
       <span style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center',
-        width: size, height: size, fontSize: Math.round(size * 0.65), opacity: 0.45, flex: '0 0 auto', lineHeight: 1 }}
+        width: size, height: size, fontSize: Math.round(size * 0.65), color: 'var(--muted)', flex: '0 0 auto', lineHeight: 1 }}
         aria-hidden="true"><Icon name="music" size={Math.round(size * 0.7)} /></span>
     );
   }
@@ -119,7 +119,7 @@ function KanbanCard({ project, rating, tags, isDragging, isSelected, onClick }) 
           title={project.name}>{project.name}</span>
       </div>
       {(pluginCount > 0 || project.tempo != null || project.key || dateStr) && (
-        <div style={{ fontSize: 10, opacity: 0.48, marginTop: 5,
+        <div style={{ fontSize: 10, color: 'var(--muted)', marginTop: 5,
           display: 'flex', gap: 5, flexWrap: 'wrap', lineHeight: 1.4 }}>
           {pluginCount > 0 && <span>{pluginCount} plugin{pluginCount === 1 ? '' : 's'}</span>}
           {typeof project.tempo === 'number' && <span>{Math.round(project.tempo)} BPM</span>}
@@ -132,11 +132,11 @@ function KanbanCard({ project, rating, tags, isDragging, isSelected, onClick }) 
           {shownTags.map((t) => (
             <span key={t} style={{ fontSize: 10, padding: '1px 5px', borderRadius: 3, fontWeight: 500,
               background: 'var(--accent-soft)',
-              color: 'var(--accent)',
+              color: 'var(--accent-text)',
               maxWidth: 80, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>#{t}</span>
           ))}
           {tagOverflow > 0 && (
-            <span style={{ fontSize: 10, opacity: 0.4, fontWeight: 500 }}>+{tagOverflow}</span>
+            <span style={{ fontSize: 10, color: 'var(--muted)', fontWeight: 500 }}>+{tagOverflow}</span>
           )}
         </div>
       )}
@@ -179,12 +179,12 @@ function KanbanColumn({
           letterSpacing: '0.5px', opacity: 0.82, flex: 1,
           overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{label}</span>
         <span style={{ fontSize: 10, fontWeight: 600, background: 'rgba(127,127,127,0.18)',
-          borderRadius: 10, padding: '1px 7px', opacity: 0.65, flexShrink: 0 }}>{projects.length}</span>
+          borderRadius: 10, padding: '1px 7px', color: 'var(--text)', flexShrink: 0 }}>{projects.length}</span>
       </div>
-      <div style={{ flex: 1, overflowY: 'auto', padding: '8px 9px 12px',
+      <div tabIndex={0} role="region" aria-label={`${label} projects`} style={{ flex: 1, overflowY: 'auto', padding: '8px 9px 12px',
         display: 'flex', flexDirection: 'column', gap: 7 }}>
         {projects.length === 0 ? (
-          <div style={{ fontSize: 11, opacity: 0.3, textAlign: 'center',
+          <div style={{ fontSize: 11, color: 'var(--muted)', textAlign: 'center',
             padding: '24px 0', fontStyle: 'italic' }}>
             {isDragOver ? 'Drop here' : 'No projects'}
           </div>
@@ -214,7 +214,7 @@ function KanbanColumn({
         {projects.length > 0 && isDragOver && (
           <div style={{ height: 36, borderRadius: 6, marginTop: 2,
             border: '2px dashed color-mix(in srgb, var(--accent) 40%, transparent)',
-            opacity: 0.5 }} />
+            color: 'var(--muted)'}} />
         )}
       </div>
     </div>
@@ -279,7 +279,7 @@ function KanbanDetailPanel({
       </div>
 
       {/* Meta strip */}
-      <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', fontSize: 11, opacity: 0.55, flexShrink: 0 }}>
+      <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', fontSize: 11, color: 'var(--muted)', flexShrink: 0 }}>
         {pluginCount > 0 && <span>{pluginCount} plugin{pluginCount === 1 ? '' : 's'}</span>}
         {typeof project.tempo === 'number' && <span>{Math.round(project.tempo)} BPM</span>}
         {project.key && <span>{project.key}</span>}
@@ -307,7 +307,7 @@ function KanbanDetailPanel({
       {/* Status */}
       <div style={{ flexShrink: 0 }}>
         <div style={{ fontSize: 10, fontWeight: 700, textTransform: 'uppercase',
-          letterSpacing: '0.5px', opacity: 0.55, marginBottom: 7 }}>Status</div>
+          letterSpacing: '0.5px', color: 'var(--muted)', marginBottom: 7 }}>Status</div>
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: 5 }}>
           <button type="button"
             onClick={() => onSetStatus && onSetStatus(project.id, null)}
@@ -326,7 +326,7 @@ function KanbanDetailPanel({
                 fontWeight: 600, border: '1px solid',
                 background: status === s.id ? `${s.color}28` : 'transparent',
                 borderColor: status === s.id ? s.color : 'rgba(127,127,127,0.2)',
-                color: status === s.id ? s.color : 'inherit',
+                color: status === s.id ? `color-mix(in srgb, ${s.color} 30%, var(--text))` : 'inherit',
                 opacity: status === s.id ? 1 : 0.55,
               }}>{s.label}</button>
           ))}
@@ -336,7 +336,7 @@ function KanbanDetailPanel({
       {/* Rating */}
       <div style={{ flexShrink: 0 }}>
         <div style={{ fontSize: 10, fontWeight: 700, textTransform: 'uppercase',
-          letterSpacing: '0.5px', opacity: 0.55, marginBottom: 7 }}>Rating</div>
+          letterSpacing: '0.5px', color: 'var(--muted)', marginBottom: 7 }}>Rating</div>
         <div style={{ display: 'flex', gap: 5 }}>
           {RATINGS.map((r) => (
             <button key={r} type="button"
@@ -356,14 +356,14 @@ function KanbanDetailPanel({
       {/* Tags */}
       <div style={{ flexShrink: 0 }}>
         <div style={{ fontSize: 10, fontWeight: 700, textTransform: 'uppercase',
-          letterSpacing: '0.5px', opacity: 0.55, marginBottom: 7 }}>Tags</div>
+          letterSpacing: '0.5px', color: 'var(--muted)', marginBottom: 7 }}>Tags</div>
         {(tags || []).length > 0 && (
           <div style={{ display: 'flex', flexWrap: 'wrap', gap: 4, marginBottom: 6 }}>
             {(tags || []).map((t) => (
               <span key={t} style={{ display: 'inline-flex', alignItems: 'center', gap: 3,
                 fontSize: 10.5, padding: '2px 7px', borderRadius: 4, fontWeight: 500,
                 background: 'var(--accent-soft)',
-                color: 'var(--accent)' }}>
+                color: 'var(--accent-text)' }}>
                 #{t}
                 <button type="button" onClick={() => removeTag(t)}
                   style={{ background: 'none', border: 'none', cursor: 'pointer',
@@ -401,7 +401,7 @@ function KanbanDetailPanel({
       {/* Notes */}
       <div style={{ flexShrink: 0 }}>
         <div style={{ fontSize: 10, fontWeight: 700, textTransform: 'uppercase',
-          letterSpacing: '0.5px', opacity: 0.55, marginBottom: 7 }}>Notes</div>
+          letterSpacing: '0.5px', color: 'var(--muted)', marginBottom: 7 }}>Notes</div>
         <textarea
           value={notesDraft}
           onChange={(e) => persistNotes(e.target.value)}
@@ -429,7 +429,7 @@ function KanbanDetailPanel({
         return (
           <div style={{ flexShrink: 0 }}>
             <div style={{ fontSize: 10, fontWeight: 700, textTransform: 'uppercase',
-              letterSpacing: '0.5px', opacity: 0.55, marginBottom: 7 }}>
+              letterSpacing: '0.5px', color: 'var(--muted)', marginBottom: 7 }}>
               Bounces ({effective.length})
             </div>
             <div style={{ display: 'flex', flexDirection: 'column', gap: 7 }}>
@@ -437,7 +437,7 @@ function KanbanDetailPanel({
                 const name = bouncePath.split('/').pop() || bouncePath;
                 return (
                   <div key={i}>
-                    <div style={{ fontSize: 10, opacity: 0.5, overflow: 'hidden',
+                    <div style={{ fontSize: 10, color: 'var(--muted)', overflow: 'hidden',
                       textOverflow: 'ellipsis', whiteSpace: 'nowrap', marginBottom: 2 }}
                       title={bouncePath}>{name}</div>
                     <audio
@@ -458,7 +458,7 @@ function KanbanDetailPanel({
       {pluginCount > 0 && (
         <div style={{ flexShrink: 0 }}>
           <div style={{ fontSize: 10, fontWeight: 700, textTransform: 'uppercase',
-            letterSpacing: '0.5px', opacity: 0.55, marginBottom: 7 }}>
+            letterSpacing: '0.5px', color: 'var(--muted)', marginBottom: 7 }}>
             Plugins ({pluginCount})
           </div>
           <div style={{ display: 'flex', flexDirection: 'column', gap: 3 }}>
@@ -470,7 +470,7 @@ function KanbanDetailPanel({
               </div>
             ))}
             {pluginCount > 30 && (
-              <div style={{ fontSize: 10, opacity: 0.4 }}>+{pluginCount - 30} more</div>
+              <div style={{ fontSize: 10, color: 'var(--muted)'}}>+{pluginCount - 30} more</div>
             )}
           </div>
         </div>
@@ -527,6 +527,9 @@ export default function ProjectsKanban({
     <div style={{ flex: 1, minHeight: 'calc(100vh - 96px)', display: 'flex', flexDirection: 'row', overflow: 'hidden' }}>
       {/* Scrollable columns area */}
       <div
+        tabIndex={0}
+        role="region"
+        aria-label="Project board"
         style={{ flex: 1, minWidth: 0, overflowX: 'auto', overflowY: 'hidden',
           display: 'flex', flexDirection: 'row', alignItems: 'stretch',
           padding: '12px 16px 20px', gap: 10 }}

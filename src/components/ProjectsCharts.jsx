@@ -86,7 +86,7 @@ function ChartShell({ title, subtitle, children, footer, height = 280 }) {
       <div style={{ marginBottom: '8px' }}>
         <div style={{ fontSize: '13px', fontWeight: 600, letterSpacing: '0.2px' }}>{title}</div>
         {subtitle && (
-          <div style={{ fontSize: '11px', opacity: 0.6, marginTop: '2px' }}>{subtitle}</div>
+          <div style={{ fontSize: '11px', color: 'var(--muted)', marginTop: '2px' }}>{subtitle}</div>
         )}
       </div>
       <div style={{ flex: 1, minHeight: height, display: 'flex', alignItems: 'stretch' }}>
@@ -132,7 +132,7 @@ function UnattributedFooter({ count, unnamed = 0, onSelect, selected }) {
         </div>
       )}
       {unnamed > 0 && (
-        <div style={{ fontSize: '11px', opacity: 0.5, lineHeight: 1.4 }}>
+        <div style={{ fontSize: '11px', color: 'var(--muted)', lineHeight: 1.4 }}>
           {unnamed.toLocaleString()} more were saved by the DAW without a plugin name, so they aren't counted.
         </div>
       )}
@@ -237,10 +237,10 @@ function HorizontalBars({ rows, maxRows = 20, accent, onSelect, selectedKey, tot
                 }}
               />
             </div>
-            <div style={{ fontSize: '11px', opacity: 0.7, textAlign: 'right', fontVariantNumeric: 'tabular-nums', whiteSpace: 'nowrap' }}>
+            <div style={{ fontSize: '11px', color: 'var(--muted)', textAlign: 'right', fontVariantNumeric: 'tabular-nums', whiteSpace: 'nowrap' }}>
               {row.value.toLocaleString()}
               {hasPercent && (
-                <span style={{ opacity: 0.55, marginLeft: 4 }}>
+                <span style={{ color: 'var(--muted)', marginLeft: 4 }}>
                   · {Math.round((row.value / totalDenominator) * 100)}%
                 </span>
               )}
@@ -254,7 +254,7 @@ function HorizontalBars({ rows, maxRows = 20, accent, onSelect, selectedKey, tot
 
 function EmptyState({ label }) {
   return (
-    <div style={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', opacity: 0.5, fontSize: '12px', padding: '20px' }}>
+    <div style={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--muted)', fontSize: '12px', padding: '20px' }}>
       {label}
     </div>
   );
@@ -625,7 +625,7 @@ export function CategoryDonut({ projects, libraryItems, size = 240, onSelect, se
               >
                 <span style={{ width: '10px', height: '10px', borderRadius: '2px', background: s.color, flex: '0 0 auto' }} />
                 <span style={{ flex: 1, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', fontWeight: isSelected || isHovered ? 600 : 400 }}>{s.label}</span>
-                <span style={{ opacity: 0.6, fontVariantNumeric: 'tabular-nums' }}>{s.value.toLocaleString()}</span>
+                <span style={{ color: 'var(--muted)', fontVariantNumeric: 'tabular-nums' }}>{s.value.toLocaleString()}</span>
               </RowEl>
             );
           })}

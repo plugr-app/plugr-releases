@@ -1035,13 +1035,12 @@ function FilterPill({ active, onClick, label, count, activeColor, title }) {
           style={{
             background: active
               ? `color-mix(in srgb, ${activeColor} 35%, transparent)`
-              : 'color-mix(in srgb, currentColor 12%, transparent)',
+              : 'color-mix(in srgb, currentColor 9%, transparent)',
             color: active ? activeColor : 'inherit',
             fontSize: '11px',
             padding: '0 6px',
             borderRadius: '8px',
             fontVariantNumeric: 'tabular-nums',
-            opacity: active ? 1 : 0.75,
           }}
         >
           {count.toLocaleString()}
@@ -1059,7 +1058,7 @@ function Section({ title, open, onToggle, children, sortControl, dragHandleProps
           <span
             className="section-drag-handle"
             title="Drag to reorder this section"
-            aria-label="Drag to reorder"
+            aria-hidden="true"
             {...dragHandleProps}
           >
             <svg viewBox="0 0 8 12" width="8" height="12" aria-hidden="true">

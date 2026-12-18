@@ -5129,7 +5129,7 @@ export default function App() {
               <>
                 <div className="select-wrap topbar-select">
                   <label>Sort</label>
-                  <select value={managerSort} onChange={(e) => applyManagerSort(e.target.value)}>
+                  <select value={managerSort} onChange={(e) => applyManagerSort(e.target.value)} aria-label="Sort update managers">
                     {MANAGER_SORT_OPTIONS.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
                   </select>
                 </div>
@@ -5391,18 +5391,18 @@ export default function App() {
               <div className="lib-header">
                 {projectLibrary && projectLibrary.projects && projectLibrary.projects.length > 0 ? (
                   <div className="lib-header-text">
-                    <span style={{ opacity: 0.65 }}>You use </span>
+                    <span style={{ color: 'var(--muted)'}}>You use </span>
                     <button
                       type="button"
                       onClick={() => setProjectFilter(projectFilter && projectFilter.kind === 'mostUsed' ? null : { kind: 'mostUsed' })}
-                      style={{ background: 'none', border: 'none', color: 'var(--accent)', cursor: 'pointer', fontWeight: 600, padding: 0, fontSize: 'inherit' }}
+                      style={{ background: 'none', border: 'none', color: 'var(--accent-text)', cursor: 'pointer', fontWeight: 600, padding: 0, fontSize: 'inherit' }}
                       title="Click to filter to just the plugins used in your projects"
                     >
                       {(groupFormats ? usedGroupKeys.size : projectMatch.usedItemIds.size).toLocaleString()}
                     </button>
-                    <span style={{ opacity: 0.65 }}> of your </span>
+                    <span style={{ color: 'var(--muted)'}}> of your </span>
                     <span style={{ fontWeight: 600 }}>{visibleLibraryCount.toLocaleString()}</span>
-                    <span style={{ opacity: 0.65 }}><span className="lh-wide"> plugins and apps</span>
+                    <span style={{ color: 'var(--muted)'}}><span className="lh-wide"> plugins and apps</span>
                       {' '}({Math.round(((groupFormats ? usedGroupKeys.size : projectMatch.usedItemIds.size) / Math.max(1, visibleLibraryCount)) * 100)}%)
                       {' '}across {projectLibrary.projects.length.toLocaleString()} project{projectLibrary.projects.length === 1 ? '' : 's'}
                     </span>
@@ -5410,7 +5410,7 @@ export default function App() {
                 ) : (
                   <div className="lib-header-text">
                     <span style={{ fontWeight: 600 }}>{visibleLibraryCount.toLocaleString()}</span>
-                    <span style={{ opacity: 0.65 }}> plugins and apps</span>
+                    <span style={{ color: 'var(--muted)'}}> plugins and apps</span>
                   </div>
                 )}
                   <div className="lib-header-right">

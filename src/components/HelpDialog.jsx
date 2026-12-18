@@ -149,7 +149,7 @@ function PreferencesTab({ defaultTabPref, onDefaultTabPrefChange, currencyPref, 
             />
             <span>
               <span style={{ fontWeight: 600 }}>{o.label}</span>
-              <span style={{ display: 'block', fontSize: 12, opacity: 0.65, marginTop: 2 }}>
+              <span style={{ display: 'block', fontSize: 12, color: 'var(--muted)', marginTop: 2 }}>
                 {o.hint}
               </span>
             </span>
@@ -180,8 +180,8 @@ function PreferencesTab({ defaultTabPref, onDefaultTabPrefChange, currencyPref, 
                 padding: '6px 14px',
                 borderRadius: 999,
                 border: '1px solid var(--border-color, rgba(255,255,255,0.12))',
-                background: active ? 'var(--accent)' : 'transparent',
-                color: active ? 'var(--on-accent)' : 'inherit',
+                background: active ? 'var(--btn-primary-bg)' : 'transparent',
+                color: active ? 'var(--btn-primary-fg)' : 'inherit',
                 fontWeight: active ? 600 : 500,
                 cursor: 'pointer',
               }}
@@ -234,7 +234,7 @@ function PreferencesTab({ defaultTabPref, onDefaultTabPrefChange, currencyPref, 
           />
           <span>
             <span style={{ fontWeight: 600 }}>Explain the filters on hover</span>
-            <span style={{ display: 'block', fontSize: 12, opacity: 0.65, marginTop: 2 }}>
+            <span style={{ display: 'block', fontSize: 12, color: 'var(--muted)', marginTop: 2 }}>
               Hovering an Update status filter shows a short explanation of what it means — what “Check manually” is telling you, and what to do about “No source yet”.
             </span>
           </span>
@@ -248,7 +248,7 @@ function PreferencesTab({ defaultTabPref, onDefaultTabPrefChange, currencyPref, 
           />
           <span>
             <span style={{ fontWeight: 600 }}>Show items that can’t be update-checked</span>
-            <span style={{ display: 'block', fontSize: 12, opacity: 0.65, marginTop: 2 }}>
+            <span style={{ display: 'block', fontSize: 12, color: 'var(--muted)', marginTop: 2 }}>
               Uninstallers, AAX/AU/VST3 format shells and helper binaries aren’t products, so Plugr hides them rather than reporting an update status it can’t have. Turn this on to see them in the library — they’re always available under Hidden.
             </span>
           </span>
@@ -302,7 +302,7 @@ function PreferencesTab({ defaultTabPref, onDefaultTabPrefChange, currencyPref, 
         </button>
       </div>
       {(!supportConfig.supportUrl && !supportConfig.bugReportEnabled) && (
-        <p style={{ fontSize: 12, opacity: 0.6, marginTop: 8, fontStyle: 'italic' }}>
+        <p style={{ fontSize: 12, color: 'var(--muted)', marginTop: 8, fontStyle: 'italic' }}>
           Both are disabled because they’re not configured yet — set them up in
           electron/lib/supportConfig.cjs.
         </p>
@@ -339,7 +339,7 @@ function PreferencesTab({ defaultTabPref, onDefaultTabPrefChange, currencyPref, 
        *  retain the diagnostic capability for future debugging. */}
       {supportConfig.isDevMode && (
         <>
-          <h3 style={{ marginTop: 28 }}>Diagnostics <span style={{ fontSize: 10, opacity: 0.5, fontWeight: 400, letterSpacing: '1px', marginLeft: 6 }}>DEV ONLY</span></h3>
+          <h3 style={{ marginTop: 28 }}>Diagnostics <span style={{ fontSize: 10, color: 'var(--muted)', fontWeight: 400, letterSpacing: '1px', marginLeft: 6 }}>DEV ONLY</span></h3>
           <p style={{ fontSize: 13, opacity: 0.8 }}>
             Plugr counts every outbound deal click locally. Useful for comparing against
             what your affiliate dashboard reports — if numbers differ, the gap is
@@ -364,7 +364,7 @@ function ClickCountsTable({ clickCounts }) {
   const entries = Object.entries(clickCounts || {});
   if (entries.length === 0) {
     return (
-      <p style={{ fontSize: 12, opacity: 0.6, marginTop: 8, fontStyle: 'italic' }}>
+      <p style={{ fontSize: 12, color: 'var(--muted)', marginTop: 8, fontStyle: 'italic' }}>
         No deal clicks recorded yet. Click any deal in the Deals tab to start counting.
       </p>
     );
@@ -444,7 +444,7 @@ function BugReportDialog({ onClose, api, pushToast }) {
           </p>
 
           <label style={{ display: 'block', fontSize: 12, fontWeight: 600, marginTop: 16, marginBottom: 4 }}>
-            Title <span style={{ color: 'var(--accent)' }}>*</span>
+            Title <span style={{ color: 'var(--accent-text)' }}>*</span>
           </label>
           <input
             type="text" value={title} onChange={(e) => setTitle(e.target.value)}
@@ -454,7 +454,7 @@ function BugReportDialog({ onClose, api, pushToast }) {
           />
 
           <label style={{ display: 'block', fontSize: 12, fontWeight: 600, marginTop: 12, marginBottom: 4 }}>
-            What happened? <span style={{ color: 'var(--accent)' }}>*</span>
+            What happened? <span style={{ color: 'var(--accent-text)' }}>*</span>
           </label>
           <textarea
             value={description} onChange={(e) => setDescription(e.target.value)}
@@ -462,7 +462,7 @@ function BugReportDialog({ onClose, api, pushToast }) {
             rows={5} style={{ ...inputStyle, resize: 'vertical' }}
             disabled={submitting || submitted}
           />
-          <p style={{ fontSize: 11.5, opacity: 0.6, marginTop: 4, marginBottom: 0, lineHeight: 1.45 }}>
+          <p style={{ fontSize: 11.5, color: 'var(--muted)', marginTop: 4, marginBottom: 0, lineHeight: 1.45 }}>
             Got a screenshot or recording? Upload it to Dropbox, iCloud, or imgur and paste the link above.
           </p>
 
@@ -618,7 +618,7 @@ function ClaudeConnectorSection({ api, pushToast }) {
           <CopyRow text={info.mcpConfigJson} multiline />
         </div>
       )}
-      <p style={{ fontSize: 12, opacity: 0.6, marginTop: 10 }}>
+      <p style={{ fontSize: 12, color: 'var(--muted)', marginTop: 10 }}>
         Part of paid Plugr, and included in the free trial. Plugr needs to be open (it can run in the menu bar). Your library stays on this Mac: the AI app reads it through Plugr, and only what it needs for your question goes to Anthropic or OpenAI as part of the conversation. ChatGPT works in its Mac app, not on the web.
       </p>
     </>
@@ -691,7 +691,7 @@ function BackgroundModeSection({ api, pushToast }) {
           />
           <span>
             <span style={{ fontWeight: 600 }}>Run in menu bar</span>
-            <span style={{ display: 'block', fontSize: 12, opacity: 0.65, marginTop: 2 }}>
+            <span style={{ display: 'block', fontSize: 12, color: 'var(--muted)', marginTop: 2 }}>
               Closing the Plugr window hides it to a small icon in the macOS menu bar. Deal alerts keep working. Pick Quit Plugr from the menu bar icon to fully shut down.
             </span>
           </span>
@@ -706,7 +706,7 @@ function BackgroundModeSection({ api, pushToast }) {
           />
           <span>
             <span style={{ fontWeight: 600 }}>Launch Plugr at login</span>
-            <span style={{ display: 'block', fontSize: 12, opacity: 0.65, marginTop: 2 }}>
+            <span style={{ display: 'block', fontSize: 12, color: 'var(--muted)', marginTop: 2 }}>
               macOS starts Plugr automatically when you log in. Pairs well with "Run in menu bar" so deal alerts are always live without thinking about it.
             </span>
           </span>
@@ -1100,7 +1100,7 @@ function SyncTab({ api, pushToast }) {
             <div style={{ fontWeight: 600, fontSize: '13px', marginBottom: '2px' }}>
               {status && status.enabled ? 'Syncing via iCloud' : 'Not syncing'}
             </div>
-            <div style={{ fontSize: '11px', opacity: 0.6 }}>
+            <div style={{ fontSize: '11px', color: 'var(--muted)'}}>
               {!status
                 ? 'Checking…'
                 : !status.available
@@ -1164,7 +1164,7 @@ function PrefCheck({ checked, onChange, title, hint }) {
       <input type="checkbox" checked={!!checked} onChange={(e) => onChange && onChange(e.target.checked)} style={{ marginTop: 3 }} />
       <span>
         <span style={{ fontWeight: 600 }}>{title}</span>
-        <span style={{ display: 'block', fontSize: 12, opacity: 0.65, marginTop: 2 }}>{hint}</span>
+        <span style={{ display: 'block', fontSize: 12, color: 'var(--muted)', marginTop: 2 }}>{hint}</span>
       </span>
     </label>
   );

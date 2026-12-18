@@ -35,7 +35,7 @@ export default function UnmatchedReferencesList({ references, projects, onOpenEx
     <div style={{ flex: 1, minWidth: 0, overflow: 'auto', padding: '20px 24px 40px' }}>
       <div style={{ maxWidth: 1080, margin: '0 auto' }}>
         <div style={{ marginBottom: 20 }}>
-          <div style={{ fontSize: 11, letterSpacing: '0.18em', fontWeight: 600, color: 'var(--accent)', marginBottom: 6, opacity: 0.85 }}>
+          <div style={{ fontSize: 11, letterSpacing: '0.18em', fontWeight: 600, color: 'var(--accent-text)', marginBottom: 6, opacity: 0.85 }}>
             {older ? 'OLDER VERSIONS IN YOUR PROJECTS' : 'REFERENCED BUT NOT INSTALLED'}
           </div>
           <h1 style={{ margin: '0 0 6px 0', fontSize: 24, fontWeight: 700 }}>
@@ -130,7 +130,7 @@ export default function UnmatchedReferencesList({ references, projects, onOpenEx
                           padding: '2px 6px',
                           borderRadius: 4,
                           background: 'color-mix(in srgb, var(--accent) 14%, transparent)',
-                          color: 'var(--accent)',
+                          color: 'var(--accent-text)',
                         }}>{String(f).toUpperCase()}</span>
                       ))}
                     </div>

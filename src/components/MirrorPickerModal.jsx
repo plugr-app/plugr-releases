@@ -217,7 +217,7 @@ export default function MirrorPickerModal({ item, allItems, onClose, onPick, tar
                         padding: '2px 6px',
                         borderRadius: 10,
                         background: 'color-mix(in srgb, var(--accent) 18%, transparent)',
-                        color: 'var(--accent)',
+                        color: 'var(--accent-text)',
                         whiteSpace: 'nowrap',
                       }}
                     >

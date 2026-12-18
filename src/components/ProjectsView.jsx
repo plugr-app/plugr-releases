@@ -791,7 +791,7 @@ function ProjectsViewInner({
   if (projects.length === 0) {
     return (
       <div className="projects-view-empty" style={{ padding: '60px 32px', maxWidth: '640px', margin: '0 auto', textAlign: 'center' }}>
-        <div style={{ marginBottom: '16px', opacity: 0.4 }}><Icon name="sliders" size={44} strokeWidth={1.5} /></div>
+        <div style={{ marginBottom: '16px', color: 'var(--muted)'}}><Icon name="sliders" size={44} strokeWidth={1.5} /></div>
         <h2 style={{ margin: 0, fontSize: '20px', fontWeight: 600 }}>Project organizer</h2>
         <p style={{ marginTop: '12px', marginBottom: '20px', lineHeight: 1.6, opacity: 0.75, fontSize: '14px' }}>
           Point Plugr at a folder of DAW projects (Ableton <code>.als</code>, FL Studio <code>.flp</code>,
@@ -805,7 +805,7 @@ function ProjectsViewInner({
           onClick={onAddProjectFolder}
           style={{ padding: '10px 20px', fontSize: '14px' }}
         >+ Add folder of projects…</button>
-        <p style={{ marginTop: '16px', fontSize: '12px', opacity: 0.55 }}>
+        <p style={{ marginTop: '16px', fontSize: '12px', color: 'var(--muted)'}}>
           You can also drop project files anywhere in the Plugr window to scan them.
         </p>
       </div>
@@ -843,12 +843,12 @@ function ProjectsViewInner({
             title={`${folders.length === 0 ? 'Added individually' : `From ${folders.length === 1 ? '1 folder' : `${folders.length} folders`}`}${projectLibrary.lastScannedAt ? ` · last scanned ${formatDate(projectLibrary.lastScannedAt)}` : ''}`}
           >
             <span style={{ fontWeight: 600 }}>{visibleProjects.length === projects.length ? projects.length.toLocaleString() : `${visibleProjects.length.toLocaleString()} of ${projects.length.toLocaleString()}`}</span>
-            <span style={{ opacity: 0.65 }}> project{projects.length === 1 ? '' : 's'}</span>
+            <span style={{ color: 'var(--muted)'}}> project{projects.length === 1 ? '' : 's'}</span>
           </div>
           <div className="list-controls projects-filters">
             <div className="select-wrap">
               <label className="lh-wide">Sort</label>
-              <select value={sortBy} onChange={(e) => setSortBy(e.target.value)} title="Sort projects">
+              <select value={sortBy} onChange={(e) => setSortBy(e.target.value)} title="Sort projects" aria-label="Sort projects">
                 <option value="modified">Recently modified</option>
                 <option value="name">Name (A–Z)</option>
                 <option value="pluginCount">Most plugins</option>
@@ -936,7 +936,7 @@ function ProjectsViewInner({
             )}
           </div>
           <div className="list-controls projects-actions">
-            <div className="view-toggle" role="tablist" aria-label="View mode">
+            <div className="view-toggle" role="group" aria-label="View mode">
               <button type="button" className={viewMode === 'list' ? 'active' : ''} onClick={() => setViewMode('list')} title="List view" aria-pressed={viewMode === 'list'}>
                 <Icon name="list" size={14} />
               </button>
@@ -1060,7 +1060,7 @@ function ProjectsViewInner({
             }}
           >
             {visibleProjects.length === 0 ? (
-              <div style={{ gridColumn: '1 / -1', padding: '40px 20px', textAlign: 'center', opacity: 0.6, fontSize: '13px' }}>
+              <div style={{ gridColumn: '1 / -1', padding: '40px 20px', textAlign: 'center', color: 'var(--muted)', fontSize: '13px' }}>
                 No projects match your filters.
               </div>
             ) : (
@@ -1233,14 +1233,14 @@ function ManageFoldersDialog({ folders, projects, onClose, onAddFolder, onRemove
       >
         <div style={{ padding: '14px 18px', borderBottom: '1px solid var(--line, rgba(127,127,127,0.18))' }}>
           <div style={{ fontSize: '15px', fontWeight: 600 }}>Project Folders</div>
-          <div style={{ fontSize: '12px', opacity: 0.65, marginTop: '2px' }}>
+          <div style={{ fontSize: '12px', color: 'var(--muted)', marginTop: '2px' }}>
             Plugr scans these folders for DAW projects. Removing a folder stops future
             rescans for everything inside it.
           </div>
         </div>
         <div style={{ padding: '12px 18px', overflowY: 'auto', flex: 1 }}>
           {folders.length === 0 ? (
-            <div style={{ fontSize: '13px', opacity: 0.65, padding: '12px 0', textAlign: 'center' }}>
+            <div style={{ fontSize: '13px', color: 'var(--muted)', padding: '12px 0', textAlign: 'center' }}>
               No folders yet. Click <strong>Add folder…</strong> to point Plugr at a directory of projects.
             </div>
           ) : (
@@ -1272,7 +1272,7 @@ function ManageFoldersDialog({ folders, projects, onClose, onAddFolder, onRemove
                           whiteSpace: 'nowrap',
                         }}
                       >{f}</div>
-                      <div style={{ fontSize: '11px', opacity: 0.65, marginTop: '2px' }}>
+                      <div style={{ fontSize: '11px', color: 'var(--muted)', marginTop: '2px' }}>
                         {count} project{count === 1 ? '' : 's'} scanned from here
                       </div>
                     </div>
@@ -1281,7 +1281,7 @@ function ManageFoldersDialog({ folders, projects, onClose, onAddFolder, onRemove
                       className="btn btn-small btn-ghost"
                       onClick={() => handleRemove(f)}
                       title="Remove this folder from Plugr's watch list"
-                      style={{ color: 'var(--bad, #c63a3a)' }}
+                      style={{ color: 'var(--bad-text)' }}
                     >Remove</button>
                   </div>
                 );
@@ -1418,7 +1418,7 @@ const ProjectRowCells = React.memo(function ProjectRowCells({
     <>
       {/* 7 cells in the same grid as the header, one per column. */}
       <RowCell first zebra={zebra} align="right">
-        <span style={{ fontSize: '11px', opacity: 0.45, fontVariantNumeric: 'tabular-nums' }}>{rowIndex}</span>
+        <span style={{ fontSize: '11px', color: 'var(--muted)', fontVariantNumeric: 'tabular-nums' }}>{rowIndex}</span>
       </RowCell>
       <RowCell zebra={zebra}>
         <DawLogo dawType={project.dawType} size={28} />
@@ -1445,7 +1445,7 @@ const ProjectRowCells = React.memo(function ProjectRowCells({
                   display: 'inline-flex', alignItems: 'center', justifyContent: 'center',
                   width: 18, height: 18, borderRadius: '50%',
                   background: 'var(--warn-bg, rgba(255, 180, 84, 0.18))',
-                  color: 'var(--warn, #ffb454)',
+                  color: 'var(--warn-text)',
                   fontSize: 11, fontWeight: 800, flex: '0 0 auto',
                   cursor: 'help',
                 }}
@@ -1459,9 +1459,9 @@ const ProjectRowCells = React.memo(function ProjectRowCells({
             )}
             <span style={{ overflow: 'hidden', textOverflow: 'ellipsis' }}>{project.name}</span>
           </div>
-          <div style={{ fontSize: '11px', opacity: 0.55, marginTop: '2px', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+          <div style={{ fontSize: '11px', color: 'var(--muted)', marginTop: '2px', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
             {project.missing
-              ? <span style={{ color: 'var(--warn, #ffb454)' }}>File not found · </span>
+              ? <span style={{ color: 'var(--warn-text)' }}>File not found · </span>
               : null}
             {pluginCount} plugin{pluginCount === 1 ? '' : 's'}
             {instanceCount !== pluginCount ? ` · ${instanceCount} instances` : ''}
@@ -1480,7 +1480,7 @@ const ProjectRowCells = React.memo(function ProjectRowCells({
             ? (Number.isInteger(project.tempo) ? project.tempo : project.tempo.toFixed(1))
             : '—'}
           {project.tempo != null && (
-            <span style={{ fontSize: '10px', opacity: 0.5, marginLeft: '3px', fontWeight: 500 }}>BPM</span>
+            <span style={{ fontSize: '10px', color: 'var(--muted)', marginLeft: '3px', fontWeight: 500 }}>BPM</span>
           )}
         </span>
       </RowCell>
@@ -1536,7 +1536,7 @@ const ProjectRowCells = React.memo(function ProjectRowCells({
         <div style={{ gridColumn: '1 / -1', borderBottom: ROW_BORDER, padding: '14px 16px 18px 64px', background: 'rgba(0,0,0,0.08)', display: 'flex', flexDirection: 'column', gap: '16px' }}>
           {project.dawVersion && (
             <div style={{ fontSize: '12px', opacity: 0.7, display: 'flex', gap: '6px', alignItems: 'baseline' }}>
-              <span style={{ opacity: 0.55, fontSize: '11px', textTransform: 'uppercase', letterSpacing: '0.4px', fontWeight: 600 }}>Saved in</span>
+              <span style={{ color: 'var(--muted)', fontSize: '11px', textTransform: 'uppercase', letterSpacing: '0.4px', fontWeight: 600 }}>Saved in</span>
               <span style={{ fontWeight: 500 }}>{project.dawVersion}</span>
             </div>
           )}
@@ -1550,16 +1550,16 @@ const ProjectRowCells = React.memo(function ProjectRowCells({
             onRemoveManualBounce={onRemoveManualBounce}
             onRevealBounce={onRevealBounce}
           />
-          <div style={{ fontSize: '11px', fontWeight: 600, opacity: 0.6, textTransform: 'uppercase', letterSpacing: '0.4px' }}>
+          <div style={{ fontSize: '11px', fontWeight: 600, color: 'var(--muted)', textTransform: 'uppercase', letterSpacing: '0.4px' }}>
             Plugins
           </div>
           {pluginCount === 0 ? (
-            <div style={{ fontSize: '12px', opacity: 0.6 }}>No plugins detected in this project.</div>
+            <div style={{ fontSize: '12px', color: 'var(--muted)'}}>No plugins detected in this project.</div>
           ) : (
             <div style={{ display: 'grid', gridTemplateColumns: '1fr 100px 60px', gap: '4px 12px', fontSize: '12px', alignItems: 'center' }}>
-              <div style={{ fontWeight: 600, opacity: 0.6 }}>Plugin</div>
-              <div style={{ fontWeight: 600, opacity: 0.6, fontSize: '11px' }}>Format</div>
-              <div style={{ fontWeight: 600, opacity: 0.6, fontSize: '11px', textAlign: 'right' }}>Uses</div>
+              <div style={{ fontWeight: 600, color: 'var(--muted)'}}>Plugin</div>
+              <div style={{ fontWeight: 600, color: 'var(--muted)', fontSize: '11px' }}>Format</div>
+              <div style={{ fontWeight: 600, color: 'var(--muted)', fontSize: '11px', textAlign: 'right' }}>Uses</div>
               {(project.plugins || []).map((p, i) => {
                 // Resolve to a library item if installed, so we can link.
                 const libHit = findLibraryMatch(p, libraryItems);
@@ -1571,14 +1571,14 @@ const ProjectRowCells = React.memo(function ProjectRowCells({
                           type="button"
                           onClick={() => onJumpToPluginInLibrary && onJumpToPluginInLibrary(libHit.id)}
                           title={`Jump to ${libHit.name} in your library`}
-                          style={{ background: 'none', border: 'none', color: 'var(--accent)', cursor: 'pointer', textAlign: 'left', padding: 0, font: 'inherit' }}
+                          style={{ background: 'none', border: 'none', color: 'var(--accent-text)', cursor: 'pointer', textAlign: 'left', padding: 0, font: 'inherit' }}
                         >
                           {libHit.name}
                         </button>
                       ) : (
                         <span title={p.identifier || ''} style={{ opacity: 0.85 }}>
                           {p.name}{' '}
-                          <span style={{ fontSize: '10px', opacity: 0.5 }}>(not installed)</span>
+                          <span style={{ fontSize: '10px', color: 'var(--muted)'}}>(not installed)</span>
                         </span>
                       )}
                     </div>
@@ -1794,7 +1794,7 @@ function NotesSection({ notes, onSetNotes }) {
 
   return (
     <div>
-      <div style={{ fontSize: '11px', fontWeight: 600, opacity: 0.6, textTransform: 'uppercase', letterSpacing: '0.4px', marginBottom: '6px' }}>
+      <div style={{ fontSize: '11px', fontWeight: 600, color: 'var(--muted)', textTransform: 'uppercase', letterSpacing: '0.4px', marginBottom: '6px' }}>
         Notes
       </div>
       <textarea
@@ -1940,10 +1940,10 @@ function BouncesSection({ bounces, project, onAddManualBounce, onDropBounces, on
       }}
     >
       <div style={{ display: 'flex', alignItems: 'baseline', gap: '8px', marginBottom: '8px' }}>
-        <span style={{ fontSize: '11px', fontWeight: 600, opacity: 0.6, textTransform: 'uppercase', letterSpacing: '0.4px' }}>
+        <span style={{ fontSize: '11px', fontWeight: 600, color: 'var(--muted)', textTransform: 'uppercase', letterSpacing: '0.4px' }}>
           Bounces
         </span>
-        <span style={{ fontSize: '11px', opacity: 0.55 }}>
+        <span style={{ fontSize: '11px', color: 'var(--muted)'}}>
           {isEmpty ? '(none yet)' : `${bounces.length} file${bounces.length === 1 ? '' : 's'}`}
         </span>
         {prefix && (
@@ -1952,7 +1952,7 @@ function BouncesSection({ bounces, project, onAddManualBounce, onDropBounces, on
           <span
             title={`All bounce filenames start with "${prefix}" — stripped from display.`}
             style={{
-              fontSize: '10px', opacity: 0.5, fontFamily: 'var(--mono, ui-monospace, SFMono-Regular, Menlo, monospace)',
+              fontSize: '10px', color: 'var(--muted)', fontFamily: 'var(--mono, ui-monospace, SFMono-Regular, Menlo, monospace)',
               padding: '1px 6px', borderRadius: 8, background: 'var(--line, rgba(255,255,255,0.06))',
             }}
           >{prefix}…</span>
@@ -1966,9 +1966,9 @@ function BouncesSection({ bounces, project, onAddManualBounce, onDropBounces, on
         >+ Add bounce…</button>
       </div>
       {isEmpty ? (
-        <div style={{ fontSize: '12px', opacity: 0.6, padding: '6px 0 2px', lineHeight: 1.5 }}>
+        <div style={{ fontSize: '12px', color: 'var(--muted)', padding: '6px 0 2px', lineHeight: 1.5 }}>
           {dragActive ? (
-            <strong style={{ color: 'var(--accent)' }}>Drop audio files to attach as bounces…</strong>
+            <strong style={{ color: 'var(--accent-text)' }}>Drop audio files to attach as bounces…</strong>
           ) : (
             <>
               <strong>Drop audio files here</strong> to attach them, or click <strong>+ Add bounce…</strong>.
@@ -2185,11 +2185,11 @@ function BounceRow({ bounce, displayName, nextBouncePath, onReveal, onRemove }) 
         <div style={{ fontSize: '12.5px', fontWeight: 500, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }} title={bounce.path}>
           {displayName || bounce.name}
         </div>
-        <div style={{ fontSize: '11px', opacity: 0.55, marginTop: '2px' }}>
+        <div style={{ fontSize: '11px', color: 'var(--muted)', marginTop: '2px' }}>
           {formatSizeBytes(bounce.sizeBytes)}
           {' · '}{formatDate(bounce.mtime)}
           {bounce.source === 'manual' && (
-            <span style={{ marginLeft: '6px', padding: '0 6px', borderRadius: '8px', background: 'var(--accent-soft)', color: 'var(--accent)', fontSize: '10px', fontWeight: 500 }}>
+            <span style={{ marginLeft: '6px', padding: '0 6px', borderRadius: '8px', background: 'var(--accent-soft)', color: 'var(--accent-text)', fontSize: '10px', fontWeight: 500 }}>
               manual
             </span>
           )}
@@ -2615,7 +2615,7 @@ function KeyCell({ detectedKey, overrideKey, onSetOverride }) {
         padding: '2px 10px',
         borderRadius: '4px',
         background: 'var(--accent-soft)',
-        color: 'var(--accent)',
+        color: 'var(--accent-text)',
         fontSize: '12px',
         fontWeight: 600,
         letterSpacing: '0.2px',
@@ -2906,7 +2906,7 @@ function TempoRangeSlider({ bounds, value, onChange, active }) {
       onDoubleClick={reset}
     >
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', fontVariantNumeric: 'tabular-nums', lineHeight: 1, gap: 8 }}>
-        <span style={{ fontSize: '10.5px', opacity: 0.6, textTransform: 'uppercase', letterSpacing: '0.5px' }}>Tempo</span>
+        <span style={{ fontSize: '10.5px', color: 'var(--muted)', textTransform: 'uppercase', letterSpacing: '0.5px' }}>Tempo</span>
         {/* Active range gets bumped up: bigger font, accent color when
          *  the filter is narrowing results. Inactive state is muted
          *  so the row reads as "ready to filter". */}
@@ -3041,7 +3041,9 @@ function StatusPicker({ value, statuses, statusById, onChange, onOpenManage }) {
             display: 'inline-flex', alignItems: 'center', gap: '6px',
             padding: '3px 9px', borderRadius: '11px',
             background: current.color + '22',  // 13% alpha tint
-            color: current.color, border: `1px solid ${current.color}`,
+            // Text pulled toward the theme's text color: the raw status color
+            // (#ffa552, #6ec1ff…) is unreadable on light and mid-gray themes.
+            color: `color-mix(in srgb, ${current.color} 30%, var(--text))`, border: `1px solid ${current.color}`,
             fontSize: '11.5px', fontWeight: 600, whiteSpace: 'nowrap',
             overflow: 'hidden', textOverflow: 'ellipsis', maxWidth: '100%',
           }}>
@@ -3054,7 +3056,7 @@ function StatusPicker({ value, statuses, statusById, onChange, onOpenManage }) {
         ) : value ? (
           // Orphaned status (assigned, but no longer in the list).
           <span style={{
-            fontSize: '11px', opacity: 0.55, fontStyle: 'italic',
+            fontSize: '11px', color: 'var(--muted)', fontStyle: 'italic',
           }}>{value}</span>
         ) : (
           <span style={{
@@ -3108,7 +3110,7 @@ function StatusPicker({ value, statuses, statusById, onChange, onOpenManage }) {
                   border: '1px solid rgba(0,0,0,0.15)',
                 }} />
                 <span style={{ flex: 1 }}>{s.label}</span>
-                {selected && <span style={{ opacity: 0.6, fontSize: '11px' }}>✓</span>}
+                {selected && <span style={{ color: 'var(--muted)', fontSize: '11px' }}>✓</span>}
               </button>
             );
           })}
@@ -3129,7 +3131,7 @@ function StatusPicker({ value, statuses, statusById, onChange, onOpenManage }) {
             onClick={() => { setOpen(false); onOpenManage && onOpenManage(); }}
             style={{
               padding: '5px 10px', borderRadius: '4px',
-              background: 'transparent', border: 'none', color: 'var(--accent)',
+              background: 'transparent', border: 'none', color: 'var(--accent-text)',
               fontSize: '12px', cursor: 'pointer', textAlign: 'left',
             }}
           >Manage statuses…</button>
@@ -3221,7 +3223,7 @@ function ManageStatusesDialog({ statuses, isCustom, onClose, onSave, onResetDefa
       >
         <div style={{ padding: '14px 18px', borderBottom: '1px solid var(--border-color, rgba(255,255,255,0.08))' }}>
           <div style={{ fontSize: '15px', fontWeight: 600 }}>Manage Project Statuses</div>
-          <div style={{ fontSize: '12px', opacity: 0.65, marginTop: '2px' }}>
+          <div style={{ fontSize: '12px', color: 'var(--muted)', marginTop: '2px' }}>
             Rename, recolor, reorder, or remove statuses. Changes apply to every project at once.
           </div>
         </div>
@@ -3280,7 +3282,7 @@ function ManageStatusesDialog({ statuses, isCustom, onClose, onSave, onResetDefa
                 <div style={{
                   display: 'inline-flex', alignItems: 'center',
                   padding: '2px 8px', borderRadius: '10px',
-                  background: s.color + '22', color: s.color,
+                  background: s.color + '22', color: `color-mix(in srgb, ${s.color} 30%, var(--text))`,
                   border: `1px solid ${s.color}`, fontSize: '11px', fontWeight: 600,
                   whiteSpace: 'nowrap',
                 }}>{s.label || ' '}</div>
@@ -3429,7 +3431,7 @@ function MultiSelectDropdown({ label, allLabel, options, selected, onToggle, onC
           }}
         >
           {options.length === 0 ? (
-            <div style={{ padding: '8px 10px', fontSize: '12px', opacity: 0.6 }}>No options.</div>
+            <div style={{ padding: '8px 10px', fontSize: '12px', color: 'var(--muted)'}}>No options.</div>
           ) : options.map((opt) => {
             const checked = selected.has(opt.value);
             return (
@@ -3616,7 +3618,7 @@ function PluginFamilyPicker({ families, selectedKey, totalProjects, onPick, onCl
           />
           <div style={{ maxHeight: '340px', overflowY: 'auto', display: 'flex', flexDirection: 'column', gap: '2px' }}>
             {filtered.length === 0 ? (
-              <div style={{ padding: '12px', fontSize: '12px', opacity: 0.6, textAlign: 'center' }}>
+              <div style={{ padding: '12px', fontSize: '12px', color: 'var(--muted)', textAlign: 'center' }}>
                 No plugins match "{query}".
               </div>
             ) : (
@@ -3647,7 +3649,7 @@ function PluginFamilyPicker({ families, selectedKey, totalProjects, onPick, onCl
                     onMouseLeave={(e) => { if (!isSel) e.currentTarget.style.background = 'transparent'; }}
                   >
                     <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{f.label}</span>
-                    <span style={{ fontSize: '11px', opacity: 0.65, fontVariantNumeric: 'tabular-nums', whiteSpace: 'nowrap' }}>
+                    <span style={{ fontSize: '11px', color: 'var(--muted)', fontVariantNumeric: 'tabular-nums', whiteSpace: 'nowrap' }}>
                       {f.projectCount} · {pct}%
                     </span>
                   </button>
@@ -3656,7 +3658,7 @@ function PluginFamilyPicker({ families, selectedKey, totalProjects, onPick, onCl
             )}
           </div>
           {query.trim() === '' && families.length > filtered.length && (
-            <div style={{ fontSize: '10.5px', opacity: 0.55, padding: '4px 8px', textAlign: 'center' }}>
+            <div style={{ fontSize: '10.5px', color: 'var(--muted)', padding: '4px 8px', textAlign: 'center' }}>
               Showing first {filtered.length} of {families.length.toLocaleString()}. Type to narrow.
             </div>
           )}
@@ -3731,7 +3733,7 @@ function ProjectsView(props) {
 function ProjectsSkeleton() {
   return (
     <div style={{ flex: 1, display: 'flex', flexDirection: 'column', minHeight: 0 }}>
-      <div style={{ padding: '60px 40px', textAlign: 'center', opacity: 0.6 }}>
+      <div style={{ padding: '60px 40px', textAlign: 'center', color: 'var(--muted)'}}>
         <div
           style={{
             display: 'inline-block',

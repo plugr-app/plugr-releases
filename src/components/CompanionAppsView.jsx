@@ -266,7 +266,7 @@ function CompanionCard({ app, onOpen, onRescan }) {
        *  only when every plugin's version could be read. */}
       {app.updateCount > 0 ? (
         <div style={headlineStyle} title={`${app.updateCount} of its ${app.pluginCount} ${app.unitLabel || 'plugins'} have an update available`}>
-          <span style={{ ...headlineNumStyle, color: 'var(--warn)' }}>{app.updateCount}</span>
+          <span style={{ ...headlineNumStyle, color: 'var(--warn-text)' }}>{app.updateCount}</span>
           <span style={headlineLabelStyle}>update{app.updateCount === 1 ? '' : 's'}</span>
         </div>
       ) : app.unknownCount > 0 ? (
@@ -275,7 +275,7 @@ function CompanionCard({ app, onOpen, onRescan }) {
         </div>
       ) : (
         <div style={headlineStyle}>
-          <span style={{ ...headlineLabelStyle, color: 'var(--good)', fontSize: 13, fontWeight: 600, marginLeft: 0 }}>
+          <span style={{ ...headlineLabelStyle, color: 'var(--good-text)', fontSize: 13, fontWeight: 600, marginLeft: 0 }}>
             <Icon name="check" size={13} /> Up to date
           </span>
         </div>
@@ -328,7 +328,7 @@ const containerStyle = {};
 const headerStyle = { marginBottom: 24 };
 const eyebrowStyle = {
   fontSize: 11, letterSpacing: '0.18em', fontWeight: 600,
-  color: 'var(--accent)', marginBottom: 6, opacity: 0.85,
+  color: 'var(--accent-text)', marginBottom: 6, opacity: 0.85,
 };
 const titleStyle = { margin: '0 0 6px 0', fontSize: 30, fontWeight: 700, letterSpacing: '-0.01em' };
 const subtleText = { fontSize: 13, opacity: 0.65, lineHeight: 1.5, margin: 0, maxWidth: 720 };
@@ -345,7 +345,7 @@ const checkUpdatesButtonStyle = {
   border: '1px solid color-mix(in srgb, var(--accent) 35%, transparent)',
   borderRadius: 7,
   background: 'color-mix(in srgb, var(--accent) 10%, transparent)',
-  color: 'var(--accent)',
+  color: 'var(--accent-text)',
   cursor: 'pointer',
   fontFamily: 'inherit',
   transition: 'background 140ms ease, border-color 140ms ease',
@@ -405,7 +405,7 @@ const cardMetaStyle = {
 const pluginCountStyle = {
   fontSize: 22, fontWeight: 700,
   fontVariantNumeric: 'tabular-nums',
-  color: 'var(--accent)',
+  color: 'var(--accent-text)',
   lineHeight: 1,
 };
 const pluginCountLabelStyle = {
@@ -419,7 +419,7 @@ const updateBadgeStyle = {
   fontSize: 10.5, fontWeight: 600,
   letterSpacing: '0.04em',
   background: 'color-mix(in srgb, var(--warn, #ff9f5a) 18%, transparent)',
-  color: 'var(--warn, #ff9f5a)',
+  color: 'var(--warn-text)',
   border: '1px solid color-mix(in srgb, var(--warn, #ff9f5a) 35%, transparent)',
 };
 const updateBadgeDotStyle = {

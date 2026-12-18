@@ -151,7 +151,7 @@ function TierCard({ tier, launchOffer, onBuy }) {
         <span style={{ fontSize: '12px', opacity: 0.65 }}>{tier.cadence}</span>
       </div>
       {launchOffer && (
-        <div style={{ marginTop: '4px', fontSize: '11px', color: 'var(--accent)', fontWeight: 600 }}>
+        <div style={{ marginTop: '4px', fontSize: '11px', color: 'var(--accent-text)', fontWeight: 600 }}>
           Launch offer
         </div>
       )}

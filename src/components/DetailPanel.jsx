@@ -369,13 +369,13 @@ export default function DetailPanel({
           <span className="detail-status-text">
             installed <code>v{item.version || '?'}</code> · latest <code>v{update.latestVersion}</code>
             {isIgnored && (
-              <> · <span style={{ opacity: 0.65 }}>{item.ignoreAllUpdates ? 'All updates ignored' : item.ignoreMajorUpgrades ? 'Major upgrades ignored' : 'Update ignored'}</span>{' · '}<button type="button" className="linkish" onClick={() => onSetOverride({ ignoreAllUpdates: null, ignoredUpdateVersion: null, ignoreMajorUpgrades: null })}>Undo</button></>
+              <> · <span style={{ color: 'var(--muted)'}}>{item.ignoreAllUpdates ? 'All updates ignored' : item.ignoreMajorUpgrades ? 'Major upgrades ignored' : 'Update ignored'}</span>{' · '}<button type="button" className="linkish" onClick={() => onSetOverride({ ignoreAllUpdates: null, ignoredUpdateVersion: null, ignoreMajorUpgrades: null })}>Undo</button></>
             )}
             {updateDismissed && (
               <> · <button type="button" className="linkish" title="Re-enable update detection for this app" onClick={() => onSetOverride({ dismissedUpdateVersion: null })}>Undo dismiss</button></>
             )}
             {update.reportsAs && (
-              <> · <span style={{ opacity: 0.65 }} title="The vendor's current build still reports the previous version number">{`${update.latestVersion} reports itself as ${item.version}`}</span>
+              <> · <span style={{ color: 'var(--muted)'}} title="The vendor's current build still reports the previous version number">{`${update.latestVersion} reports itself as ${item.version}`}</span>
                 {update.userConfirmedReportsAs && (
                   <>{' · '}<button type="button" className="linkish" onClick={() => onSetOverride({ installedLatestAs: null })}>Undo</button></>
                 )}
@@ -707,7 +707,7 @@ export default function DetailPanel({
         }}>
           {formatLagAcknowledged ? (
             <span>
-              <span style={{ opacity: 0.65 }}>{item.format} marked as current</span>
+              <span style={{ color: 'var(--muted)'}}>{item.format} marked as current</span>
               {' · '}
               <button
                 type="button"
@@ -718,7 +718,7 @@ export default function DetailPanel({
           ) : (
             <>
               <div style={{ display: 'flex', gap: 6, alignItems: 'flex-start', marginBottom: 7 }}>
-                <span style={{ flexShrink: 0, opacity: 0.5, lineHeight: '1.5' }}>ℹ</span>
+                <span style={{ flexShrink: 0, color: 'var(--muted)', lineHeight: '1.5' }}>ℹ</span>
                 <span style={{ lineHeight: '1.5' }}>
                   The {lagFormatsLabel} {lagVersionWord} of this plugin {lagIsAre} already on v{update.latestVersion}, but the {item.format} is still on v{item.version}. Developers sometimes release formats at different times — if there is no {item.format} update available yet, you can mark it as current.
                 </span>
@@ -1066,7 +1066,7 @@ function NotesSection({ notes, onSave }) {
           fontSize: '10px',
           fontWeight: 400,
           opacity: savedHint ? 0.6 : 0,
-          color: 'var(--accent)',
+          color: 'var(--accent-text)',
           transition: 'opacity 200ms',
           letterSpacing: '0.3px',
         }}>saved</span>
@@ -1179,7 +1179,7 @@ function TagsSection({ tags, knownTags, onChange }) {
             padding: '2px 6px 2px 8px',
             borderRadius: '4px',
             background: 'var(--accent-soft)',
-            color: 'var(--accent)',
+            color: 'var(--accent-text)',
             fontSize: '12px',
             fontWeight: 500,
             whiteSpace: 'nowrap',

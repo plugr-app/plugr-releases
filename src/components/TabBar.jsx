@@ -75,9 +75,6 @@ export default function TabBar({
   return (
     <div
       className="tabbar"
-      role="tablist"
-      aria-label="Plugr sections"
-      onKeyDown={onKeyDown}
       style={{
         display: 'flex',
         // Tabs left, accessories right. The two clusters never collide
@@ -130,7 +127,7 @@ export default function TabBar({
           <PlugrWordmark width={92} />
         </button>
 
-        <div style={{ display: 'flex', gap: '2px', alignItems: 'stretch' }}>
+        <div role="tablist" aria-label="Plugr sections" onKeyDown={onKeyDown} style={{ display: 'flex', gap: '2px', alignItems: 'stretch' }}>
         {list.map((t) => {
         const on = t.id === active;
         return (
@@ -162,8 +159,9 @@ export default function TabBar({
                 : '2px solid transparent',
               marginBottom: '-1px',     // overlap the parent border
               background: 'transparent',
-              color: 'inherit',
-              opacity: on ? 1 : 0.55,
+              // Muted color, not opacity: 55% opacity text failed 4.5:1 on the
+              // light palettes.
+              color: on ? 'var(--text)' : 'var(--muted)',
               fontSize: '13px',
               fontWeight: on ? 600 : 500,
               letterSpacing: '0.2px',
@@ -174,8 +172,8 @@ export default function TabBar({
               // popover anchors to this button rather than the bar.
               position: 'relative',
             }}
-            onMouseEnter={(e) => { if (!on) e.currentTarget.style.opacity = '0.85'; }}
-            onMouseLeave={(e) => { if (!on) e.currentTarget.style.opacity = '0.55'; }}
+            onMouseEnter={(e) => { if (!on) e.currentTarget.style.color = 'var(--text)'; }}
+            onMouseLeave={(e) => { if (!on) e.currentTarget.style.color = 'var(--muted)'; }}
             onFocus={(e) => {
               // Keyboard focus shows the bottom-border accent without
               // the chunky default outline. Mouse focus does nothing

@@ -74,6 +74,19 @@ function TapTempo({ bpm: sharedBpm, onUse }) {
     return Number.isFinite(avg) && avg > 0 ? Math.round((60000 / avg) * 10) / 10 : null;
   }, [taps]);
 
+  // Rounding (Josh): a tapped tempo is never really 117.9, so the readout
+  // and "Use this BPM" round to the nearest whole beat by default; ½ and
+  // exact are there for the rare half-tempo track. Remembered per Mac.
+  const [round, setRound] = useState(() => {
+    try { return localStorage.getItem('plugr.tapRound') || 'whole'; } catch { return 'whole'; }
+  });
+  const pickRound = (v) => { setRound(v); try { localStorage.setItem('plugr.tapRound', v); } catch { /* ignore */ } };
+  const shown = bpm == null ? null
+    : round === 'whole' ? Math.round(bpm)
+      : round === 'half' ? Math.round(bpm * 2) / 2
+        : bpm;
+  const shownText = shown == null ? '—' : round === 'exact' ? shown.toFixed(1) : String(shown);
+
   const tap = useCallback(() => {
     const now = Date.now();
     setTaps((prev) => [...(prev.length && now - prev[prev.length - 1] > 2000 ? [] : prev), now].slice(-8));
@@ -96,12 +109,26 @@ function TapTempo({ bpm: sharedBpm, onUse }) {
     return () => window.removeEventListener('keydown', handler);
   }, [armed, tap]);
 
-  const sent = bpm != null && Math.abs(bpm - sharedBpm) < 0.05;
+  const sent = shown != null && Math.abs(shown - sharedBpm) < 0.01;
   return (
     <ToolCard area="tap" icon="target" title="Tap tempo" desc="Tap along to find a song's BPM.">
       <div className="tap-readout">
-        <span className={`tap-bpm ${bpm != null ? 'on' : ''}`}>{bpm != null ? bpm.toFixed(1) : '—'}</span>
+        <span className={`tap-bpm ${bpm != null ? 'on' : ''}`}>{shownText}</span>
         <span className="tap-unit">BPM</span>
+      </div>
+      <div className="tap-round" role="radiogroup" aria-label="Round the tempo">
+        {[['whole', 'Whole'], ['half', '½'], ['exact', 'Exact']].map(([v, label]) => (
+          <button
+            key={v}
+            type="button"
+            role="radio"
+            aria-checked={round === v}
+            className={round === v ? 'on' : ''}
+            onClick={() => pickRound(v)}
+            title={v === 'whole' ? 'Round to the nearest whole BPM' : v === 'half' ? 'Round to the nearest half BPM' : 'Show the exact average (one decimal)'}
+          >{label}</button>
+        ))}
+        {bpm != null && round !== 'exact' && <span className="tap-raw">measured {bpm.toFixed(1)}</span>}
       </div>
       <button type="button" className={`tap-pad ${pulse ? 'hit' : ''}`} onClick={(e) => { tap(); e.currentTarget.blur(); }}>
         {taps.length === 0 ? 'Tap' : `${taps.length} tap${taps.length === 1 ? '' : 's'}`}
@@ -117,7 +144,7 @@ function TapTempo({ bpm: sharedBpm, onUse }) {
           <button
             type="button"
             className={`btn tool-small ${sent ? '' : 'primary'}`}
-            onClick={() => onUse(Math.round(bpm * 10) / 10)}
+            onClick={() => onUse(shown)}
             title="Use this tempo in the delay and pitch calculators"
             disabled={sent}
           >

@@ -255,7 +255,7 @@ function LibraryView({
                         padding: '0 5px',
                         borderRadius: '3px',
                         background: 'var(--accent-soft)',
-                        color: 'var(--accent)',
+                        color: 'var(--accent-text)',
                         fontWeight: 500,
                         whiteSpace: 'nowrap',
                         maxWidth: '90px',
@@ -264,7 +264,7 @@ function LibraryView({
                       }}>#{t}</span>
                     ))}
                     {it.tags.length > 2 && (
-                      <span style={{ fontSize: '10px', opacity: 0.55, fontWeight: 500 }}>+{it.tags.length - 2}</span>
+                      <span style={{ fontSize: '10px', color: 'var(--muted)', fontWeight: 500 }}>+{it.tags.length - 2}</span>
                     )}
                   </span>
                 )}

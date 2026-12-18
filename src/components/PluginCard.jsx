@@ -29,10 +29,17 @@ export default function PluginCard({ item, update, selected, onClick, onContextM
   const formatLagAcknowledged = !!(update && update.latestVersion &&
     item.formatLagAcknowledgedAt === update.latestVersion);
   return (
-    <button
-      type="button"
+    // A div, not a <button>: the card holds its own favorite button, and a
+    // button inside a button is invalid (screen readers flatten or skip
+    // it). Enter/Space still select it like before.
+    <div
+      tabIndex={0}
       data-item-id={item.id}
       onClick={onClick}
+      onKeyDown={(e) => {
+        if (e.target !== e.currentTarget) return;
+        if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onClick && onClick(e); }
+      }}
       onContextMenu={onContextMenu}
       draggable={!!onDragStart}
       onDragStart={onDragStart}
@@ -53,15 +60,17 @@ export default function PluginCard({ item, update, selected, onClick, onContextM
        *  regardless of how the plugin name wraps. (Previously it was
        *  glued to the title element, which made it sit at variable
        *  distances from the card edge depending on title length.) */}
-      <span
-        role="button"
+      <button
+        type="button"
         tabIndex={-1}
         className={`fav-star card-fav ${item.favorite ? 'on' : ''}`}
         onClick={onToggleFavorite}
+        aria-pressed={!!item.favorite}
+        aria-label={item.favorite ? `Remove ${item.name} from favorites` : `Add ${item.name} to favorites`}
         title={item.favorite ? 'Remove from favorites' : 'Add to favorites'}
       >
         {item.favorite ? '★' : '☆'}
-      </span>
+      </button>
       <div className="card-body">
         <div className="card-title-row">
           <div className="card-title" title={item.name}>{item.name}</div>
@@ -91,7 +100,7 @@ export default function PluginCard({ item, update, selected, onClick, onContextM
               marginTop: '4px',
               borderRadius: '4px',
               background: 'transparent',
-              color: 'var(--accent)',
+              color: 'var(--accent-text)',
               alignSelf: 'flex-start',
               fontWeight: 500,
             }}
@@ -127,7 +136,7 @@ export default function PluginCard({ item, update, selected, onClick, onContextM
           <div className="card-os-warning spare" title={item.osCompat.message}>Intel leftover — safe to remove</div>
         )}
       </div>
-    </button>
+    </div>
   );
 }
 
@@ -157,7 +166,7 @@ function CardTagStrip({ tags }) {
             padding: '1px 5px',
             borderRadius: '3px',
             background: 'var(--accent-soft)',
-            color: 'var(--accent)',
+            color: 'var(--accent-text)',
             fontWeight: 500,
             whiteSpace: 'nowrap',
             maxWidth: '110px',
@@ -170,7 +179,7 @@ function CardTagStrip({ tags }) {
         <span style={{
           fontSize: '10px',
           padding: '1px 4px',
-          opacity: 0.55,
+          color: 'var(--muted)',
           fontWeight: 500,
         }}>+{overflow}</span>
       )}

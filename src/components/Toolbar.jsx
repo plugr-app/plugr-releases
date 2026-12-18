@@ -115,11 +115,11 @@ export function LibraryViewControls({
       )}
       <div className="select-wrap">
         <label className="lh-wide">Sort</label>
-        <select value={sortBy} onChange={(e) => onSortChange(e.target.value)}>
+        <select value={sortBy} onChange={(e) => onSortChange(e.target.value)} aria-label="Sort by">
           {SORTS.map((s) => <option key={s.value} value={s.value}>{s.label}</option>)}
         </select>
       </div>
-      <div className="view-toggle" role="tablist" aria-label="View mode">
+      <div className="view-toggle" role="group" aria-label="View mode">
         <button type="button" className={view === 'grid' ? 'active' : ''} onClick={() => onViewChange('grid')} title="Grid view" aria-pressed={view === 'grid'}>
           <Icon name="grid" size={14} />
         </button>

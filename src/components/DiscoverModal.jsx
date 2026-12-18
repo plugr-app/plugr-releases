@@ -701,7 +701,7 @@ export default function DiscoverModal({
                   </div>
                 )}
                 {reTestError && (
-                  <div className="muted micro" style={{ color: 'var(--warn, #d97706)', marginTop: 4 }}>
+                  <div className="muted micro" style={{ color: 'var(--warn-text)', marginTop: 4 }}>
                     {reTestError}
                   </div>
                 )}
@@ -746,7 +746,7 @@ export default function DiscoverModal({
                   </div>
                 </label>
                 {correctionError && (
-                  <div className="muted micro" style={{ color: 'var(--warn, #d97706)', marginTop: 4 }}>
+                  <div className="muted micro" style={{ color: 'var(--warn-text)', marginTop: 4 }}>
                     {correctionError}
                   </div>
                 )}
