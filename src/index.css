@@ -3574,3 +3574,15 @@ select:focus-visible,
 .menu-item.danger { color: var(--bad); }
 .menu-item.armed { background: color-mix(in srgb, var(--bad) 12%, transparent); font-weight: 600; }
 .menu-divider { height: 1px; background: var(--line); margin: 4px 2px; }
+
+/* Update Managers card: the rescan button sits quietly in the corner. */
+.card-corner-btn {
+  position: absolute; top: 8px; right: 8px;
+  width: 28px; height: 28px; border-radius: 7px; border: 0;
+  background: transparent; color: var(--muted-2); cursor: pointer;
+  display: inline-flex; align-items: center; justify-content: center;
+}
+.card-corner-btn:hover { background: var(--bg-3); color: var(--text); }
+/* The Projects bar's dropdowns must open over the list's sticky column
+ * headers (z-index 15). */
+.projects-header { z-index: 30; }

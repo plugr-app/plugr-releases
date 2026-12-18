@@ -1361,7 +1361,6 @@ export default function App() {
     const projs = (projectLibrary && projectLibrary.projects) || [];
     return buildProjectMatch(projs, displayedItems);
   }, [projectLibrary, displayedItems]);
-  const unmatchedSplit = useMemo(() => splitUnmatched(projectMatch.unmatchedReferences), [projectMatch]);
   // Hand the Claude connector the same per-plugin project usage the
   // Projects tab shows (main keeps it in memory for the connector's reads).
   useEffect(() => {
@@ -2107,9 +2106,29 @@ export default function App() {
       pushToast({ kind: 'info', message: 'Every plugin already has an update source — nothing to look for.' });
       return;
     }
-    setProgress({ phase: 'discoverAll', current: 0, total: candidates.length, message: `Looking for update sources for ${candidates.length} plugins…` });
+    // Search once per PLUGIN, not once per file. A source found for one
+    // format reaches its VST3/AU/AAX siblings anyway (applyRegistryAdditions),
+    // so searching each format was repeat work, and it made the run count
+    // files (104) while the sidebar counted plugins (80). Formats are only
+    // merged when the sidebar merges them, and only where propagation will
+    // carry the result (a known developer). Copies with a bundle identifier
+    // go first: main needs one to derive a homepage.
+    let toSearch = candidates;
+    if (groupFormats) {
+      const seen = new Set();
+      toSearch = [];
+      for (const it of [...candidates].sort((a, b) => (!!b.identifier) - (!!a.identifier))) {
+        if (!familyKeyFor(it)) { toSearch.push(it); continue; }
+        const k = groupKeyOf(it);
+        if (seen.has(k)) continue;
+        seen.add(k);
+        toSearch.push(it);
+      }
+    }
+    const pluginCount = groupFormats ? new Set(candidates.map(groupKeyOf)).size : candidates.length;
+    setProgress({ phase: 'discoverAll', current: 0, total: toSearch.length, message: `Looking for update sources for ${pluginCount} plugin${pluginCount === 1 ? '' : 's'}…` });
     try {
-      const res = await api.discoverAllUpdates(candidates);
+      const res = await api.discoverAllUpdates(toSearch);
       if (!res.ok) throw new Error(res.error || 'Discover failed');
       const data = res.data || { foundCount: 0, total: 0, mergedAdditions: registryAdditions };
       const newAdditions = data.mergedAdditions || registryAdditions;
@@ -5383,30 +5402,8 @@ export default function App() {
                   </div>
                 )}
                   <div className="lib-header-right">
-                  {unmatchedSplit.older.length > 0 && (
-                    <button
-                      type="button"
-                      onClick={() => setProjectFilter(projectFilter && projectFilter.kind === 'older' ? null : { kind: 'older' })}
-                      className={`list-chip icon-chip ${projectFilter && projectFilter.kind === 'older' ? 'active' : ''}`}
-                      aria-label={`${unmatchedSplit.older.length} older versions`}
-                      title={`${unmatchedSplit.older.length} plugin${unmatchedSplit.older.length === 1 ? '' : 's'} your projects saved with an older version than the one installed. Click to list them.`}
-                    >
-                      <Icon name="history" size={13} />
-                      {unmatchedSplit.older.length}
-                    </button>
-                  )}
-                  {unmatchedSplit.missing.length > 0 && (
-                    <button
-                      type="button"
-                      onClick={() => setProjectFilter(projectFilter && projectFilter.kind === 'unmatched' ? null : { kind: 'unmatched' })}
-                      className={`list-chip icon-chip warn ${projectFilter && projectFilter.kind === 'unmatched' ? 'active' : ''}`}
-                      aria-label={`${unmatchedSplit.missing.length} not installed`}
-                      title={`${unmatchedSplit.missing.length} plugin${unmatchedSplit.missing.length === 1 ? '' : 's'} your projects use that aren't installed on this Mac. Those projects will open with them missing. Click to list them.`}
-                    >
-                      <Icon name="alert" size={13} />
-                      {unmatchedSplit.missing.length}
-                    </button>
-                  )}
+                  {/* The older-versions / not-installed shortcuts that sat here
+                   *  duplicated the sidebar's Projects rows (Josh, 2026-12-18). */}
                   <LibraryViewControls
                     onCategorize={uncategorizedCount > 0 ? () => setCategorizeOpen(true) : null}
                     uncategorizedCount={uncategorizedCount}

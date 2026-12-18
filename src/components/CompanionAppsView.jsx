@@ -68,7 +68,7 @@ export default function CompanionAppsView({ items, updates, onOpenCompanionApp, 
       // With formats combined, count plugins rather than files: every
       // format of a plugin shares one key.
       const ck = countKeyOf ? countKeyOf(it) : it.id;
-      if (!entry.seen) entry.seen = { all: new Set(), upd: new Set(), major: new Set(), app: new Set(), plugin: new Set() };
+      if (!entry.seen) entry.seen = { all: new Set(), upd: new Set(), major: new Set(), app: new Set(), plugin: new Set(), known: new Set(), unknown: new Set() };
       entry.seen.all.add(ck);
       entry.pluginCount = entry.seen.all.size;
       entry.ids.push(it.id);
@@ -94,6 +94,17 @@ export default function CompanionAppsView({ items, updates, onOpenCompanionApp, 
         if (separateMajors && isMajorUpgrade(it, u)) { entry.seen.major.add(ck); entry.majorCount = entry.seen.major.size; }
         else { entry.seen.upd.add(ck); entry.updateCount = entry.seen.upd.size; }
       }
+      // A card may only say "Up to date" when Plugr could actually read a
+      // version for every plugin. "Check manually", "No source yet" and
+      // failed checks are not "current", they are "don't know".
+      const st = u && u.status;
+      if (st === 'current' || st === 'ahead' || st === 'outdated') entry.seen.known.add(ck);
+      else if (st !== 'not-applicable') entry.seen.unknown.add(ck);
+    }
+    for (const e of byKey.values()) {
+      let n = 0;
+      for (const k of e.seen.unknown) if (!e.seen.known.has(k)) n++;
+      e.unknownCount = n;
     }
     const arr = [...byKey.values()];
     for (const e of arr) {
@@ -120,43 +131,11 @@ export default function CompanionAppsView({ items, updates, onOpenCompanionApp, 
     return arr;
   }, [items, updates, sortBy, separateMajors, countKeyOf]);
 
-  const totalItems = apps.reduce((n, a) => n + a.pluginCount, 0);
-  const totalUpd = apps.reduce((n, a) => n + a.updateCount, 0);
   return (
     <div style={{ display: 'flex', flexDirection: 'column', flex: 1, minWidth: 0, minHeight: 0 }}>
-      {/* Header bar (2026-12-18): same pattern as the library's list header.
-       *  The page title and intro paragraph are gone; what the tab is for is
-       *  in the hover text of the summary, and Check for Updates lives in
-       *  the top bar like it does on the library tab. */}
-      {apps.length > 0 && (
-        <div className="lib-header managers-header">
-          <div
-            className="lib-header-text"
-            title="The update apps your plugins come with (Native Access, Waves Central, Plugin Alliance and so on). Open one to update everything it manages in one pass."
-          >
-            <span style={{ fontWeight: 600 }}>{apps.length}</span>
-            <span style={{ opacity: 0.65 }}> update {apps.length === 1 ? 'manager' : 'managers'} for </span>
-            <span style={{ fontWeight: 600 }}>{totalItems.toLocaleString()}</span>
-            <span style={{ opacity: 0.65 }}> plugins and apps</span>
-            {totalUpd > 0 && (
-              <>
-                <span style={{ opacity: 0.65 }}> · </span>
-                <span style={{ color: 'var(--warn)', fontWeight: 600 }}>{totalUpd.toLocaleString()} update{totalUpd === 1 ? '' : 's'} waiting</span>
-              </>
-            )}
-          </div>
-          <div className="lib-header-right">
-            <div className="list-controls">
-              <div className="select-wrap">
-                <label className="lh-wide">Sort</label>
-                <select value={sortBy} onChange={(e) => setSortBy(e.target.value)}>
-                  {SORT_OPTIONS.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
-                </select>
-              </div>
-            </div>
-          </div>
-        </div>
-      )}
+      {/* No header bar (Josh, 2026-12-18): the cards already say what needs
+       *  doing, Check for Updates is in the top bar, and "updates first"
+       *  is the only order anyone used. */}
     <div style={pageStyle}>
       <div style={containerStyle}>
         {apps.length === 0 ? (
@@ -258,17 +237,34 @@ function CompanionCard({ app, onOpen, onRescan }) {
           {initials}
         </div>
       )}
+      {onRescan && (
+        // After the user has run this update app, Plugr's last scan is
+        // stale; this re-reads just this app's plugins and re-checks them.
+        <button
+          type="button"
+          className="card-corner-btn"
+          onClick={onRescan}
+          aria-label={`Rescan ${app.name}'s plugins`}
+          title={`Already updated in ${app.name}? Re-read the installed versions of its ${app.pluginCount} ${app.unitLabel || 'plugins'} and check them again.`}
+        >
+          <Icon name="refresh" size={14} />
+        </button>
+      )}
       <div style={cardNameStyle} title={app.name}>{app.name}</div>
-      {/* The thing to act on is the update count, so it leads; the size of
-       *  the library behind it is context. */}
+      {/* The thing to act on is the update count, so it leads. "Up to date"
+       *  only when every plugin's version could be read. */}
       {app.updateCount > 0 ? (
         <div style={headlineStyle} title={`${app.updateCount} of its ${app.pluginCount} ${app.unitLabel || 'plugins'} have an update available`}>
           <span style={{ ...headlineNumStyle, color: 'var(--warn)' }}>{app.updateCount}</span>
           <span style={headlineLabelStyle}>update{app.updateCount === 1 ? '' : 's'}</span>
         </div>
+      ) : app.unknownCount > 0 ? (
+        <div style={headlineStyle} title={`No updates found for the ${app.pluginCount - app.unknownCount} it could check. ${app.unknownCount} publish no version Plugr can read, so open ${app.name} to be sure.`}>
+          <span style={{ ...headlineLabelStyle, fontSize: 13, fontWeight: 600, color: 'var(--text)', marginLeft: 0 }}>No updates found</span>
+        </div>
       ) : (
         <div style={headlineStyle}>
-          <span style={{ ...headlineLabelStyle, color: 'var(--good)', fontSize: 13, fontWeight: 600 }}>
+          <span style={{ ...headlineLabelStyle, color: 'var(--good)', fontSize: 13, fontWeight: 600, marginLeft: 0 }}>
             <Icon name="check" size={13} /> Up to date
           </span>
         </div>
@@ -276,37 +272,30 @@ function CompanionCard({ app, onOpen, onRescan }) {
       <div style={cardDevsStyle} title={devs.join(', ')}>
         {app.pluginCount.toLocaleString()} {app.unitLabel || (app.pluginCount === 1 ? 'plugin' : 'plugins')}
         {visibleDevs.length > 0 && <> · {visibleDevs.join(' · ')}</>}
-        {extraDevs > 0 && <span style={{ opacity: 0.6 }}> +{extraDevs} more</span>}
+        {extraDevs > 0 && <span style={{ opacity: 0.6 }}> +{extraDevs}</span>}
       </div>
-      {app.majorCount > 0 && (
-        <div style={{ fontSize: 11, color: 'var(--muted)', marginTop: -8, marginBottom: 12 }} title={`${app.majorCount} plugin${app.majorCount === 1 ? ' has' : 's have'} a new major version out, which is usually a paid upgrade`}>
-          {app.majorCount} major upgrade{app.majorCount === 1 ? '' : 's'}
-        </div>
-      )}
-      <div style={actionsRowStyle}>
-        <button
-          type="button"
-          className={`btn ${app.updateCount > 0 ? 'primary' : ''}`}
-          onClick={onOpen}
-          style={openBtnStyle}
-          title={`Open ${app.name}`}
-        >
-          Open
-        </button>
-        {onRescan && (
-          // After the user has run this update app, Plugr's last scan is
-          // stale; this re-reads just this app's plugins and re-checks them.
-          <button
-            type="button"
-            className="btn icon-btn-square"
-            onClick={onRescan}
-            aria-label={`Rescan ${app.name}'s plugins`}
-            title={`Already updated in ${app.name}? Re-read the installed versions of its ${app.pluginCount} ${app.unitLabel || 'plugins'} and check them again.`}
-          >
-            <Icon name="refresh" size={14} />
-          </button>
+      <div style={noteStyle}>
+        {app.unknownCount > 0 && (
+          <span title={`${app.unknownCount} of these don't publish a version Plugr can read (Check manually, No source yet or a failed check). Open ${app.name} to see them.`}>
+            {app.unknownCount} not checked automatically
+          </span>
+        )}
+        {app.unknownCount > 0 && app.majorCount > 0 && ' · '}
+        {app.majorCount > 0 && (
+          <span title={`${app.majorCount} plugin${app.majorCount === 1 ? ' has' : 's have'} a new major version out, which is usually a paid upgrade`}>
+            {app.majorCount} major upgrade{app.majorCount === 1 ? '' : 's'}
+          </span>
         )}
       </div>
+      <button
+        type="button"
+        className={`btn ${app.updateCount > 0 ? 'primary' : ''}`}
+        onClick={onOpen}
+        style={openBtnStyle}
+        title={`Open ${app.name}`}
+      >
+        Open
+      </button>
     </div>
   );
 }
@@ -365,6 +354,7 @@ const gridStyle = {
 };
 
 const cardStyle = {
+  position: 'relative',
   display: 'flex', flexDirection: 'column', alignItems: 'center',
   padding: '20px 18px 16px',
   borderRadius: 14,
@@ -394,18 +384,8 @@ const avatarStyle = {
   boxShadow: '0 2px 8px rgba(0,0,0,0.12)',
 };
 const cardNameStyle = {
-  fontSize: 14, fontWeight: 600, lineHeight: 1.3,
-  marginBottom: 8,
-  // Allow up to two lines so long official names like
-  // "Plugin Alliance Installation Manager" and "Steinberg Download
-  // Assistant" fit without truncation. The -webkit-line-clamp combo
-  // adds an ellipsis fallback if anything ever exceeds two lines.
-  display: '-webkit-box',
-  WebkitLineClamp: 2,
-  WebkitBoxOrient: 'vertical',
-  overflow: 'hidden',
-  wordBreak: 'break-word',
-  maxWidth: '100%',
+  fontSize: 14, fontWeight: 600, lineHeight: 1.3, marginBottom: 6,
+  whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', maxWidth: '100%',
 };
 const cardMetaStyle = {
   display: 'flex', alignItems: 'baseline', gap: 5,
@@ -437,17 +417,8 @@ const updateBadgeDotStyle = {
   boxShadow: '0 0 0 3px color-mix(in srgb, var(--warn, #ff9f5a) 25%, transparent)',
 };
 const cardDevsStyle = {
-  fontSize: 11, opacity: 0.6, lineHeight: 1.4,
-  marginBottom: 14,
-  // Same two-line wrap treatment as the title so bundles with many
-  // sub-brands (e.g. Plugin Alliance · Lindell Audio · …) fit without
-  // truncating after one developer.
-  display: '-webkit-box',
-  WebkitLineClamp: 2,
-  WebkitBoxOrient: 'vertical',
-  overflow: 'hidden',
-  wordBreak: 'break-word',
-  maxWidth: '100%',
+  fontSize: 11, opacity: 0.6, lineHeight: 1.4, marginBottom: 2,
+  whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', maxWidth: '100%',
 };
 const openButtonStyle = {
   padding: '8px 18px', fontSize: 12, fontWeight: 600,
@@ -462,8 +433,13 @@ const emptyStyle = {
   padding: '80px 20px', textAlign: 'center',
 };
 
-const headlineStyle = { display: 'flex', alignItems: 'baseline', justifyContent: 'center', gap: 6, marginBottom: 6, minHeight: 28 };
+// Fixed height so a big number and a one-line status take the same room.
+const headlineStyle = { height: 30, lineHeight: '30px', textAlign: 'center', marginBottom: 4, whiteSpace: 'nowrap' };
 const headlineNumStyle = { fontSize: 24, fontWeight: 700, fontVariantNumeric: 'tabular-nums', lineHeight: 1 };
-const headlineLabelStyle = { fontSize: 12, color: 'var(--muted)', display: 'inline-flex', alignItems: 'center', gap: 5 };
+const headlineLabelStyle = { fontSize: 12, color: 'var(--muted)', display: 'inline-flex', alignItems: 'center', gap: 5, marginLeft: 6 };
 const actionsRowStyle = { display: 'flex', alignItems: 'center', gap: 6, marginTop: 'auto' };
-const openBtnStyle = { height: 30, padding: '0 18px', fontSize: 12.5, fontWeight: 600 };
+const openBtnStyle = { height: 30, padding: '0 22px', fontSize: 12.5, fontWeight: 600, marginTop: 'auto' };
+
+// One line each (full text on hover), so every card in a row is the same
+// height without a gap above the button.
+const noteStyle = { fontSize: 11, color: 'var(--muted)', minHeight: 15, marginBottom: 12, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', maxWidth: '100%' };

@@ -1592,8 +1592,11 @@ ipcMain.handle('updates:discoverAll', async (_event, items) => {
       candidates.push({ item: it, homepage });
     }
 
-    const total = candidates.length;
-    let done = 0;
+    // Progress counts everything the renderer sent, so the bar's total
+    // matches the number the user was shown. Items skipped up front (no
+    // homepage to try) count as already done.
+    const total = list.length;
+    let done = list.length - candidates.length;
     let foundCount = 0;
     // Candidates that LOOKED like a find but failed verification. Counted so
     // the toast can report them: silently dropping them would make a run
@@ -1651,7 +1654,7 @@ ipcMain.handle('updates:discoverAll', async (_event, items) => {
     // catalog in one pass.
     sendToRenderer('progress:discoverAll', {
       phase: 'discoverAll', current: total, total,
-      message: 'Trying per-developer URL templates…',
+      message: 'Second pass: trying URL patterns from what it found…',
     });
 
     // Group items found-by-discover and unmatched-after-discover, both
@@ -1693,10 +1696,13 @@ ipcMain.handle('updates:discoverAll', async (_event, items) => {
     const tplTotal = workUnits.length;
     let tplDone = 0;
     let templatePassFound = 0;
+    // The second pass gets its own bar instead of adding its work units to
+    // the first pass's total, which made the count jump mid-run (80 → 104
+    // → 110) for no reason the user could see.
     sendToRenderer('progress:discoverAll', {
       phase: 'discoverAll',
-      current: total + tplDone, total: total + tplTotal,
-      message: `Trying URL patterns 0/${tplTotal}…`,
+      current: 0, total: Math.max(1, tplTotal),
+      message: `Second pass: trying URL patterns on ${tplTotal} plugin${tplTotal === 1 ? '' : 's'}…`,
     });
 
     // Run in parallel like the main discovery loop. CONCURRENCY matches
@@ -1739,8 +1745,8 @@ ipcMain.handle('updates:discoverAll', async (_event, items) => {
         if (tplDone % 5 === 0 || tplDone === tplTotal) {
           sendToRenderer('progress:discoverAll', {
             phase: 'discoverAll',
-            current: total + tplDone, total: total + tplTotal,
-            message: `Trying URL patterns ${tplDone}/${tplTotal} (+${templatePassFound} found)…`,
+            current: tplDone, total: tplTotal,
+            message: `Second pass: URL patterns ${tplDone}/${tplTotal} (+${templatePassFound} found)…`,
           });
         }
       }
