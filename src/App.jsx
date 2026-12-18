@@ -655,28 +655,20 @@ function applyCommunityAdditions(items, communityData) {
 }
 
 
-// Frozen — three behaviors based on the active transition:
-//   • inactive  → bail out (the tab isn't visible, no point re-rendering)
-//   • switching IN (inactive → active) → bail out, show cached output.
-//     This is the "tab cache" you experience as instant tab switching.
-//   • staying active → re-render normally. Data updates triggered by
-//     user actions while on the tab (adding a tag, rating a project,
-//     etc.) flow through as expected.
-// This gives instant tab switching AND working inline edits.
+// Frozen — skip reconciling a tab's subtree while it is hidden.
+//   • inactive → bail out (the tab isn't visible, no point re-rendering)
+//   • active   → render normally.
+// It used to ALSO bail out on the inactive → active switch, to show the
+// cached output. That left the tab permanently stale whenever it had been
+// mounted while hidden: React keeps the bailed-out props, so the next
+// compare saw the same "just became active" transition again and froze
+// the tab for good. Moving project search into the top bar (2026-12-17)
+// exposed it — typing filtered nothing (2026-12-18). The heavy views are
+// memoized themselves (ProjectsView's projectsPropsEqual), so letting the
+// render through on tab return costs almost nothing.
 const Frozen = React.memo(
   function Frozen({ children }) { return children; },
-  (prev, next) => {
-    // Tab is hidden — don't bother reconciling its subtree.
-    if (!next.active) return true;
-    // Just became active — bail out so the user sees the cached
-    // output immediately. The cost of re-rendering ProjectsView's
-    // 400-row list on every tab return is the whole reason this
-    // wrapper exists.
-    if (!prev.active && next.active) return true;
-    // Active and staying active — let the re-render through so
-    // interactions inside the tab work normally.
-    return false;
-  }
+  (prev, next) => !next.active
 );
 
 // Style each tab wrapper as an absolutely-positioned overlay inside the
