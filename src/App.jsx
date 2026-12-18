@@ -5708,6 +5708,8 @@ export default function App() {
           onClose={() => setCategorizeOpen(false)}
           items={displayedItems}
           onApply={applyBulkCategories}
+          api={api}
+          onOpenConnector={() => { setCategorizeOpen(false); setHelpInitialTab('preferences'); setShowHelp(true); }}
         />
       )}
 

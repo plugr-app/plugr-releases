@@ -289,7 +289,7 @@ export default function DetailPanel({
 
       <div className="detail-header">
         <div className={`detail-art cat-${(item.category || 'other').toLowerCase()}`}>
-          <FormatTag item={item} />
+          <FormatTag item={item} variant="stack" />
         </div>
         <div className="detail-title">
           <div className="detail-title-row">

@@ -535,9 +535,13 @@ const sinceFilter = (since, before) => (p) =>
 // The whole library as products, filtered and ranked. This is the tool for
 // "what do I use most", "which synths have I never used", "everything
 // tagged X".
-function listPlugins(idx, { category, subcategory, developer, tag, favorite, format, search, usage, since, sortBy = 'projects', limit = 50, includeHidden = false } = {}) {
+function listPlugins(idx, { category, subcategory, developer, tag, favorite, format, search, usage, since, uncategorized, sortBy = 'projects', limit = 50, includeHidden = false } = {}) {
   const inRange = sinceFilter(since);
   let rows = [...idx.products.values()].filter((g) => includeHidden || !g.hidden);
+  // Same test as the app's Categorize button (src/util/taxonomy.js):
+  // no category, or an Instrument/Effect with no subcategory.
+  if (uncategorized === true) rows = rows.filter((g) => !g.category || /^(undefined|unknown)$/i.test(g.category)
+    || (/^(instrument|effect)$/i.test(g.category) && (!g.subcategory || /^undefined$/i.test(g.subcategory))));
   if (category) rows = rows.filter((g) => norm(g.category) === norm(category));
   if (subcategory) rows = rows.filter((g) => norm(g.subcategory) === norm(subcategory));
   if (developer) rows = rows.filter((g) => norm(g.developer).includes(norm(developer)));

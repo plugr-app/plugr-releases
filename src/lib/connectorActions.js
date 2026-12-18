@@ -6,6 +6,7 @@
 // React state all stay in one place, and whatever Claude changes shows up
 // in the window immediately. Nothing here deletes or moves files.
 import { isUpdateMuted, isMajorUpgrade } from '../util/format.js';
+import { canonicalCategory, canonicalSubcategory, taxonomyText } from '../util/taxonomy.js';
 
 const norm = (s) => String(s || '').toLowerCase().replace(/[^a-z0-9]+/g, '');
 
@@ -256,8 +257,25 @@ export async function runConnectorAction(ctx, name, args) {
       const patch = {};
       if (typeof a.favorite === 'boolean') patch.favorite = a.favorite;
       if (typeof a.hidden === 'boolean') patch.hidden = a.hidden;
-      if (a.category !== undefined) patch.category = a.category || null;
-      if (a.subcategory !== undefined) patch.subcategory = a.subcategory || null;
+      // Categories must come from Plugr's list, the same rule the Categorize
+      // window enforces; anything else would create a sidebar group of one.
+      if (a.category !== undefined) {
+        if (!a.category) patch.category = null;
+        else {
+          const cat = canonicalCategory(a.category);
+          if (!cat) return { error: `"${a.category}" isn't a Plugr category. Use one of: ${taxonomyText()}.` };
+          patch.category = cat;
+          if (cat === 'MIDI') patch.subcategory = null;
+        }
+      }
+      if (a.subcategory !== undefined && patch.category !== 'MIDI') {
+        if (!a.subcategory) patch.subcategory = null;
+        else {
+          const sub = canonicalSubcategory(a.subcategory, patch.category || null);
+          if (!sub) return { error: `"${a.subcategory}" isn't a valid subcategory${patch.category ? ` for ${patch.category}` : ''}. Use one of: ${taxonomyText()}.` };
+          patch.subcategory = sub;
+        }
+      }
       if (Array.isArray(a.tags)) patch.tags = cleanTags(a.tags);
       if (typeof a.notes === 'string') patch.notes = a.notes;
       const add = cleanTags(a.addTags), remove = new Set(cleanTags(a.removeTags).map(norm));

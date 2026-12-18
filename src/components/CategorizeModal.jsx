@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { TAXONOMY, isUncategorized, validateAssignment, buildPrompt, parseResponse } from '../util/taxonomy.js';
 import Icon from './Icon.jsx';
 
@@ -9,12 +9,28 @@ import Icon from './Icon.jsx';
 // (ChatGPT/Claude/etc.), pastes the answer back, and Plugr VALIDATES every
 // returned category against the taxonomy before applying it as local
 // overrides. Nothing leaves the machine and nothing invalid is applied.
-export default function CategorizeModal({ open, onClose, items, onApply }) {
+export default function CategorizeModal({ open, onClose, items, onApply, api, onOpenConnector }) {
   const [phase, setPhase] = useState('start');   // 'start' | 'applying' | 'done'
   const [response, setResponse] = useState('');
   const [error, setError] = useState(null);
   const [result, setResult] = useState(null);    // { applied, skipped:[{label,reason}] }
   const [copied, setCopied] = useState(false);
+  // Claude / ChatGPT connector: with it, the assistant reads the list and
+  // files each plugin itself (list_plugins uncategorized + set_plugin_info,
+  // both held to the same category list), so there's nothing to paste.
+  const [connector, setConnector] = useState(null);
+  const [askCopied, setAskCopied] = useState(false);
+  useEffect(() => {
+    let live = true;
+    if (api && api.getClaudeConnectorInfo) {
+      api.getClaudeConnectorInfo().then((r) => { if (live && r && r.ok) setConnector(r); }).catch(() => {});
+    }
+    return () => { live = false; };
+  }, [api]);
+  const ASK = 'Categorize my uncategorized plugins in Plugr.';
+  async function copyAsk() {
+    try { await navigator.clipboard.writeText(ASK); setAskCopied(true); setTimeout(() => setAskCopied(false), 1800); } catch { /* ignore */ }
+  }
 
   // Deduped list of uncategorized products (by developer + name) — the same
   // plugin across VST3/AU/AAX is one line, but we apply to every format.
@@ -107,9 +123,26 @@ export default function CategorizeModal({ open, onClose, items, onApply }) {
 
         {phase === 'start' && uncategorized.length > 0 && (
           <>
+            {api && api.getClaudeConnectorInfo && (
+              <div className="discover-status categorize-connector">
+                <div>
+                  <div className="discover-status-title">Quickest: ask Claude or ChatGPT</div>
+                  <div className="muted">
+                    With Plugr connected, ask: <strong>“{ASK}”</strong> It reads the list and files each plugin itself,
+                    using only Plugr's categories. Nothing to copy back.
+                  </div>
+                  <div className="categorize-connector-actions">
+                    <button type="button" className="btn" onClick={copyAsk}>{askCopied ? 'Copied' : 'Copy the request'}</button>
+                    {connector && connector.chatgptConnected
+                      ? <span className="muted">ChatGPT is connected ✓</span>
+                      : onOpenConnector && <button type="button" className="linkish" onClick={onOpenConnector}>Not connected yet? Set it up</button>}
+                  </div>
+                </div>
+              </div>
+            )}
             <div className="discover-status">
               <div>
-                <div className="discover-status-title">1 · Copy this prompt into your AI</div>
+                <div className="discover-status-title">{api && api.getClaudeConnectorInfo ? 'Or by hand · 1 · Copy this prompt into any AI' : '1 · Copy this prompt into your AI'}</div>
                 <div className="muted">Paste it into ChatGPT, Claude, or any assistant. It already contains Plugr's exact category list and your uncategorized plugins — nothing else about your library leaves your Mac.</div>
               </div>
             </div>

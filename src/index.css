@@ -3512,3 +3512,15 @@ select:focus-visible,
 .list-controls .btn.icon-toggle.active:hover { background: color-mix(in srgb, var(--accent) 24%, var(--bg-2)); }
 
 .tabbar-right > * { -webkit-app-region: no-drag; }
+
+/* Detail-panel art tile with several formats: one per line, no dots. */
+.detail-art .fmt-stack {
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: 1px; font-size: 11px; font-weight: 700; letter-spacing: .06em; line-height: 1.15;
+}
+.detail-art .fmt-stack.n2 { font-size: 12px; gap: 3px; }
+.detail-art .fmt-stack.n4, .detail-art .fmt-stack.n5, .detail-art .fmt-stack.n6 {
+  display: grid; grid-template-columns: auto auto; column-gap: 6px; row-gap: 2px; font-size: 9.5px;
+}
+.categorize-connector { border-color: color-mix(in srgb, var(--accent) 45%, var(--line)); background: color-mix(in srgb, var(--accent) 7%, var(--bg-2)); }
+.categorize-connector-actions { display: flex; align-items: center; gap: 12px; margin-top: 10px; flex-wrap: wrap; }

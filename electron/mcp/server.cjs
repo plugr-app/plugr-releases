@@ -71,13 +71,13 @@ const TOOLS = [
   {
     name: 'list_plugins',
     title: 'List and rank plugins',
-    description: 'The whole library as products (all formats of a plugin merged), filtered and ranked. Use this for "what do I use most", "which synths have I never used", "everything tagged X", "my favorites". Each row has category, subcategory, formats, tags, favorite, how many scanned projects use it and when it was last used. Filters: category (Instrument, Effect, MIDI, Application), subcategory (Synth, Sampler, Drums, EQ, Dynamics, Reverb, Delay, Modulation, Distortion, Pitch, Imaging, Utility, Creative, Multi-Effect…), developer, tag, favorite, format, search, usage ("used" or "unused"), since (ISO date: count only projects modified after it, for recent habits). sortBy: projects (default), recent, name, size.',
+    description: 'The whole library as products (all formats of a plugin merged), filtered and ranked. Use this for "what do I use most", "which synths have I never used", "everything tagged X", "my favorites". Each row has category, subcategory, formats, tags, favorite, how many scanned projects use it and when it was last used. Filters: category (Instrument, Effect, MIDI, Application), subcategory (Synth, Sampler, Drums, EQ, Dynamics, Reverb, Delay, Modulation, Distortion, Pitch, Imaging, Utility, Creative, Multi-Effect…), developer, tag, favorite, format, search, usage ("used" or "unused"), since (ISO date: count only projects modified after it, for recent habits), uncategorized (true: only plugins with no category or no subcategory, the ones to categorize with set_plugin_info). sortBy: projects (default), recent, name, size.',
     inputSchema: { type: 'object', properties: {
       category: { type: 'string' }, subcategory: { type: 'string' }, developer: { type: 'string' }, tag: { type: 'string' },
       favorite: { type: 'boolean' }, format: { type: 'string' }, search: { type: 'string' },
       usage: { type: 'string', enum: ['used', 'unused'] }, since: { type: 'string', description: 'ISO date, e.g. 2025-01-01' },
       sortBy: { type: 'string', enum: ['projects', 'recent', 'name', 'size'] }, limit: { type: 'integer', minimum: 1, maximum: 1000 },
-      includeHidden: { type: 'boolean' },
+      includeHidden: { type: 'boolean' }, uncategorized: { type: 'boolean' },
     } },
   },
   {
@@ -160,8 +160,8 @@ const ACTIONS = [
       plugins: PLUGINS,
       favorite: { type: 'boolean' },
       hidden: { type: 'boolean' },
-      category: { type: 'string', description: 'Instrument, Effect, MIDI or Application' },
-      subcategory: { type: 'string', description: 'e.g. Synth, Sampler, Drums, EQ, Dynamics, Reverb, Delay, Modulation, Distortion, Pitch, Imaging, Utility, Creative, Multi-Effect' },
+      category: { type: 'string', description: 'Instrument, Effect, MIDI or Application. Other values are refused.' },
+      subcategory: { type: 'string', description: 'Instrument: Synth, Sampler, Drums, Keys, Bass, Guitar, Orchestral, Generator. Effect: EQ, Dynamics, Reverb, Delay, Modulation, Distortion, Pitch, Imaging, Utility, Creative, Multi-Effect. Application: DAW, Application. MIDI has none. Other values are refused.' },
       addTags: { type: 'array', items: { type: 'string' }, description: 'Tags to add, keeping existing ones' },
       removeTags: { type: 'array', items: { type: 'string' } },
       tags: { type: 'array', items: { type: 'string' }, description: 'Replaces ALL of the plugin\'s tags. Prefer addTags.' },

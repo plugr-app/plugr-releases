@@ -45,6 +45,21 @@ export function validateAssignment(category, subcategory) {
   return { ok: true, category: catKey, subcategory: subKey };
 }
 
+// Canonical spelling of one category / subcategory, or null when it isn't
+// in the taxonomy. Used by the Claude/ChatGPT connector so an assistant
+// can't file a plugin under "Compressor" or "FX".
+export function canonicalCategory(c) {
+  return Object.keys(TAXONOMY).find((k) => norm(k) === norm(c)) || null;
+}
+export function canonicalSubcategory(s, category) {
+  const pools = category ? [TAXONOMY[category] || []] : Object.values(TAXONOMY);
+  for (const pool of pools) { const hit = pool.find((x) => norm(x) === norm(s)); if (hit) return hit; }
+  return null;
+}
+export function taxonomyText() {
+  return Object.entries(TAXONOMY).map(([c, subs]) => (subs.length ? `${c}: ${subs.join(', ')}` : `${c} (no subcategory)`)).join('; ');
+}
+
 // Build the copy-paste prompt the user hands to their own AI. Pre-loads the
 // exact vocabulary + the uncategorized list, and demands strict JSON back.
 export function buildPrompt(list) {

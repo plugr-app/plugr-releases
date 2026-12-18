@@ -10,6 +10,16 @@ export default function FormatTag({ item, variant = 'text' }) {
   const base = variant === 'pill' ? 'fmt-pill' : 'fmt-text';
   const fmts = (item && item.formats && item.formats.length) ? item.formats : [item && item.format].filter(Boolean);
   if (fmts.length === 0) return null;
+  // 'stack' (detail-panel art tile): one format per line, no separators,
+  // so "VST3 · AU · AAX" doesn't wrap mid-list with dangling dots. Four or
+  // more formats go into two columns so the tile never overflows.
+  if (variant === 'stack' && fmts.length > 1) {
+    return (
+      <span className={`fmt-stack n${Math.min(fmts.length, 6)}`} title={`Available as ${fmts.join(', ')}`}>
+        {fmts.map((f) => <span key={f}>{f}</span>)}
+      </span>
+    );
+  }
   if (fmts.length === 1) {
     return <span className={`${base} fmt-${String(fmts[0]).toLowerCase()}`}>{fmts[0]}</span>;
   }
